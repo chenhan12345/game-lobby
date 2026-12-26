@@ -1,0 +1,95 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
+      ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
+      "$uid": {
+        ".read": "auth !== null && (auth.uid === $uid || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
+        ".write": "auth !== null && (auth.uid === $uid || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "points": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "avatar": {
+          "base": {
+            ".validate": "newData.isString() && newData.val().matches(/^(boy|girl)$/)"
+          },
+          "hat": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "outfit": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "accessory": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "pet": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "bg": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "frame": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "inventory": {
+          "hint_card": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "double_points": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "slow_time": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "extra_life": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "homework_pass": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "hat_grad": { ".validate": "newData.isBoolean()" },
+          "hat_wizard": { ".validate": "newData.isBoolean()" },
+          "hat_crown": { ".validate": "newData.isBoolean()" },
+          "outfit_labcoat": { ".validate": "newData.isBoolean()" },
+          "outfit_astro": { ".validate": "newData.isBoolean()" },
+          "acc_goggles": { ".validate": "newData.isBoolean()" },
+          "acc_star": { ".validate": "newData.isBoolean()" },
+          "pet_cat": { ".validate": "newData.isBoolean()" },
+          "pet_rabbit": { ".validate": "newData.isBoolean()" },
+          "pet_shiba": { ".validate": "newData.isBoolean()" },
+          "pet_owl": { ".validate": "newData.isBoolean()" },
+          "pet_robot": { ".validate": "newData.isBoolean()" },
+          "bg_lab": { ".validate": "newData.isBoolean()" },
+          "bg_galaxy": { ".validate": "newData.isBoolean()" },
+          "frame_gold": { ".validate": "newData.isBoolean()" },
+          "$other": {
+            ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() <= 999) || newData.isBoolean()"
+          }
+        },
+        "games": {
+          "$gameId": {
+            ".validate": "$gameId.length <= 40",
+            "$field": {
+              ".validate": "newData.isNumber() || newData.isString() || newData.isBoolean()"
+            }
+          }
+        },
+        "last_updated": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    }
+  }
+}

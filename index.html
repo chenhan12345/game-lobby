@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏫 課堂點數銀行與道具大廳</title>
+  <style>
+    :root {
+      --bg: #f4f1ff;
+      --surface: #ffffff;
+      --surface-2: #f8f6ff;
+      --border: #e3dcfa;
+      --text: #2e2444;
+      --muted: #6c6282;
+      --primary: #7c5cd6;
+      --primary-dark: #5f3fbf;
+      --primary-soft: #eee8ff;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 10px 26px rgba(85, 60, 154, 0.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(196, 181, 253, 0.45), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(186, 230, 253, 0.45), transparent 34%),
+        radial-gradient(circle at 80% 90%, rgba(254, 240, 138, 0.35), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-fb { background: var(--ok-bg); color: var(--ok); }
+    .badge-local { background: var(--gold-bg); color: var(--gold); }
+    .badge-purple { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .points-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.12s, box-shadow 0.12s, opacity 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 0.81rem; border-radius: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #8b6ce6, #6d47d9); color: #fff; border-color: transparent; }
+    .btn-ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: transparent; }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #fff; border-color: transparent; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #d6c8ff; }
+
+    /* Layout */
+    .container {
+      max-width: 1180px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    /* Login Gate Banner */
+    .login-banner {
+      text-align: center;
+      padding: 38px 20px;
+    }
+    .login-banner h1 { margin: 0 0 8px; font-size: 1.65rem; font-weight: 900; }
+    .login-banner p { margin: 0 0 20px; color: var(--muted); }
+
+    /* Hero Character Studio */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    .avatar-stage {
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(238,232,255,0.6));
+      box-shadow: 0 12px 28px rgba(109, 71, 217, 0.16);
+    }
+    .hero-info h1 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; }
+    .hero-email { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .equipped-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    @media (max-width: 720px) {
+      .equipped-chips, .base-switch { justify-content: center; }
+    }
+    .base-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .base-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .base-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(124, 92, 214, 0.18);
+    }
+    .notice-bar {
+      margin-top: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .game-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: #c4b5fd;
+      box-shadow: 0 10px 22px rgba(109, 71, 217, 0.12);
+    }
+    .game-card.placeholder {
+      border-style: dashed;
+      background: #faf9ff;
+      color: var(--muted);
+    }
+    .game-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .game-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+    .game-title { font-weight: 900; font-size: 1.08rem; margin: 0; }
+    .game-desc { font-size: 0.85rem; color: var(--muted); margin: 0; flex: 1; }
+    .game-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #8b6ce6, #6d47d9);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(109, 71, 217, 0.25);
+    }
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .subtab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .subtab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #d6c8ff;
+      box-shadow: 0 2px 6px rgba(109, 71, 217, 0.1);
+    }
+
+    /* Shop Grid */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .item-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+    .item-name { font-weight: 900; font-size: 0.98rem; margin: 2px 0 0; }
+    .item-desc { font-size: 0.8rem; color: var(--muted); margin: 0; flex: 1; }
+    .item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .price { font-weight: 900; color: var(--gold); font-size: 0.92rem; }
+
+    /* Backpack Sections */
+    .bag-group {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .bag-group:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+    .bag-group h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+    }
+    .bag-empty {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Economy Formula Box */
+    .econ-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .econ-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .econ-tile strong { display: block; font-size: 0.95rem; color: var(--primary-dark); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 56, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
+    .input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #2e2444;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 100;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 36px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">🏫 課堂點數銀行與道具大廳</span>
+        <span id="modeBadge" class="badge badge-local">載入中...</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="pointsPill" class="points-pill hidden">🪙 <span id="topPoints">0</span> 點</span>
+        <button id="btnAdminPanel" class="btn btn-sm btn-danger hidden" type="button">👩‍🏫 老師管理後台</button>
+        <button id="btnLogin" class="btn btn-primary btn-sm hidden" type="button">🔐 Google 登入</button>
+        <button id="btnLogout" class="btn btn-sm hidden" type="button">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 未登入畫面（Firebase 模式未登入時顯示） -->
+    <section id="loginGate" class="card login-banner hidden">
+      <div style="font-size:3rem;margin-bottom:8px;">🏫</div>
+      <h1>歡迎來到跨遊戲點數銀行與道具大廳</h1>
+      <p>使用學校或個人 Google 帳號登入，累積理化遊戲點數、幫學生角色換裝養寵物，並把道具帶進遊戲使用！</p>
+      <button id="btnGateLogin" class="btn btn-primary" type="button" style="font-size:1rem;padding:12px 24px;">🔐 使用 Google 帳號登入開始</button>
+    </section>
+
+    <!-- 登入後主畫面 -->
+    <div id="lobbyMain" class="hidden" style="display:flex;flex-direction:column;gap:22px;">
+      <!-- 角色展示台 -->
+      <section class="card">
+        <div class="hero-grid">
+          <div id="heroAvatar" class="avatar-stage"></div>
+          <div class="hero-info">
+            <h1 id="heroName">體驗同學</h1>
+            <div id="heroEmail" class="hero-email">demo@school.edu.tw</div>
+            <div id="equippedSummary" class="equipped-chips"></div>
+            <div class="base-switch">
+              <span style="font-size:0.84rem;font-weight:800;color:var(--muted);">免費切換學生角色：</span>
+              <button id="btnBaseBoy" class="base-btn" type="button">👦 陽光男學生</button>
+              <button id="btnBaseGirl" class="base-btn" type="button">👧 活力女學生</button>
+            </div>
+          </div>
+        </div>
+        <div id="localNotice" class="notice-bar hidden">
+          <span>💡 目前為<strong>本機體驗模式</strong>（<code>firebase-config.js</code> 尚未填入真實金鑰），點數、角色換裝與道具都會即時儲存在本機瀏覽器並與遊戲連動，可直接試玩！</span>
+          <button id="btnResetDemo" class="btn btn-sm" type="button">↺ 重置體驗資料（回到 50 點）</button>
+        </div>
+      </section>
+
+      <!-- 1. 遊戲傳送門 -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>🎮 遊戲傳送門</h2>
+            <p class="section-sub">挑戰遊戲賺取點數，所有遊戲共用同一個錢包、道具背包與專屬裝扮角色！</p>
+          </div>
+          <span class="badge badge-purple" id="gameCountBadge">2 款遊戲</span>
+        </div>
+        <div id="gamesGrid" class="games-grid"></div>
+        <details style="margin-top:14px;font-size:0.84rem;color:var(--muted);">
+          <summary style="cursor:pointer;font-weight:800;color:var(--primary-dark);">📏 跨遊戲點數經濟平衡公式（點開查看）</summary>
+          <div class="econ-grid">
+            <div class="econ-tile"><strong>起始點數：50 點</strong>新同學首次登入即贈送，可立即體驗道具</div>
+            <div class="econ-tile"><strong>基礎答對：+2 點／題</strong>單局至少答對 3 題才發放點數</div>
+            <div class="econ-tile"><strong>連擊／正確率加碼</strong>每 5 連擊 +5 點；滿 10 題且 ≥85% 再 +10 點</div>
+            <div class="econ-tile"><strong>單局上限：80 點</strong>使用「⚡ 雙倍點數卡」可提升至 160 點</div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. 道具總商店（徹底分類） -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>🛒 道具總商店</h2>
+            <p class="section-sub">四大主分類管理：通用道具、遊戲專屬道具、角色外觀與寵物、實體獎勵券。</p>
+          </div>
+          <span class="points-pill" style="font-size:0.86rem;padding:4px 12px;">可用餘額：<span id="shopPoints">0</span> 點</span>
+        </div>
+        <div id="shopCategoryTabs" class="tabs"></div>
+        <div id="shopSubFilterDesc" class="section-sub" style="margin-bottom:10px;"></div>
+        <div id="shopSubTabs" class="subtabs hidden"></div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </section>
+
+      <!-- 3. 我的背包（四大同步分區） -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>🎒 我的背包與角色衣櫃</h2>
+            <p class="section-sub">消耗品用完自動歸零移除；永久裝扮與可愛寵物買一次即可隨時穿脫切換。</p>
+          </div>
+        </div>
+        <div id="bagContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 老師核銷彈窗 -->
+  <div id="redeemModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="redeemTitle">👩‍🏫 老師現場核銷</h3>
+      <p id="redeemDesc">請由老師輸入核銷碼（預設測試碼：<code>1234</code>），確認後將立刻從背包扣除 1 張。</p>
+      <input id="redeemPinInput" class="input" type="password" inputmode="numeric" placeholder="輸入老師核銷碼" />
+      <div class="modal-actions">
+        <button id="btnRedeemCancel" class="btn" type="button">取消</button>
+        <button id="btnRedeemConfirm" class="btn btn-gold" type="button">確認核銷扣除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 老師限定管理後台彈窗（綁定 chartan12345@gmail.com） -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:680px;max-height:88vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <h3 style="margin:0;">👩‍🏫 老師限定管理後台</h3>
+        <span id="adminTotalBadge" class="badge badge-purple">共 0 位</span>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.84rem;">
+        綁定帳號：<code>chartan12345@gmail.com</code>（僅此帳號在 Firebase 正式模式可存取全部學生紀錄與清理逾期帳號；本機體驗模式含 2 筆範例逾期資料供預覽）。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+        <select id="adminInactiveFilter" class="btn btn-sm" style="font-weight:700;">
+          <option value="0">篩選：全部學生</option>
+          <option value="30">超過 30 天未活動</option>
+          <option value="90">超過 90 天未活動</option>
+          <option value="180" selected>超過 180 天未活動</option>
+          <option value="365">超過 365 天未活動</option>
+        </select>
+        <button id="btnAdminRefresh" class="btn btn-sm" type="button">🔄 重新整理</button>
+        <button id="btnAdminExport" class="btn btn-sm btn-soft" type="button">📥 匯出全班 JSON 備份</button>
+        <button id="btnAdminClean" class="btn btn-sm btn-danger" type="button">🗑️ 一鍵清理篩選帳號</button>
+      </div>
+      <div id="adminUserList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;padding-right:4px;min-height:120px;max-height:46vh;"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="btnAdminClose" class="btn" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer>
+    🏫 跨遊戲學生點數銀行與道具大廳 · 純前端 GitHub Pages + Firebase 架構 · 未來新增遊戲僅需串接 <code>wallet.js</code>
+  </footer>
+
+  <script type="module">
+    import {
+      GAMES_CATALOG,
+      GAME_MAP,
+      SHOP_CATEGORIES,
+      AVATAR_SLOTS,
+      SHOP_CATALOG,
+      ITEM_MAP,
+      initWallet,
+      loginWithGoogle,
+      logout,
+      onWalletChange,
+      buyItem,
+      redeemReward,
+      setAvatarBase,
+      equipAvatar,
+      getItemCount,
+      hasItem,
+      renderAvatarSVG,
+      resetDemoProfile,
+      isTeacherAdmin,
+      adminListUsers,
+      adminDeleteUser,
+      adminDeleteInactiveUsers
+    } from "./wallet.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    let currentSnap = null;
+    let activeCategory = "universal";
+    let activeGameFilter = "all";
+    let activeSlotFilter = "all";
+    let pendingRedeemId = null;
+    let busy = false;
+    let toastTimer = null;
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function renderHero(profile) {
+      $("heroAvatar").innerHTML = renderAvatarSVG(profile, 162);
+      $("heroName").textContent = profile.name || "同學";
+      $("heroEmail").textContent = profile.email || "";
+      $("topPoints").textContent = profile.points;
+      $("shopPoints").textContent = profile.points;
+
+      const base = profile.avatar?.base === "girl" ? "girl" : "boy";
+      $("btnBaseBoy").classList.toggle("active", base === "boy");
+      $("btnBaseGirl").classList.toggle("active", base === "girl");
+
+      const av = profile.avatar || {};
+      const worn = ["pet", "hat", "outfit", "accessory", "bg", "frame"]
+        .map((slot) => av[slot] && ITEM_MAP[av[slot]])
+        .filter(Boolean);
+
+      if (worn.length) {
+        $("equippedSummary").innerHTML = worn
+          .map((it) => `<span class="badge badge-purple">${it.icon} ${esc(it.name)}</span>`)
+          .join("");
+      } else {
+        $("equippedSummary").innerHTML = `<span class="badge badge-blue">尚未穿戴裝扮與寵物，到下方商店逛逛吧！</span>`;
+      }
+    }
+
+    function renderGames(profile) {
+      $("gameCountBadge").textContent = `${GAMES_CATALOG.length} 款遊戲`;
+      const cards = GAMES_CATALOG.map((g) => {
+        const gd = profile.games?.[g.id] || {};
+        const hs = Number(gd.high_score) || 0;
+        const mc = Number(gd.max_combo) || 0;
+        return `
+          <div class="game-card">
+            <div class="game-head">
+              <div style="display:flex;gap:12px;align-items:center;">
+                <div class="game-icon">${g.icon}</div>
+                <div>
+                  <h3 class="game-title">${esc(g.name)}</h3>
+                  <span class="badge badge-fb" style="margin-top:4px;">${esc(g.badge)}</span>
+                </div>
+              </div>
+            </div>
+            <p class="game-desc">${esc(g.desc)}</p>
+            <div class="game-stats">
+              <span>🏆 最高分：${hs}</span>
+              ${g.id === "periodic_table" ? `<span>🔥 最高連擊：${mc}</span>` : ""}
+            </div>
+            <a href="${esc(g.url)}" class="btn btn-primary" style="margin-top:2px;">▶ 進入遊戲賺點數</a>
+          </div>`;
+      }).join("");
+
+      const expandCard = `
+        <div class="game-card placeholder">
+          <div class="game-head">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div class="game-icon">✨</div>
+              <div>
+                <h3 class="game-title">未來新遊戲擴充位</h3>
+                <span class="badge badge-purple" style="margin-top:4px;">模組化架構</span>
+              </div>
+            </div>
+          </div>
+          <p class="game-desc">只要把新遊戲 HTML 放入同一個 GitHub 儲存庫，並在 <code>wallet.js</code> 的 <code>GAMES_CATALOG</code> 新增 1 筆，這裡和商店專屬分類就會自動長出來！</p>
+        </div>`;
+
+      $("gamesGrid").innerHTML = cards + expandCard;
+    }
+
+    function renderShopTabs() {
+      $("shopCategoryTabs").innerHTML = SHOP_CATEGORIES.map((c) => `
+        <button class="tab-btn ${activeCategory === c.id ? "active" : ""}" data-cat="${c.id}" type="button">${c.label}</button>
+      `).join("");
+
+      const catObj = SHOP_CATEGORIES.find((c) => c.id === activeCategory);
+      $("shopSubFilterDesc").textContent = catObj ? catObj.desc : "";
+
+      $("shopCategoryTabs").querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          if (activeCategory === "game_specific") {
+            const gameIdsWithItems = [...new Set(SHOP_CATALOG.filter((i) => i.category === "game_specific").map((i) => i.gameId))];
+            activeGameFilter = gameIdsWithItems.length === 1 ? gameIdsWithItems[0] : "all";
+          } else if (activeCategory === "avatar") {
+            activeSlotFilter = "all";
+          }
+          renderShop(currentSnap.profile);
+        };
+      });
+
+      const subWrap = $("shopSubTabs");
+      if (activeCategory === "game_specific") {
+        const gameIds = [...new Set(SHOP_CATALOG.filter((i) => i.category === "game_specific").map((i) => i.gameId))];
+        subWrap.classList.remove("hidden");
+        const pills = gameIds.length > 1
+          ? [{ id: "all", label: "全部遊戲" }, ...gameIds.map((id) => ({ id, label: `${GAME_MAP[id]?.icon || "🎮"} ${GAME_MAP[id]?.name || id}` }))]
+          : gameIds.map((id) => ({ id, label: `${GAME_MAP[id]?.icon || "🎮"} ${GAME_MAP[id]?.name || id}` }));
+        subWrap.innerHTML = pills.map((p) => `
+          <button class="subtab-btn ${activeGameFilter === p.id ? "active" : ""}" data-gf="${p.id}" type="button">${esc(p.label)}</button>
+        `).join("");
+        subWrap.querySelectorAll("[data-gf]").forEach((btn) => {
+          btn.onclick = () => { activeGameFilter = btn.dataset.gf; renderShop(currentSnap.profile); };
+        });
+      } else if (activeCategory === "avatar") {
+        subWrap.classList.remove("hidden");
+        subWrap.innerHTML = AVATAR_SLOTS.map((s) => `
+          <button class="subtab-btn ${activeSlotFilter === s.id ? "active" : ""}" data-sf="${s.id}" type="button">${s.label}</button>
+        `).join("");
+        subWrap.querySelectorAll("[data-sf]").forEach((btn) => {
+          btn.onclick = () => { activeSlotFilter = btn.dataset.sf; renderShop(currentSnap.profile); };
+        });
+      } else {
+        subWrap.classList.add("hidden");
+        subWrap.innerHTML = "";
+      }
+    }
+
+    function renderShop(profile) {
+      renderShopTabs();
+
+      let items = SHOP_CATALOG.filter((it) => it.category === activeCategory);
+      if (activeCategory === "game_specific" && activeGameFilter !== "all") {
+        items = items.filter((it) => it.gameId === activeGameFilter);
+      }
+      if (activeCategory === "avatar" && activeSlotFilter !== "all") {
+        items = items.filter((it) => it.slot === activeSlotFilter);
+      }
+
+      if (!items.length) {
+        $("shopGrid").innerHTML = `<div class="bag-empty" style="grid-column:1/-1;">此分類目前尚無商品。</div>`;
+        return;
+      }
+
+      $("shopGrid").innerHTML = items.map((it) => {
+        const isPerm = it.type === "permanent";
+        const ownedPerm = isPerm && hasItem(it.id);
+        const count = !isPerm ? getItemCount(it.id) : 0;
+        const equipped = isPerm && profile.avatar?.[it.slot] === it.id;
+        const afford = profile.points >= it.price;
+
+        let statusBadge = "";
+        if (ownedPerm) {
+          statusBadge = equipped
+            ? `<span class="badge badge-fb">✨ 穿戴中</span>`
+            : `<span class="badge badge-purple">✅ 已擁有</span>`;
+        } else if (it.gameId && GAME_MAP[it.gameId]) {
+          statusBadge = `<span class="badge badge-blue">${GAME_MAP[it.gameId].icon} ${esc(GAME_MAP[it.gameId].name)}</span>`;
+        } else if (count > 0) {
+          statusBadge = `<span class="badge badge-purple">擁有 ${count}</span>`;
+        } else if (it.slot) {
+          const sl = AVATAR_SLOTS.find((s) => s.id === it.slot);
+          statusBadge = `<span class="badge badge-blue">${sl ? sl.label : it.slot}</span>`;
+        }
+
+        let actionHtml = "";
+        if (ownedPerm) {
+          actionHtml = `<button class="btn btn-sm ${equipped ? "" : "btn-ok"}" data-equip-slot="${it.slot}" data-equip-id="${equipped ? "" : it.id}" type="button">${equipped ? "卸下" : "穿戴"}</button>`;
+        } else {
+          actionHtml = `<button class="btn btn-sm btn-primary" data-buy="${it.id}" ${!afford || busy ? "disabled" : ""} type="button">${afford ? "購買" : "點數不足"}</button>`;
+        }
+
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <div class="item-icon">${it.icon}</div>
+              ${statusBadge}
+            </div>
+            <div class="item-name">${esc(it.name)}</div>
+            <p class="item-desc">${esc(it.desc)}</p>
+            <div class="item-foot">
+              <span class="price">${ownedPerm ? "已永久解鎖" : `🪙 ${it.price} 點`}</span>
+              ${actionHtml}
+            </div>
+          </div>`;
+      }).join("");
+
+      $("shopGrid").querySelectorAll("[data-buy]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (busy) return;
+          busy = true;
+          btn.disabled = true;
+          try {
+            const res = await buyItem(btn.dataset.buy);
+            showToast(res.message || (res.ok ? "購買成功！" : "購買失敗"));
+          } catch (e) {
+            showToast(e.message || "購買失敗");
+          } finally {
+            busy = false;
+            if (currentSnap?.profile) renderShop(currentSnap.profile);
+          }
+        };
+      });
+
+      $("shopGrid").querySelectorAll("[data-equip-slot]").forEach((btn) => {
+        btn.onclick = async () => {
+          const res = await equipAvatar(btn.dataset.equipSlot, btn.dataset.equipId);
+          showToast(res.message || "已更新裝扮");
+        };
+      });
+    }
+
+    function renderBackpack(profile) {
+      const ownedUniversal = SHOP_CATALOG.filter((i) => i.category === "universal" && getItemCount(i.id) > 0);
+      const ownedGame = SHOP_CATALOG.filter((i) => i.category === "game_specific" && getItemCount(i.id) > 0);
+      const ownedRewards = SHOP_CATALOG.filter((i) => i.category === "reward" && getItemCount(i.id) > 0);
+      const ownedAvatar = SHOP_CATALOG.filter((i) => i.category === "avatar" && hasItem(i.id));
+
+      const universalHtml = ownedUniversal.length
+        ? `<div class="bag-grid">${ownedUniversal.map((it) => `
+            <div class="item-card">
+              <div class="item-top"><div class="item-icon">${it.icon}</div><span class="badge badge-purple">剩餘 × ${getItemCount(it.id)}</span></div>
+              <div class="item-name">${esc(it.name)}</div>
+              <p class="item-desc">${esc(it.desc)}</p>
+              <div class="item-foot">
+                <a class="btn btn-sm btn-soft" href="./periodic-table.html">去元素週期表用 →</a>
+              </div>
+            </div>`).join("")}</div>`
+        : `<div class="bag-empty">目前沒有跨遊戲通用道具（可至上方「🌟 跨遊戲通用」購買）。</div>`;
+
+      const gameHtml = ownedGame.length
+        ? `<div class="bag-grid">${ownedGame.map((it) => {
+            const g = GAME_MAP[it.gameId];
+            return `
+            <div class="item-card">
+              <div class="item-top"><div class="item-icon">${it.icon}</div><span class="badge badge-blue">剩餘 × ${getItemCount(it.id)}</span></div>
+              <div class="item-name">${esc(it.name)}</div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);">限用：${g ? `${g.icon} ${esc(g.name)}` : esc(it.gameId)}</div>
+              <div class="item-foot">
+                ${g ? `<a class="btn btn-sm btn-primary" href="${esc(g.url)}">帶去遊戲使用 →</a>` : ""}
+              </div>
+            </div>`;
+          }).join("")}</div>`
+        : `<div class="bag-empty">目前沒有遊戲專屬道具。</div>`;
+
+      const rewardHtml = ownedRewards.length
+        ? `<div class="bag-grid">${ownedRewards.map((it) => `
+            <div class="item-card">
+              <div class="item-top"><div class="item-icon">${it.icon}</div><span class="badge badge-local">擁有 × ${getItemCount(it.id)}</span></div>
+              <div class="item-name">${esc(it.name)}</div>
+              <p class="item-desc">請攜帶畫面給老師當面核銷扣除。</p>
+              <div class="item-foot">
+                <button class="btn btn-sm btn-gold" data-redeem="${it.id}" type="button">👩‍🏫 老師核銷</button>
+              </div>
+            </div>`).join("")}</div>`
+        : `<div class="bag-empty">尚未兌換實體課堂獎勵券（例如免作業券）。</div>`;
+
+      const avatarHtml = ownedAvatar.length
+        ? `<div class="bag-grid">${ownedAvatar.map((it) => {
+            const equipped = profile.avatar?.[it.slot] === it.id;
+            const sl = AVATAR_SLOTS.find((s) => s.id === it.slot);
+            return `
+            <div class="item-card">
+              <div class="item-top">
+                <div class="item-icon">${it.icon}</div>
+                <span class="badge ${equipped ? "badge-fb" : "badge-purple"}">${equipped ? "✨ 穿戴中" : (sl ? sl.label : "已擁有")}</span>
+              </div>
+              <div class="item-name">${esc(it.name)}</div>
+              <div class="item-foot">
+                <span style="font-size:0.78rem;color:var(--muted);">永久擁有</span>
+                <button class="btn btn-sm ${equipped ? "" : "btn-ok"}" data-bag-slot="${it.slot}" data-bag-id="${equipped ? "" : it.id}" type="button">${equipped ? "卸下" : "穿戴"}</button>
+              </div>
+            </div>`;
+          }).join("")}</div>`
+        : `<div class="bag-empty">衣櫃目前是空的，去「👗 角色外觀與寵物」幫你的學生角色挑一隻可愛寵物或實驗白袍吧！</div>`;
+
+      $("bagContainer").innerHTML = `
+        <div class="bag-group"><h3>🌟 跨遊戲通用道具</h3>${universalHtml}</div>
+        <div class="bag-group"><h3>🎮 各遊戲專屬道具</h3>${gameHtml}</div>
+        <div class="bag-group"><h3>🎫 實體課堂獎勵券</h3>${rewardHtml}</div>
+        <div class="bag-group"><h3>👗 我的角色衣櫃與可愛寵物</h3>${avatarHtml}</div>
+      `;
+
+      $("bagContainer").querySelectorAll("[data-bag-slot]").forEach((btn) => {
+        btn.onclick = async () => {
+          const res = await equipAvatar(btn.dataset.bagSlot, btn.dataset.bagId);
+          showToast(res.message || "已更新裝扮");
+        };
+      });
+
+      $("bagContainer").querySelectorAll("[data-redeem]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = ITEM_MAP[btn.dataset.redeem];
+          if (!item) return;
+          pendingRedeemId = item.id;
+          $("redeemTitle").textContent = `👩‍🏫 老師核銷：${item.icon} ${item.name}`;
+          $("redeemPinInput").value = "";
+          $("redeemModal").classList.remove("hidden");
+          setTimeout(() => $("redeemPinInput").focus(), 50);
+        };
+      });
+    }
+
+    function renderAll(snap) {
+      currentSnap = snap;
+      const modeBadge = $("modeBadge");
+      if (snap.isFirebase) {
+        modeBadge.textContent = "☁️ Firebase 雲端同步";
+        modeBadge.className = "badge badge-fb";
+      } else {
+        modeBadge.textContent = "🧪 本機體驗模式";
+        modeBadge.className = "badge badge-local";
+      }
+
+      if (!snap.loggedIn || !snap.profile) {
+        $("loginGate").classList.remove("hidden");
+        $("lobbyMain").classList.add("hidden");
+        $("pointsPill").classList.add("hidden");
+        $("btnAdminPanel").classList.add("hidden");
+        $("btnLogin").classList.remove("hidden");
+        $("btnLogout").classList.add("hidden");
+        return;
+      }
+
+      $("loginGate").classList.add("hidden");
+      $("lobbyMain").classList.remove("hidden");
+      $("pointsPill").classList.remove("hidden");
+      $("btnAdminPanel").classList.toggle("hidden", !isTeacherAdmin(snap.user));
+      $("btnLogin").classList.toggle("hidden", snap.isFirebase ? true : true);
+      $("btnLogout").classList.remove("hidden");
+      $("localNotice").classList.toggle("hidden", snap.isFirebase);
+
+      renderHero(snap.profile);
+      renderGames(snap.profile);
+      renderShop(snap.profile);
+      renderBackpack(snap.profile);
+    }
+
+    // Event bindings
+    $("btnLogin").onclick = async () => {
+      try { await loginWithGoogle(); } catch (e) { showToast(`登入失敗：${e.message}`); }
+    };
+    $("btnGateLogin").onclick = async () => {
+      try { await loginWithGoogle(); } catch (e) { showToast(`登入失敗：${e.message}`); }
+    };
+    $("btnLogout").onclick = async () => {
+      await logout();
+      showToast("已登出");
+    };
+    $("btnBaseBoy").onclick = async () => {
+      const res = await setAvatarBase("boy");
+      if (res.message) showToast(res.message);
+    };
+    $("btnBaseGirl").onclick = async () => {
+      const res = await setAvatarBase("girl");
+      if (res.message) showToast(res.message);
+    };
+    $("btnResetDemo").onclick = async () => {
+      const res = await resetDemoProfile();
+      showToast(res.message || "已重置");
+    };
+    $("btnRedeemCancel").onclick = () => {
+      pendingRedeemId = null;
+      $("redeemModal").classList.add("hidden");
+    };
+    $("btnRedeemConfirm").onclick = async () => {
+      if (!pendingRedeemId) return;
+      const res = await redeemReward(pendingRedeemId, $("redeemPinInput").value);
+      if (res.ok) {
+        $("redeemModal").classList.add("hidden");
+        pendingRedeemId = null;
+        showToast("已核銷並扣除 1 張！");
+      } else {
+        showToast(res.message || "核銷失敗");
+      }
+    };
+    $("redeemPinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btnRedeemConfirm").click();
+      if (e.key === "Escape") $("btnRedeemCancel").click();
+    });
+
+    // 老師限定管理後台事件
+    let cachedAdminUsers = [];
+    async function loadAdminPanel() {
+      const listEl = $("adminUserList");
+      listEl.innerHTML = `<div class="bag-empty">讀取中...</div>`;
+      try {
+        cachedAdminUsers = await adminListUsers();
+        renderAdminList();
+      } catch (e) {
+        listEl.innerHTML = `<div class="bag-empty" style="color:var(--danger);">無法讀取學生名單：${esc(e.message)}</div>`;
+      }
+    }
+
+    function renderAdminList() {
+      const minDays = Number($("adminInactiveFilter").value) || 0;
+      const now = Date.now();
+      const cutoff = minDays > 0 ? now - minDays * 86400_000 : Infinity;
+      const filtered = minDays > 0
+        ? cachedAdminUsers.filter((u) => (u.last_updated || 0) < cutoff)
+        : cachedAdminUsers;
+
+      $("adminTotalBadge").textContent = `共 ${cachedAdminUsers.length} 位（篩選 ${filtered.length} 位）`;
+      const listEl = $("adminUserList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bag-empty">沒有符合篩選條件的帳號 🎉</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map((u) => {
+        const dt = u.last_updated ? new Date(u.last_updated).toLocaleDateString("zh-TW") : "未知";
+        const daysAgo = u.last_updated ? Math.floor((now - u.last_updated) / 86400_000) : 999;
+        const isSelf = u.uid === currentSnap?.user?.uid;
+        return `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="min-width:180px;flex:1;">
+              <div style="font-weight:800;font-size:0.9rem;">${esc(u.name)} ${isSelf ? `<span class="badge badge-fb">目前帳號</span>` : ""}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(u.email)} · 🪙 ${u.points} 點</div>
+              <div style="font-size:0.76rem;color:${daysAgo >= 90 ? "var(--danger)" : "var(--muted)"};">最後活動：${dt}（${daysAgo} 天前）</div>
+            </div>
+            <button class="btn btn-sm btn-danger" data-adm-del="${esc(u.uid)}" ${isSelf ? "disabled" : ""} type="button">🗑️ 刪除</button>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("[data-adm-del]").forEach((btn) => {
+        btn.onclick = async () => {
+          const uid = btn.dataset.admDel;
+          if (!confirm(`確定要刪除帳號「${uid}」的存檔嗎？（此操作無法復原）`)) return;
+          const res = await adminDeleteUser(uid);
+          showToast(res.ok ? "已刪除該帳號存檔" : (res.message || "刪除失敗"));
+          if (res.ok) await loadAdminPanel();
+        };
+      });
+    }
+
+    $("btnAdminPanel").onclick = async () => {
+      $("adminModal").classList.remove("hidden");
+      await loadAdminPanel();
+    };
+    $("btnAdminClose").onclick = () => $("adminModal").classList.add("hidden");
+    $("btnAdminRefresh").onclick = loadAdminPanel;
+    $("adminInactiveFilter").onchange = renderAdminList;
+    $("btnAdminExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(cachedAdminUsers, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `student_wallet_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast("已匯出全班 JSON 備份");
+    };
+    $("btnAdminClean").onclick = async () => {
+      const minDays = Number($("adminInactiveFilter").value) || 0;
+      if (minDays <= 0) {
+        return showToast("請先在下拉選單選擇要清理的未活動天數（例如超過 180 天）");
+      }
+      if (!confirm(`確定要一次清理所有超過 ${minDays} 天未活動的無效學生帳號嗎？（建議先按匯出備份）`)) return;
+      const res = await adminDeleteInactiveUsers(minDays);
+      showToast(res.message || "清理完成");
+      await loadAdminPanel();
+    };
+
+    onWalletChange(renderAll);
+    initWallet();
+  </script>
+</body>
+</html>

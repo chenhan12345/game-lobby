@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta name="description" content="元素週期表練功坊"><meta property="og:title" content="元素週期表練功坊 - Kuse AI"><meta property="og:description" content="元素週期表練功坊"><meta property="og:url" content="https://pages.kusesite.com/wt6ow47arp6v"><meta property="og:type" content="article"><meta property="og:site_name" content="Kuse AI"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="元素週期表練功坊 - Kuse AI"><meta name="twitter:description" content="元素週期表練功坊"><meta name="twitter:site" content="@kuseHQ"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧪 元素週期表練功坊｜課堂點數銀行連動版</title>
+<style>
+:root{--bg:#fff7f2;--panel:#ffffff;--panel2:#fdf0f5;--line:#f2dbe5;--txt:#5b4760;--mut:#a28aa8;--acc:#f59ec0;--acc2:#ffd97a;--ok:#4fb98e;--bad:#ee7f93;
+--metal:#8db7f2;--nonmetal:#ffb27f;--metalloid:#7fd4b0;--noble:#c7a3ef;--act:#f59a9a;
+--metalbg:#e6f0ff;--nonmetalbg:#fff0e3;--metalloidbg:#e3f7ee;--noblebg:#f3eaff;--actbg:#ffe6e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 0%,#ffe3ee 0,transparent 35%),radial-gradient(circle at 95% 10%,#e3f1ff 0,transparent 35%),radial-gradient(circle at 50% 100%,#e6f9ef 0,transparent 40%);background-attachment:fixed;color:var(--txt);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;cursor:pointer}
+.logo b{color:#e2779f}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--mut);padding:8px 14px;border-radius:999px;font-size:15px}
+nav button:hover{color:var(--txt)}
+nav button.on{background:var(--panel2);border-color:var(--line);color:var(--txt)}
+main{max-width:1280px;margin:0 auto;padding:22px}
+section{display:none}section.on{display:block}
+h1{font-size:30px;margin:6px 0 4px}h2{font-size:22px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;cursor:pointer;transition:.2s}
+.card{box-shadow:0 6px 18px rgba(245,158,192,.15)}.card:nth-child(1){background:#fff0f5}.card:nth-child(2){background:#eef6ff}.card:nth-child(3){background:#eefaf3}.card:nth-child(4){background:#fff8e6}.card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 24px rgba(245,158,192,.3)}
+.card .ic{font-size:40px}.card h3{margin:10px 0 6px;font-size:20px}.card p{color:var(--mut);margin:0;line-height:1.6;font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#fde2ec;color:#d8678f;margin-top:10px}
+.panel{box-shadow:0 4px 16px rgba(162,138,168,.10);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lbl{color:var(--mut);font-size:14px;min-width:84px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:8px 14px;border-radius:12px;font-size:15px}
+.chip small{color:var(--mut);margin-left:4px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.chip.on small{color:#fff5f9}
+.btn{box-shadow:0 3px 0 #e07fa5;background:var(--acc);color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:800;font-size:16px}
+.btn.y{background:var(--acc2);color:#6b4f00;box-shadow:0 3px 0 #e8bd4f}.btn.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.r{background:var(--bad);color:#fff;box-shadow:0 3px 0 #d0607a}.btn.g{box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.set{display:grid;gap:14px}
+input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:15px;font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0 12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:4px}
+/* periodic table */
+.ptwrap{overflow-x:auto;padding-bottom:6px}
+.pt{display:grid;grid-template-columns:28px repeat(18,minmax(52px,1fr));grid-auto-rows:minmax(60px,auto);gap:4px;min-width:1040px}
+.pt .gh,.pt .ph{color:var(--mut);font-size:12px;display:flex;align-items:center;justify-content:center}
+.el{border-radius:10px;border:1px solid #f1e6ea;background:#fbf8f9;color:#cdbfc6;position:relative;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;min-height:60px}
+.el .z{position:absolute;top:2px;left:5px;font-size:10px}
+.el .s{font-size:15px;font-weight:700}
+.el .n{font-size:11px}
+.el.key{border-width:2px;background:#fff;color:var(--txt);cursor:pointer}
+.el.key .s{font-size:20px}.el.key .n{font-size:13px}
+.el.key .z{color:var(--mut)}
+.el.key::after{content:"★";position:absolute;top:1px;right:4px;font-size:10px;color:#e8b33a}
+.el.metal{border-color:var(--metal)}.el.nonmetal{border-color:var(--nonmetal)}.el.metalloid{border-color:var(--metalloid)}.el.noble{border-color:var(--noble)}.el.act{border-color:var(--act)}
+.el.key.metal{background:var(--metalbg)}.el.key.nonmetal{background:var(--nonmetalbg)}.el.key.metalloid{background:var(--metalloidbg)}.el.key.noble{background:var(--noblebg)}.el.key.act{background:var(--actbg)}
+.el.key:hover{transform:scale(1.06);box-shadow:0 4px 12px rgba(91,71,96,.15);z-index:2}.el{transition:.15s}
+.el.dim{opacity:.25}
+.el.hide .s,.el.hide .n{visibility:hidden}
+.el.hide::before{content:"?";position:absolute;font-size:22px;color:var(--mut)}
+.el.ph2{border-style:dashed;font-size:11px;color:#a98bdc}
+.el.ph2.a{color:#e98a8a}
+.serlab{grid-column:1/5;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.el input{width:100%;text-align:center;padding:2px;font-size:14px;border-radius:5px;margin-top:2px;background:#fff;color:var(--txt);border:1px solid var(--line)}
+.el input.sy{font-weight:700;font-size:16px}
+.el.fill{padding:14px 3px 3px}
+.el.fill.right{background:#dff6ea!important}.el.fill.wrong{background:#ffe1e7!important}
+.el .ans{font-size:11px;color:var(--ok);margin-top:1px}
+/* game */
+#gameStage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#f3ecff;height:calc(100vh - 190px);min-height:480px;display:none}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 16px;pointer-events:none}
+.hud .box{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:15px}
+.hud .q{text-align:center;padding:10px 22px}
+.hud .q .t{font-size:13px;color:var(--mut)}
+.hud .q .p{font-size:34px;font-weight:900;color:#e2779f;letter-spacing:2px}
+.hud .r{display:flex;gap:6px;pointer-events:auto}
+.hud .box{color:#513c58}.hud .q{padding:6px 12px}.hud .q .t{color:#67526f}.hud .q .p{color:#a7416b}
+#hudSpeed{display:block;margin-top:3px;color:#654579;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.hud{padding:6px;gap:4px;display:grid;grid-template-columns:1fr auto}.hud .q{grid-column:1/-1;grid-row:2;width:100%}.hud .q .p{font-size:26px}.hud .box{font-size:13px}.hud .r button{min-width:32px;min-height:32px}}
+.hud .r button{background:rgba(255,255,255,.9);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.overlay{position:absolute;inset:0;background:rgba(255,247,242,.93);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+.big{font-size:54px;font-weight:900;color:#e2779f}
+.wlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:760px}
+.wlist span{background:#ffe8ee;border:1px solid var(--bad);padding:4px 10px;border-radius:8px}
+/* teacher */
+#teachStage{display:none}
+.stage{background:linear-gradient(160deg,#fff 0%,#fff3f8 60%,#f1f7ff 100%);border:1px solid var(--line);border-radius:22px;min-height:calc(100vh - 210px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:30px}
+.stage .no{position:absolute;top:22px;left:28px;font-size:26px;color:var(--mut)}
+.stage .no b{color:#e2779f;font-size:44px}
+.stage .ask{font-size:28px;color:var(--mut);margin-bottom:10px}
+.stage .prompt{font-size:min(26vw,230px);font-weight:900;line-height:1.05;color:var(--txt)}
+#teachStage:fullscreen{overflow:auto;background:var(--bg);padding:12px}
+.stage{padding:14px clamp(12px,3vw,32px);text-align:center;gap:8px}
+.stage .no{position:static;font-size:clamp(16px,2.3vw,26px);color:var(--txt)}
+.stage .no b{font-size:clamp(22px,3.5vw,40px)}
+.stage .ask{font-size:clamp(16px,2.6vw,28px);color:var(--txt);margin:0}
+.stage .prompt{font-size:clamp(56px,min(15vw,19vh),170px)}
+.tchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.5vw,18px);width:min(100%,960px);margin:4px 0 0;padding:0;list-style:none}
+.tchoice{display:flex;gap:clamp(6px,1.3vw,16px);align-items:center;min-width:0;border-radius:16px;padding:clamp(8px,1.4vw,16px);border:2px solid #e6c3d5;background:#fde8f1;color:var(--txt);font-size:clamp(20px,4vw,48px);font-weight:800;text-align:left;line-height:1.15}
+.tchoice:nth-child(2){background:#e7f1ff;border-color:#bdd3ef}.tchoice:nth-child(3){background:#e7f8ee;border-color:#b4dfc9}.tchoice:nth-child(4){background:#fff3d8;border-color:#e9d7a8}
+.tletter{display:grid;place-items:center;flex:none;width:1.65em;height:1.65em;border-radius:50%;background:#fff;font-size:.68em}
+.tchoice .tlabel{overflow-wrap:anywhere}.tchoice.correct{border-color:#287657;box-shadow:inset 0 0 0 2px #287657}
+.stage .reveal{font-size:clamp(18px,3vw,38px);color:#22684c;font-weight:800;margin:0}
+.stage .reveal:empty{display:none}
+.stage .tbar{margin-top:4px}.stage .tsec{margin-top:0;font-size:clamp(18px,3vw,30px)}
+.tbar{width:70%;height:14px;background:#f6e6ee;border-radius:9px;overflow:hidden;margin-top:26px}
+.tbar div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:100%}
+.tsec{font-size:30px;margin-top:8px;color:#e0a520;font-weight:800}
+#v-teach:fullscreen{background:var(--bg);overflow:auto;padding:14px}
+#teachBoard{display:none}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bhead h2{margin:0}.bprog{font-size:18px;font-weight:800;color:#a7416b}
+.el.pick{cursor:pointer;border-width:3px;background:#ffe3ef!important;border-color:#e2779f!important;color:#a7416b;box-shadow:0 3px 0 #f2b8cf}
+.el.pick .q{font-size:24px;font-weight:900}
+.el.pick:hover{transform:scale(1.1);z-index:3;box-shadow:0 6px 16px rgba(226,119,159,.4)}
+.el.pick.done{background:#eef0f3!important;border-color:#c8cdd6!important;color:#8a8f9b;box-shadow:none}
+.el.pick.done .q{font-size:13px}
+.el.off{opacity:.35}
+#teachStage.modal{position:fixed;inset:0;z-index:50;background:rgba(91,71,96,.45);backdrop-filter:blur(3px);padding:clamp(8px,3vh,30px) clamp(8px,3vw,40px);overflow:auto}
+#teachStage.modal .stage{min-height:auto;max-width:1100px;margin:0 auto;box-shadow:0 20px 50px rgba(91,71,96,.3)}
+#teachStage.modal .ctrl{max-width:1100px;margin:12px auto 0}
+.boardonly{display:none}#teachStage.modal .boardonly{display:inline-block}#teachStage.modal .seqonly{display:none}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.akey{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.akey div{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:18px}
+.akey b{color:#e2779f;margin-right:8px}
+.akey .a{color:var(--ok);font-weight:800}
+.akey.hid .a{filter:blur(8px)}
+.score{font-size:42px;font-weight:900;color:#e2779f}
+.flash{animation:fl .4s}
+@keyframes fl{0%{box-shadow:0 0 0 0 var(--bad) inset}50%{box-shadow:0 0 0 12px var(--bad) inset}100%{box-shadow:none}}
+.note{font-size:13px;color:var(--mut);line-height:1.7}
+@media print{
+ header,.noprint,nav{display:none!important}
+ body{background:#fff;color:#000}
+ main{padding:0}
+ .panel{border:none;background:#fff}
+ .el{background:#fff!important;color:#999}.el.key{color:#000}
+ .el input{background:#fff;color:#000;border:1px solid #999}
+}
+
+/* === 跨遊戲點數銀行與實戰道具列 === */
+.wallet-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:rgba(255,255,255,.92);border-bottom:1.5px solid #e3dcfa;font-size:13px;font-weight:700;color:#2e2444;position:sticky;top:0;z-index:50;backdrop-filter:blur(8px)}
+.wallet-topbar .wt-l,.wallet-topbar .wt-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wallet-topbar a.wt-back{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#eee8ff;color:#5f3fbf;text-decoration:none;font-weight:800;border:1px solid #d6c8ff}
+.wallet-topbar a.wt-back:hover{background:#e2d7ff}
+.wt-pill{padding:4px 10px;border-radius:999px;font-weight:800;font-size:12px;white-space:nowrap}
+.wt-pts{background:linear-gradient(135deg,#fef08a,#fde047);color:#78350f;border:1px solid #f59e0b}
+.wt-best{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+.wt-btn{padding:4px 10px;border-radius:999px;border:none;background:#7c5cd6;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.game-item-bar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;z-index:12;pointer-events:none}
+.game-item-bar button,.game-item-bar span.gi-tag{pointer-events:auto}
+.gi-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);color:#2e2444;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(55,30,95,.18);transition:transform .12s}
+.gi-btn:hover:not(:disabled){transform:translateY(-1px);background:#fff}
+.gi-btn:disabled{opacity:.48;cursor:not-allowed}
+.gi-btn.gi-gold{background:linear-gradient(135deg,#fef08a,#fbbf24);color:#78350f;border-color:#f59e0b}
+.gi-btn.gi-ice{background:linear-gradient(135deg,#e0f2fe,#7dd3fc);color:#0c4a6e;border-color:#38bdf8}
+.gi-btn.gi-life{background:linear-gradient(135deg,#ffe4e6,#fda4af);color:#881337;border-color:#f43f5e}
+.gi-tag{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#fde047;color:#78350f;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.gi-tag.ice{background:#bae6fd;color:#0c4a6e}
+.wallet-reward-box{margin:8px 0 4px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#fef9c3,#fde68a);border:1.5px solid #f59e0b;color:#78350f;font-weight:800;font-size:15px}
+.gi-hidden{display:none!important}
+
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"元素週期表練功坊 - Kuse AI","description":"元素週期表練功坊","url":"https://pages.kusesite.com/wt6ow47arp6v","author":{"@type":"Organization","name":"Kuse AI"},"publisher":{"@type":"Organization","name":"Kuse AI","url":"https://www.kuse.ai"},"inLanguage":"en","alternateName":"元素週期表練功坊"}</script></head>
+<body>
+<div id="walletTopBar" class="wallet-topbar noprint">
+  <div class="wt-l">
+    <a class="wt-back" href="./index.html">← 返回道具大廳</a>
+    <span id="wtAvatar" style="display:inline-flex;align-items:center;"></span>
+    <span id="wtName">載入中...</span>
+  </div>
+  <div class="wt-r">
+    <span class="wt-pill wt-pts">🪙 <span id="wtPoints">0</span> 點</span>
+    <span class="wt-pill wt-best">🏆 最高 <span id="wtBest">0</span></span>
+    <button id="wtLoginBtn" class="wt-btn gi-hidden" type="button">🔐 登入</button>
+  </div>
+</div>
+<header>
+ <div class="logo" onclick="go('home')">⚛ 元素週期表<b>練功坊</b></div>
+ <nav id="nav">
+  <button data-v="home">首頁</button>
+  <button data-v="learn">📖 背誦表</button>
+  <button data-v="game">🚀 射擊練習</button>
+  <button data-v="teach">👩‍🏫 課堂考試</button>
+  <button data-v="fill">📝 填空測驗</button>
+ </nav>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="v-home">
+ <h1>元素週期表練功坊</h1>
+ <p class="sub">國中自然・44 個必背元素（★）｜可「全部考」也可「分段考」</p>
+ <div class="panel">
+  <h2>分段範圍</h2>
+  <div id="segInfo" class="chips"></div>
+ </div>
+ <div class="cards">
+  <div class="card" onclick="go('learn')"><div class="ic">📖</div><h3>背誦表</h3><p>互動週期表，可依分段篩選、遮住答案自我背誦，點一下翻牌看答案。</p><span class="tag">學生自學</span></div>
+  <div class="card" onclick="go('game')"><div class="ic">🚀</div><h3>射擊練習</h3><p>隕石帶著答案落下，射中正確的那一顆！連擊加分、錯題自動收集，可針對錯題再練。</p><span class="tag">學生自學・遊戲</span></div>
+  <div class="card" onclick="go('teach')"><div class="ic">👩‍🏫</div><h3>課堂考試（投影）</h3><p>老師投影逐題出題、自動倒數，學生從四個選項中選出答案，將 A、B、C 或 D 寫在作答單。</p><span class="tag">老師課堂</span></div>
+  <div class="card" onclick="go('fill')"><div class="ic">📝</div><h3>填空測驗（線上卷）</h3><p>同紙本挖空版：在★格填入符號與中文名，交卷自動批改、計分，可列印成績。</p><span class="tag">學生個別測驗</span></div>
+ </div>
+</section>
+
+<!-- LEARN -->
+<section id="v-learn">
+ <div class="panel noprint">
+  <div class="set">
+   <div class="row"><span class="lbl">範圍</span><div class="chips" id="rp-learn"></div></div>
+   <div class="row"><span class="lbl">背誦模式</span>
+    <div class="chips" id="learnMode">
+     <button class="chip on" data-m="show">全部顯示</button>
+     <button class="chip" data-m="hide">遮住答案（點格翻牌）</button>
+    </div>
+    <button class="btn g" onclick="window.print()">🖨 列印</button>
+   </div>
+  </div>
+ </div>
+ <div class="legend" id="legend1"></div>
+ <div class="ptwrap"><div class="pt" id="pt-learn"></div></div>
+</section>
+
+<!-- GAME -->
+<section id="v-game">
+ <div id="gameSetup" class="panel">
+  <h2>🚀 射擊練習設定</h2>
+  <div class="set">
+   <div class="row"><span class="lbl">範圍</span><div class="chips" id="rp-game"></div></div>
+   <div class="row"><span class="lbl">題型</span><div class="chips" id="gType">
+    <button class="chip on" data-t="n2s">看中文 → 射符號</button>
+    <button class="chip on" data-t="s2n">看符號 → 射中文</button>
+    <button class="chip" data-t="z2s">看原子序 → 射符號</button></div></div>
+   <div class="row"><span class="lbl">題數</span><div class="chips single" id="gCount">
+    <button class="chip" data-v="10">10 題</button><button class="chip on" data-v="20">20 題</button><button class="chip" data-v="30">30 題</button><button class="chip" data-v="0">無限生存</button></div></div>
+   <div class="row"><span class="lbl">目標數量</span><div class="chips single" id="gNum">
+    <button class="chip" data-v="4">4 個</button><button class="chip" data-v="6">6 個</button><button class="chip on" data-v="8">8 個</button><button class="chip" data-v="12">12 個</button><button class="chip" data-v="auto">🔥 越答越多（4→12）</button></div></div>
+   <div class="row"><span class="lbl">起始難度</span><div class="chips single" id="gSpeed">
+    <button class="chip" data-v="0.75">Lv.1 暖身</button><button class="chip on" data-v="1">Lv.2 標準</button><button class="chip" data-v="1.35">Lv.3 高速</button><button class="chip" data-v="1.7">Lv.4 極速</button><button class="chip" data-v="2.1">Lv.5 閃電</button></div></div>
+   <div class="row"><button class="btn y" onclick="startGame()">開始遊戲 ▶</button>
+   <span class="note">操作：滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵（目標 9 個以內）。干擾選項會優先挑同一段、字首相同或同為金屬／非金屬的元素，比較容易混淆。生命 ❤×5，正確答案掉到警戒線也會扣血。</span></div>
+   <div class="note">⚡ 每連對一題，下一題就加速，直到達到速度上限；每 5 連擊加 100 分。答錯或漏答，回到所選難度的起始速度。</div>
+   <div class="note" id="bestNote"></div>
+  </div>
+ </div>
+ <div id="gameStage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+   <div class="box" id="hudL"><span id="hudStats">❤❤❤❤❤</span><span id="hudSpeed"></span></div>
+   <div class="box q"><div class="t" id="hudT"></div><div class="p" id="hudP"></div></div>
+   <div class="r"><button onclick="togglePause()">⏸</button><button onclick="quitGame()">✕</button></div>
+  </div>
+  <div class="game-item-bar" id="gameItemBar">
+    <button class="gi-btn gi-hidden" id="giHint" type="button" onclick="window.WalletBridge&&window.WalletBridge.useHint()">🔍 提示卡 ×<span id="giHintCnt">0</span></button>
+    <button class="gi-btn gi-ice gi-hidden" id="giSlow" type="button" onclick="window.WalletBridge&&window.WalletBridge.useSlow()">❄️ 減速 ×<span id="giSlowCnt">0</span></button>
+    <button class="gi-btn gi-gold gi-hidden" id="giDouble" type="button" onclick="window.WalletBridge&&window.WalletBridge.useDouble()">⚡ 雙倍點數 ×<span id="giDoubleCnt">0</span></button>
+    <button class="gi-btn gi-life gi-hidden" id="giLife" type="button" onclick="window.WalletBridge&&window.WalletBridge.useLife()">❤️ 回血+2 ×<span id="giLifeCnt">0</span></button>
+    <span class="gi-tag gi-hidden" id="giDoubleTag">⚡ 本局 2× 點數生效中</span>
+    <span class="gi-tag ice gi-hidden" id="giSlowTag">❄️ 減速剩 <span id="giSlowLeft">0</span> 題</span>
+  </div>
+  <div class="overlay" id="gOver" style="display:none"></div>
+ </div>
+</section>
+
+<!-- TEACH -->
+<section id="v-teach">
+ <div id="teachSetup" class="panel">
+  <h2>👩‍🏫 課堂考試設定（投影用）</h2>
+  <div class="set">
+   <div class="row"><span class="lbl">範圍</span><div class="chips" id="rp-teach"></div></div>
+   <div class="row"><span class="lbl">出題方式</span><div class="chips single" id="tMode">
+    <button class="chip on" data-v="board">🖱 點選週期表出題</button><button class="chip" data-v="seq">▶ 自動依序投影</button></div></div>
+   <div class="row"><span class="lbl">題型</span><div class="chips single" id="tType">
+    <button class="chip on" data-v="n2s">給中文 → 選符號</button>
+    <button class="chip" data-v="s2n">給符號 → 選中文</button>
+    <button class="chip" data-v="z2b">給原子序 → 選符號＋中文</button>
+    <button class="chip" data-v="mix">混合</button></div></div>
+   <div class="row"><span class="lbl">每題秒數</span><div class="chips single" id="tSec">
+    <button class="chip" data-v="5">5 秒</button><button class="chip on" data-v="8">8 秒</button><button class="chip" data-v="12">12 秒</button><button class="chip" data-v="20">20 秒</button><button class="chip" data-v="0">手動換題</button></div></div>
+   <div class="row seqrow"><span class="lbl">出題順序</span><div class="chips single" id="tOrder">
+    <button class="chip on" data-v="rand">隨機</button><button class="chip" data-v="seq">依原子序</button></div></div>
+   <div class="row"><span class="lbl">公布答案</span><div class="chips single" id="tReveal">
+    <button class="chip on" data-v="end">全部考完再公布</button><button class="chip" data-v="each">每題結束立即公布</button></div></div>
+   <div class="row"><button class="btn y" onclick="startTeach()">開始考試 ▶</button>
+    <button class="btn g" onclick="printSheet()">🖨 列印學生作答單</button>
+    <span class="note" id="tInfo"></span></div>
+   <div class="note">🖱 點選週期表模式：範圍內的元素會以粉紅色反白，老師點哪一格就跳出那一題（題號依點選順序），已考過的格子會變灰。<br>建議流程：先按「列印學生作答單」→ 學生拿作答單 → 投影「開始考試」→ 考完公布答案、學生互改。每題有四個選項，學生在作答單上寫 A、B、C 或 D；選項順序在開始考試時決定。</div>
+  </div>
+ </div>
+ <div id="teachBoard" class="panel">
+  <div class="bhead"><h2>🖱 點選反白元素出題</h2><span class="bprog" id="bProg"></span>
+   <div class="row"><button class="btn g" onclick="fs()">⛶ 全螢幕</button><button class="btn r" onclick="tEnd()">結束並公布</button></div></div>
+  <div class="legend"><span><i style="border-color:#e2779f;background:#ffe3ef"></i>可出題（點一下）</span><span><i style="border-color:#c8cdd6;background:#eef0f3"></i>已考過</span></div>
+  <div class="ptwrap"><div class="pt" id="pt-teach"></div></div>
+ </div>
+ <div id="teachStage">
+  <div class="stage" id="stg">
+   <div class="no">第 <b id="sNo">1</b> / <span id="sTot">1</span> 題</div>
+   <div class="ask" id="sAsk"></div>
+   <div class="prompt" id="sPrompt"></div>
+   <ul class="tchoices" id="sChoices" aria-label="答案選項"></ul>
+   <div class="reveal" id="sRev" aria-live="polite"></div>
+   <div class="tbar" id="sBarW"><div id="sBar"></div></div>
+   <div class="tsec" id="sSec"></div>
+  </div>
+  <div class="ctrl">
+   <button class="btn g seqonly" onclick="tStep(-1)">◀ 上一題</button>
+   <button class="btn g" id="tPauseBtn" onclick="tPause()">⏸ 暫停</button>
+   <button class="btn g" onclick="tShowAns()">👁 看本題答案</button>
+   <button class="btn seqonly" onclick="tStep(1)">下一題 ▶</button>
+   <button class="btn g seqonly" onclick="fs()">⛶ 全螢幕</button>
+   <button class="btn r seqonly" onclick="tEnd()">結束並公布</button>
+   <button class="btn y boardonly" onclick="closeQ()">↩ 回週期表選下一題</button>
+  </div>
+ </div>
+ <div id="teachEnd" class="panel" style="display:none">
+  <div class="row" style="justify-content:space-between"><h2>📋 答案公布</h2>
+   <div class="row"><button class="btn y" onclick="document.getElementById('akey').classList.toggle('hid')">顯示／隱藏答案</button>
+   <button class="btn g" onclick="teachBack()">回設定</button></div></div>
+  <div class="akey hid" id="akey"></div>
+ </div>
+</section>
+
+<!-- FILL -->
+<section id="v-fill">
+ <div class="panel noprint" id="fillSetup">
+  <div class="set">
+   <div class="row"><span class="lbl">範圍</span><div class="chips" id="rp-fill"></div></div>
+   <div class="row"><span class="lbl">填寫內容</span><div class="chips single" id="fMode">
+    <button class="chip on" data-v="both">符號＋中文</button><button class="chip" data-v="sym">只填符號</button><button class="chip" data-v="name">只填中文</button></div></div>
+   <div class="row"><span class="lbl">學生</span>
+    <input type="text" id="fClass" placeholder="班級" style="width:90px">
+    <input type="text" id="fSeat" placeholder="座號" style="width:80px">
+    <input type="text" id="fName" placeholder="姓名" style="width:130px">
+    <button class="btn y" onclick="buildFill()">產生考卷</button>
+    <button class="btn" id="fSubmit" onclick="gradeFill()" disabled>交卷批改</button>
+    <button class="btn g" onclick="window.print()">🖨 列印</button>
+    <span class="tsec" id="fTimer" style="font-size:20px;margin:0"></span>
+   </div>
+   <div class="note">符號需注意大小寫（如 Fe、不是 FE）。中文名「汞／水銀」「鉑／白金」皆算對。</div>
+  </div>
+ </div>
+ <div class="panel" id="fResult" style="display:none"></div>
+ <div class="ptwrap"><div class="pt" id="pt-fill"></div></div>
+</section>
+</main>
+
+<script>
+/* ================= DATA ================= */
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(' ');
+const NAME={1:'氫',3:'鋰',11:'鈉',19:'鉀',4:'鈹',12:'鎂',20:'鈣',56:'鋇',5:'硼',13:'鋁',6:'碳',14:'矽',50:'錫',82:'鉛',7:'氮',15:'磷',33:'砷',8:'氧',16:'硫',9:'氟',17:'氯',35:'溴',53:'碘',2:'氦',10:'氖',18:'氬',36:'氪',54:'氙',86:'氡',22:'鈦',24:'鉻',25:'錳',26:'鐵',27:'鈷',28:'鎳',29:'銅',30:'鋅',47:'銀',48:'鎘',74:'鎢',78:'鉑',79:'金',80:'汞',92:'鈾'};
+const ALT={80:['水銀'],78:['白金']};
+const SEGS=[
+ {id:'A12',name:'1A・2A',z:[1,3,11,19,4,12,20,56]},
+ {id:'A34',name:'3A・4A',z:[5,13,6,14,50,82]},
+ {id:'A56',name:'5A・6A',z:[7,15,33,8,16]},
+ {id:'A78',name:'7A・8A',z:[9,17,35,53,2,10,18,36,54,86]},
+ {id:'B1',name:'B族 22–30',z:[22,24,25,26,27,28,29,30]},
+ {id:'B2',name:'B族 47–92',z:[47,48,74,78,79,80,92]}];
+const ALLKEY=SEGS.flatMap(s=>s.z);
+const segOf=z=>SEGS.find(s=>s.z.includes(z));
+function cat(z){if([2,10,18,36,54,86].includes(z))return'noble';if([5,14,33].includes(z))return'metalloid';if([1,6,7,8,9,15,16,17,35,53].includes(z))return'nonmetal';if(z===92)return'act';return'metal'}
+function pos(z){
+ if(z===1)return[1,1];if(z===2)return[18,1];
+ if(z<=4)return[z-2,2];if(z<=10)return[z+8,2];
+ if(z<=12)return[z-10,3];if(z<=18)return[z,3];
+ if(z<=36)return[z-18,4];if(z<=54)return[z-36,5];
+ if(z<=56)return[z-54,6];if(z<=71)return[z-57+4,9];if(z<=86)return[z-68,6];
+ if(z<=88)return[z-86,7];if(z<=103)return[z-89+4,10];return[z-100,7];}
+const S=z=>SYM[z-1];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= NAV ================= */
+function go(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v!=='game'&&G.running)quitGame(); if(v==='learn')renderLearn(); if(v==='game')showBest(); window.scrollTo(0,0);}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* segment info on home */
+document.getElementById('segInfo').innerHTML=SEGS.map((s,i)=>`<span class="chip">第${i+1}段｜${s.name}<small>${s.z.length} 個：${s.z.map(z=>NAME[z]).join('、')}</small></span>`).join('')+`<span class="chip on">全部｜${ALLKEY.length} 個</span>`;
+
+/* range picker */
+const RP={};
+function rangePicker(id,onchg){
+ const el=document.getElementById(id);
+ el.innerHTML=`<button class="chip on" data-s="ALL">全部<small>${ALLKEY.length}</small></button>`+SEGS.map(s=>`<button class="chip" data-s="${s.id}">${s.name}<small>${s.z.length}</small></button>`).join('');
+ RP[id]=new Set(['ALL']);
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.s,set=RP[id];
+  if(k==='ALL'){set.clear();set.add('ALL')}else{set.delete('ALL');set.has(k)?set.delete(k):set.add(k);if(!set.size)set.add('ALL')}
+  el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',set.has(c.dataset.s)));onchg&&onchg();};
+}
+function poolOf(id){const set=RP[id];if(set.has('ALL'))return ALLKEY.slice();return SEGS.filter(s=>set.has(s.id)).flatMap(s=>s.z)}
+function rangeName(id){const set=RP[id];if(set.has('ALL'))return'全部';return SEGS.filter(s=>set.has(s.id)).map(s=>s.name).join('＋')}
+/* single / multi chip groups */
+function chipGroup(id,multi){const el=document.getElementById(id);el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+ if(multi){b.classList.toggle('on');if(!el.querySelector('.on'))b.classList.add('on')}else{el.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on')}
+ el.dispatchEvent(new Event('chg'))}}
+const val=id=>document.querySelector('#'+id+' .on').dataset.v;
+const vals=(id,k)=>[...document.querySelectorAll('#'+id+' .on')].map(b=>b.dataset[k]);
+['gCount','gSpeed','gNum','tType','tSec','tOrder','tReveal','fMode','tMode'].forEach(i=>chipGroup(i,false));
+chipGroup('gType',true);
+document.getElementById('learnMode').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#learnMode .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');renderLearn()};
+
+/* legend */
+document.getElementById('legend1').innerHTML=[['metal','金屬'],['nonmetal','非金屬'],['metalloid','類金屬'],['noble','第18族鈍氣'],['act','錒系']].map(([c,n])=>`<span><i style="border-color:var(--${c})"></i>${n}</span>`).join('')+'<span>★ 必背元素</span>';
+
+/* ================= TABLE BUILDER ================= */
+function buildTable(el,cellFn){
+ let h='<div></div>';
+ for(let g=1;g<=18;g++)h+=`<div class="gh" style="grid-column:${g+1};grid-row:1">${g}</div>`;
+ for(let p=1;p<=7;p++)h+=`<div class="ph" style="grid-column:1;grid-row:${p+1}">${p}</div>`;
+ h+=`<div style="grid-column:1/20;grid-row:9;min-height:10px"></div>`;
+ for(let z=1;z<=118;z++){const[c,r]=pos(z);h+=cellFn(z,`grid-column:${c+1};grid-row:${r+1}`)}
+ h+=`<div class="el ph2" style="grid-column:4;grid-row:7">57-71<br>鑭系</div><div class="el ph2 a" style="grid-column:4;grid-row:8">89-103<br>錒系</div>`;
+ h+=`<div class="serlab" style="grid-row:10;color:#9a7bd6;background:#f3eaff;border:1px solid #d6c3f2">鑭系元素（57–71）</div><div class="serlab" style="grid-row:11;color:#d77272;background:#ffe9e9;border:1px solid #f3bcbc">錒系元素（89–103）</div>`;
+ el.innerHTML=h;
+}
+const plain=(z,st)=>`<div class="el" style="${st}"><span class="z">${z}</span><span class="s">${S(z)}</span></div>`;
+
+/* ================= LEARN ================= */
+rangePicker('rp-learn',renderLearn);
+function renderLearn(){
+ const pool=poolOf('rp-learn'),hide=document.querySelector('#learnMode .on').dataset.m==='hide';
+ buildTable(document.getElementById('pt-learn'),(z,st)=>{
+  if(!NAME[z])return plain(z,st);
+  const dim=!pool.includes(z);
+  return `<div class="el key ${cat(z)} ${dim?'dim':''} ${hide&&!dim?'hide':''}" style="${st}" onclick="this.classList.toggle('hide')"><span class="z">${z}</span><span class="s">${S(z)}</span><span class="n">${NAME[z]}</span></div>`});
+}
+
+/* ================= SHOOTING GAME ================= */
+rangePicker('rp-game',showBest);
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const G={running:false};
+let stars=[];
+function resize(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+ stars=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+.3,v:Math.random()*20+8}))}
+window.addEventListener('resize',()=>{if(G.running)resize()});
+function bestKey(){return 'ptbest_'+[...RP['rp-game']].sort().join('_')}
+function showBest(){const b=localStorage.getItem(bestKey());document.getElementById('bestNote').textContent=b?`🏆 此範圍最高分：${b}`:''}
+
+function startGame(customPool){
+ cancelAnimationFrame(G.raf);
+ const types=vals('gType','t');
+ G.pool=customPool||poolOf('rp-game');G.types=types;G.total=+val('gCount');G.speedMul=+val('gSpeed');G.numSet=val('gNum');
+ G.lives=5;G.score=0;G.combo=0;G.maxCombo=0;G.asked=0;G.correct=0;G.wrong={};G.weight={};G.running=true;G.paused=false;G.prev=null;G.maxPace=0;
+ G.meteors=[];G.parts=[];G.lasers=[];G.floats=[];G.lock=false;G.aim=-Math.PI/2;G.shake=0;G.slowRounds=0;G.doublePts=false;
+ document.getElementById('gameSetup').style.display='none';document.getElementById('gameStage').style.display='block';
+ document.getElementById('gOver').style.display='none';
+ resize();newRound();if(window.WalletBridge)window.WalletBridge.refreshBar();G.last=performance.now();G.raf=requestAnimationFrame(loop);
+}
+function pickTarget(){ // weight wrong ones higher, avoid immediate repeat
+ const arr=[];G.pool.forEach(z=>{const w=1+(G.weight[z]||0)*2;if(z!==G.prev)for(let i=0;i<w;i++)arr.push(z)});
+ return rnd(arr.length?arr:G.pool)}
+function distractors(z,n){
+ if(n===3){const seg=segOf(z).z.filter(x=>x!==z);let cand=shuffle(seg).slice(0,2);
+  const others=shuffle(ALLKEY.filter(x=>x!==z&&!cand.includes(x)));
+  while(cand.length<n)cand.push(others.pop());return cand.slice(0,n)}
+ return hardDistractors(z,n)}
+function hardDistractors(z,n){ // 越像越優先：同段、同字首、名稱同部首、同類別
+ const s=S(z),nm=NAME[z],rad=c=>'金氣石'.includes(c[0])?c[0]:'';
+ return ALLKEY.filter(x=>x!==z).map(x=>{let w=Math.random()*2.2;
+  if(segOf(x)===segOf(z))w+=2;if(S(x)[0]===s[0])w+=2.5;if(cat(x)===cat(z))w+=1;if(Math.abs(x-z)<=3)w+=.8;
+  return [w,x]}).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1])}
+function newRound(){
+ if(G.total&&G.asked>=G.total)return endGame();
+ const z=pickTarget();G.prev=z;const type=rnd(G.types);G.q={z,type};G.asked++;
+ const T={n2s:['射出這個元素的「符號」',NAME[z]],s2n:['射出這個符號的「中文名稱」',S(z)],z2s:['射出原子序的元素符號',`原子序 ${z}`]}[type];
+ document.getElementById('hudT').textContent=(G.total?`第 ${G.asked}/${G.total} 題｜`:`第 ${G.asked} 題｜`)+T[0];
+ document.getElementById('hudP').textContent=T[1];
+ const n=G.numSet==='auto'?Math.min(12,4+Math.floor(G.combo/2)):+G.numSet;G.n=n;
+ const opts=shuffle([z,...hardDistractors(z,n-1)]);
+ const cols=Math.min(n,W<600?4:6),rows=Math.ceil(n/cols),lane=W/cols,r=Math.min(46,lane*.36);
+ G.pace=Math.min(3.5,G.speedMul*(1+G.combo*.12));G.maxPace=Math.max(G.maxPace,G.pace);
+ document.getElementById('hudSpeed').textContent=`⚡ ${G.pace.toFixed(2)}×${G.pace>=3.5?'・極限':''}`;
+ renderGameStats();
+ const hud=document.querySelector('.hud').getBoundingClientRect(), top=cv.getBoundingClientRect().top;
+ const y0=Math.min(H-140,hud.bottom-top+r+12);
+ const slowMul=(G.slowRounds>0)?0.45:1;if(G.slowRounds>0)G.slowRounds--;const v=(H-80-y0)*G.pace/7*(1+.25*(Math.ceil(n/Math.min(n,W<600?4:6))-1))*slowMul;if(window.WalletBridge)window.WalletBridge.refreshBar();
+ G.meteors=opts.map((oz,i)=>({z:oz,label:type==='s2n'?NAME[oz]:S(oz),x:lane*(i%cols+.5)+(Math.random()-.5)*lane*.25,y:y0-Math.floor(i/cols)*r*2.8-Math.random()*r*.6,r,vy:v,alive:true,lane:i,rot:Math.random()*6,hl:0,seed:Math.random()}));
+ G.lock=false;G.delay=0;G.elapsed=0;
+}
+function shoot(m){
+ if(G.lock||!m.alive||G.paused||!G.running)return;
+ const sx=W/2,sy=H-40;G.aim=Math.atan2(m.y-sy,m.x-sx);
+ G.lasers.push({x1:sx,y1:sy,x2:m.x,y2:m.y,t:.18,ok:m.z===G.q.z});
+ const q=G.q;
+ if(m.z===q.z){
+  G.lock=true;m.alive=false;boom(m.x,m.y,'#f59ec0',40);
+  G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;
+  const fast=Math.max(0,Math.round(50-G.elapsed*10));
+  const milestone=G.combo%5===0;
+  const pts=100+(G.combo-1)*20+fast+(milestone?100:0);G.score+=pts;
+  if(milestone){
+   ['#e98aac','#7fa9e3','#79c9a2','#e6bb4c'].forEach((c,i)=>boom(W*(i+1)/5,H*.46,c,20));
+   G.floats.push({x:W/2,y:H*.48,txt:`${G.combo} 連擊！獎勵 +100`,c:'#654579',t:1,big:1});
+  }
+  if(G.weight[q.z])G.weight[q.z]--;
+  G.floats.push({x:m.x,y:m.y,txt:`+${pts} ${S(q.z)}＝${NAME[q.z]}`,c:'#3fae84',t:1.3});
+  G.delay=milestone?.85:.32;
+  renderGameStats();
+ }else{
+  m.alive=false;boom(m.x,m.y,'#ee7f93',22);miss(`✗ ${m.label} 不對`,m.x,m.y);
+ }
+}
+function miss(txt,x,y){
+ const q=G.q;G.lives--;G.combo=0;G.shake=.35;G.wrong[q.z]=(G.wrong[q.z]||0)+1;G.weight[q.z]=(G.weight[q.z]||0)+2;
+ G.floats.push({x,y,txt,c:'#e0607a',t:1.2});
+ G.lock=true;const c=G.meteors.find(mm=>mm.z===q.z);if(c){c.hl=1;c.vy=0}
+ G.floats.push({x:W/2,y:H/2,txt:`正確答案：${S(q.z)}　${NAME[q.z]}`,c:'#d8678f',t:1.8,big:1});
+ G.delay=1.35;
+ renderGameStats();
+}
+function boom(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*220+60;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.7+Math.random()*.4,c})}}
+cv.addEventListener('pointerdown',e=>{if(!G.running)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let best=null,bd=1e9;G.meteors.forEach(m=>{if(!m.alive)return;const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+18&&d<bd){bd=d;best=m}});
+ if(best)shoot(best);else{G.aim=Math.atan2(y-(H-40),x-W/2);G.lasers.push({x1:W/2,y1:H-40,x2:x,y2:y,t:.12,ok:true})}});
+cv.addEventListener('pointermove',e=>{if(!G.running)return;const r=cv.getBoundingClientRect();G.aim=Math.atan2(e.clientY-r.top-(H-40),e.clientX-r.left-W/2)});
+document.addEventListener('keydown',e=>{if(!G.running||e.repeat)return;const k=+e.key;if(k>=1&&k<=9){const m=G.meteors.find(m=>m.lane===k-1);if(m)shoot(m)}if(e.key==='p'||e.key===' ')togglePause()});
+function togglePause(){if(!G.running)return;G.paused=!G.paused;const o=document.getElementById('gOver');
+ if(G.paused){o.style.display='flex';o.innerHTML=`<div class="big">⏸ 暫停</div><button class="btn y" onclick="togglePause()">繼續</button>`}else{o.style.display='none';G.last=performance.now()}}
+function quitGame(){G.running=false;cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
+function loop(t){
+ if(!G.running)return;const dt=Math.min(.05,(t-G.last)/1000);G.last=t;
+ if(!G.paused)update(dt);if(G.running){draw();G.raf=requestAnimationFrame(loop)}}
+function update(dt){
+ if(G.lock){G.delay-=dt;if(G.delay<=0){if(G.lives<=0)return endGame();newRound();if(!G.running)return;}}
+ else G.elapsed+=dt;
+ stars.forEach(s=>{s.y+=s.v*dt*G.pace;if(s.y>H){s.y=0;s.x=Math.random()*W}});
+ G.meteors.forEach(m=>{if(!m.alive)return;m.y+=m.vy*dt;m.rot+=dt*.6;if(m.hl)m.hl+=dt});
+ if(!G.lock){const c=G.meteors.find(m=>m.z===G.q.z&&m.alive);if(c&&c.y>H-80){c.vy=0;miss('⚠ 漏掉了！',c.x,c.y-40)}}
+ G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.t-=dt});G.parts=G.parts.filter(p=>p.t>0);
+ G.lasers.forEach(l=>l.t-=dt);G.lasers=G.lasers.filter(l=>l.t>0);
+ G.floats.forEach(f=>{f.t-=dt;if(!f.big)f.y-=40*dt});G.floats=G.floats.filter(f=>f.t>0);
+ if(G.shake>0)G.shake-=dt;
+}
+function renderGameStats(){
+ document.getElementById('hudStats').innerHTML=`${'❤'.repeat(Math.max(0,G.lives))}${'🖤'.repeat(Math.max(0,5-G.lives))}<br>分數 <b style="color:#e0a520">${G.score}</b>　連擊 <b style="color:#e2779f">${G.combo}</b>`;
+}
+function draw(){
+ ctx.save();if(G.shake>0)ctx.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
+ {const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f6ecff');bg.addColorStop(.55,'#ffeef5');bg.addColorStop(1,'#eaf7ff');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);}
+ stars.forEach((s,i)=>{ctx.fillStyle=['#f9c6d8','#c9e0fb','#cdeedd','#fbe6a8','#e2d2f7'][i%5];ctx.beginPath();ctx.arc(s.x,s.y,s.s*1.6,0,7);ctx.fill()});
+ // danger line
+ ctx.strokeStyle='rgba(238,127,147,.5)';ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(0,H-80);ctx.lineTo(W,H-80);ctx.stroke();ctx.setLineDash([]);
+ // meteors
+ G.meteors.forEach(m=>{if(!m.alive)return;ctx.save();ctx.translate(m.x,m.y);
+  // trail
+  const gr=ctx.createLinearGradient(0,-m.r*2.6,0,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,m.hl?'rgba(127,212,176,.55)':'rgba(245,158,192,.35)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-m.r*.7,0);ctx.lineTo(0,-m.r*2.6);ctx.lineTo(m.r*.7,0);ctx.fill();
+  {const MC=[['#f9b9cf','#e98aac'],['#b9d6fa','#7fa9e3'],['#bdebd3','#79c9a2'],['#fde3a0','#e6bb4c'],['#dcc8f6','#a88bdc'],['#ffcdb0','#f09a6c']];const c=m.hl?['#a8e6cf','#4fb98e']:MC[m.lane%MC.length];const r=m.r,wob=Math.sin(m.rot*2)*.06;
+  ctx.rotate(wob);
+  ctx.fillStyle='rgba(91,71,96,.10)';ctx.beginPath();ctx.ellipse(3,r*.62,r*1.05,r*.22,0,0,7);ctx.fill();
+  ctx.fillStyle=c[0];ctx.beginPath();ctx.ellipse(0,r*.32,r*1.05,r*.42,0,0,7);ctx.fill();
+  ctx.fillStyle=c[1];ctx.beginPath();ctx.ellipse(0,r*.32,r*1.07,r*.12,0,0,7);ctx.fill();
+  ctx.fillStyle='#fffaf5';ctx.beginPath();ctx.ellipse(0,r*.05,r*1.08,r*.14,0,0,7);ctx.fill();
+  ctx.fillStyle=c[0];ctx.beginPath();ctx.ellipse(0,-r*.25,r,r*.5,0,0,7);ctx.fill();
+  ctx.fillStyle=c[1];ctx.beginPath();ctx.ellipse(0,-r*.02,r*1.02,r*.1,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-r*.35,-r*.5,r*.28,r*.1,-.3,0,7);ctx.fill();
+  ctx.lineWidth=m.hl?4:2;ctx.strokeStyle=m.hl?(Math.floor(m.hl*6)%2?'#4fb98e':'#fff'):'rgba(91,71,96,.18)';ctx.beginPath();ctx.ellipse(0,0,r*1.1,r*.8,0,0,7);ctx.stroke();
+  ctx.rotate(-wob);}
+  ctx.fillStyle='#5b4760';ctx.font=`900 ${m.label.length>1&&G.q.type==='s2n'?m.r*.8:m.r*.75}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.label,0,2);
+  ctx.fillStyle='#a28aa8';ctx.font='700 14px sans-serif';if(G.n<=9)ctx.fillText(m.lane+1,0,m.r+18);
+  ctx.restore()});
+ // lasers
+ G.lasers.forEach(l=>{ctx.strokeStyle=l.ok?`rgba(245,158,192,${l.t*5})`:`rgba(238,127,147,${l.t*5})`;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke()});
+ G.parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.t);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)});ctx.globalAlpha=1;
+ // ship
+ ctx.save();ctx.translate(W/2,H-40);ctx.rotate(G.aim+Math.PI/2);
+ ctx.fillStyle='#f59ec0';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(18,18);ctx.lineTo(0,10);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-2,5,0,7);ctx.fill();ctx.restore();
+ // floats
+ G.floats.forEach(f=>{ctx.globalAlpha=Math.min(1,f.t*1.5);ctx.fillStyle=f.c;ctx.textAlign='center';ctx.font=f.big?'900 34px "Noto Sans TC",sans-serif':'800 20px "Noto Sans TC",sans-serif';
+  if(f.big){ctx.fillStyle='rgba(255,255,255,.92)';const panel=Math.min(W-16,460);ctx.fillRect((W-panel)/2,f.y-34,panel,56);ctx.fillStyle=f.c}ctx.fillText(f.txt,f.x,f.y,f.big?Math.min(W-28,440):undefined)});ctx.globalAlpha=1;
+ ctx.restore();
+}
+function endGame(){
+ G.running=false;const acc=G.asked?Math.round(G.correct/G.asked*100):0;
+ const k=bestKey(),old=+(localStorage.getItem(k)||0),nb=G.score>old;if(nb)localStorage.setItem(k,G.score);
+ const wz=Object.keys(G.wrong).map(Number);
+ const o=document.getElementById('gOver');o.style.display='flex';
+ o.innerHTML=`<div style="font-size:22px;color:#a28aa8">${G.lives<=0?'💥 太空船被擊毀！':'🎉 任務完成！'}</div>
+ <div class="big">${G.score} 分</div>${nb?'<div style="color:#3fae84;font-weight:800">🏆 新紀錄！</div>':''}
+ <div>答對 ${G.correct} / ${G.asked} 題（正確率 ${acc}%）｜最高連擊 ${G.maxCombo}｜最高速度 ${G.maxPace.toFixed(2)}×</div>
+ ${wz.length?`<div style="color:#ff5d73;font-weight:700">📕 錯題本</div><div class="wlist">${wz.map(z=>`<span>${S(z)} ${NAME[z]}　×${G.wrong[z]}</span>`).join('')}</div>`:'<div style="color:#3fae84">全對，太強了！</div>'}
+ <div class="row" style="justify-content:center">
+ ${wz.length?`<button class="btn r" onclick="startGame([${wz}])">🎯 只練錯題</button>`:''}
+ <button class="btn y" onclick="startGame()">再玩一次</button><button class="btn g" onclick="quitGame()">回設定</button><a class="btn y" style="text-decoration:none;display:inline-flex;align-items:center" href="./index.html">🛒 回大廳買道具</a></div>`;
+ const rBox=document.createElement('div');rBox.className='wallet-reward-box';rBox.textContent='🪙 正在計算並存入點數銀行...';o.insertBefore(rBox,o.lastElementChild);
+ if(window.WalletBridge){window.WalletBridge.onGameEnd({correct:G.correct,total:G.asked,maxCombo:G.maxCombo,score:G.score,doubleActive:!!G.doublePts}).then(txt=>{rBox.textContent=txt;}).catch(()=>{rBox.textContent='💡 請先回大廳登入以儲存點數';});}
+}
+
+/* ================= TEACHER ================= */
+rangePicker('rp-teach',tInfo);
+document.getElementById('tSec').addEventListener('chg',tInfo);
+document.getElementById('tMode').addEventListener('chg',()=>{document.querySelector('.seqrow').style.display=val('tMode')==='board'?'none':'';tInfo()});
+document.querySelector('.seqrow').style.display='none';
+function tInfo(){const n=poolOf('rp-teach').length,s=+val('tSec'),b=val('tMode')==='board';document.getElementById('tInfo').textContent=`範圍：${rangeName('rp-teach')}，${b?'可點選':'共'} ${n} 題`+(s&&!b?`，約 ${Math.ceil(n*s/60)} 分鐘`:'')}
+tInfo();
+const T={};
+const ASK={n2s:'請選出元素符號',s2n:'請選出中文名稱',z2b:'根據原子序，選出元素符號與中文名稱'};
+const LETTERS='ABCD';
+function startTeach(){
+ T.board=val('tMode')==='board';
+ let pool=poolOf('rp-teach');pool=val('tOrder')==='rand'?shuffle(pool):pool.sort((a,b)=>a-b);
+ const ty=val('tType');T.ty=ty;
+ if(T.board){T.sec=+val('tSec');T.reveal=val('tReveal');T.paused=false;T.qs=[];T.pool=pool;T.open=false;
+  document.getElementById('tPauseBtn').textContent='⏸ 暫停';
+  document.getElementById('teachSetup').style.display='none';document.getElementById('teachEnd').style.display='none';
+  document.getElementById('teachBoard').style.display='block';renderBoard();return}
+ T.qs=pool.map(z=>({z,type:ty==='mix'?rnd(['n2s','s2n','z2b']):ty,opts:shuffle([z,...distractors(z,3)])}));
+ T.sec=+val('tSec');T.reveal=val('tReveal');T.i=0;T.paused=false;
+ document.getElementById('tPauseBtn').textContent='⏸ 暫停';
+ document.getElementById('teachSetup').style.display='none';document.getElementById('teachEnd').style.display='none';
+ document.getElementById('teachStage').style.display='block';document.getElementById('sTot').textContent=T.qs.length;
+ showQ();
+}
+function newQ(z){const ty=T.ty;return {z,type:ty==='mix'?rnd(['n2s','s2n','z2b']):ty,opts:shuffle([z,...distractors(z,3)])}}
+function renderBoard(){
+ buildTable(document.getElementById('pt-teach'),(z,st)=>{
+  if(!T.pool.includes(z))return `<div class="el off" style="${st}"><span class="z">${z}</span><span class="s">${NAME[z]?'':S(z)}</span></div>`;
+  const i=T.qs.findIndex(q=>q.z===z);
+  return `<div class="el pick ${i>=0?'done':''}" style="${st}" onclick="pickQ(${z})" title="點一下出題"><span class="z">${z}</span><span class="q">${i>=0?'第'+(i+1)+'題 ✓':'?'}</span></div>`});
+ document.getElementById('bProg').textContent=`已考 ${T.qs.length} / ${T.pool.length} 題`;
+}
+function pickQ(z){
+ let i=T.qs.findIndex(q=>q.z===z);
+ if(i<0){T.qs.push(newQ(z));i=T.qs.length-1}
+ T.i=i;T.open=true;T.paused=false;document.getElementById('tPauseBtn').textContent='⏸ 暫停';
+ const st=document.getElementById('teachStage');st.classList.add('modal');st.style.display='block';
+ document.getElementById('sTot').textContent=T.pool.length;
+ renderBoard();showQ();
+}
+function closeQ(){clearInterval(T.tm);clearTimeout(T.advance);T.open=false;
+ const st=document.getElementById('teachStage');st.classList.remove('modal');st.style.display='none';renderBoard()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T.board&&T.open)closeQ()});
+function promptOf(q){return q.type==='n2s'?NAME[q.z]:q.type==='s2n'?S(q.z):q.z}
+function ansOf(q){return q.type==='n2s'?S(q.z):q.type==='s2n'?NAME[q.z]:`${S(q.z)}　${NAME[q.z]}`}
+function choiceAnswer(q){return `${LETTERS[q.opts.indexOf(q.z)]}．${ansOf(q)}`}
+function showQ(){
+ const q=T.qs[T.i];clearInterval(T.tm);clearTimeout(T.advance);
+ document.getElementById('sNo').textContent=T.i+1;
+ document.getElementById('sAsk').textContent=ASK[q.type];
+ document.getElementById('sPrompt').textContent=promptOf(q);
+ document.getElementById('sChoices').innerHTML=q.opts.map((z,i)=>`<li class="tchoice"><span class="tletter">${LETTERS[i]}</span><span class="tlabel">${ansOf({z,type:q.type})}</span></li>`).join('');
+ document.getElementById('sRev').textContent='';
+ T.left=T.sec;T.done=false;
+ document.getElementById('sBarW').style.visibility=T.sec?'visible':'hidden';
+ tick();if(T.sec)T.tm=setInterval(()=>{if(T.paused)return;T.left-=.1;tick();if(T.left<=0){clearInterval(T.tm);qOver()}},100);
+}
+function tick(){if(!T.sec){document.getElementById('sSec').textContent='';return}
+ document.getElementById('sBar').style.width=Math.max(0,T.left/T.sec*100)+'%';document.getElementById('sSec').textContent=Math.max(0,Math.ceil(T.left))+' 秒'}
+function qOver(){
+ if(T.board){if(T.reveal==='each')tShowAns();else document.getElementById('sSec').textContent='⏰ 時間到';return}
+ if(T.reveal==='each'){tShowAns();T.advance=setTimeout(()=>{if(!T.paused)tStep(1)},2500)}
+ else tStep(1)}
+function tShowAns(){
+ const q=T.qs[T.i];
+ document.getElementById('sChoices').children[q.opts.indexOf(q.z)].classList.add('correct');
+ document.getElementById('sRev').textContent='答案：'+choiceAnswer(q);
+}
+function tStep(d){const n=T.i+d;if(n<0)return;if(n>=T.qs.length)return tEnd();T.i=n;showQ()}
+function tPause(){T.paused=!T.paused;document.getElementById('tPauseBtn').textContent=T.paused?'▶ 繼續':'⏸ 暫停'}
+function tEnd(){clearInterval(T.tm);clearTimeout(T.advance);if(document.fullscreenElement)document.exitFullscreen();
+ T.open=false;document.getElementById('teachStage').classList.remove('modal');document.getElementById('teachBoard').style.display='none';
+ document.getElementById('teachStage').style.display='none';document.getElementById('teachEnd').style.display='block';
+ const ak=document.getElementById('akey');ak.classList.add('hid');
+ ak.innerHTML=T.qs.length?'':'<div>尚未出題</div>';ak.innerHTML+=T.qs.map((q,i)=>`<div><b>${i+1}.</b>${q.type==='z2b'?'原子序 ':''}${promptOf(q)} → <span class="a">${choiceAnswer(q)}</span></div>`).join('')}
+function teachBack(){document.getElementById('teachEnd').style.display='none';document.getElementById('teachSetup').style.display='block'}
+function fs(){const e=document.getElementById('v-teach');document.fullscreenElement?document.exitFullscreen():e.requestFullscreen&&e.requestFullscreen()}
+function printSheet(){
+ const n=poolOf('rp-teach').length;
+ const w=window.open('','_blank');
+ const cell=i=>`<div class="c"><span>${i}.</span><i></i></div>`;
+ const one=`<div class="sheet"><h3>元素週期表 課堂測驗作答單｜範圍：${rangeName('rp-teach')}（${n} 題）</h3><p>班級：_____ 座號：____ 姓名：________ 得分：_____　｜　請填選項代號 A、B、C 或 D</p><div class="g">${Array.from({length:n},(_,i)=>cell(i+1)).join('')}</div></div>`;
+ w.document.write(`<html><head><meta charset="utf-8"><title>作答單</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:16px}.sheet{border:2px solid #222;border-radius:10px;padding:10px 14px;margin-bottom:14px;page-break-inside:avoid}h3{margin:0 0 4px;font-size:16px}p{margin:0 0 8px;font-size:13px}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.c{border:1px solid #888;border-radius:6px;height:36px;display:flex;align-items:flex-end;gap:4px;padding:3px 6px;font-size:12px}.c span{align-self:flex-start;font-weight:700}.c i{flex:1;border-bottom:1px dotted #999;font-style:normal;color:#aaa;font-size:10px}</style></head><body>${one}${n<=30?one:''}<script>onload=()=>print()<\/script></body></html>`);
+ w.document.close();
+}
+
+/* ================= FILL TEST ================= */
+rangePicker('rp-fill');
+const F={};
+function buildFill(){
+ F.pool=poolOf('rp-fill');F.mode=val('fMode');F.graded=false;
+ document.getElementById('fResult').style.display='none';
+ buildTable(document.getElementById('pt-fill'),(z,st)=>{
+  if(!NAME[z])return plain(z,st);
+  if(!F.pool.includes(z))return `<div class="el key ${cat(z)} dim" style="${st}"><span class="z">${z}</span><span class="s">${S(z)}</span><span class="n">${NAME[z]}</span></div>`;
+  return `<div class="el key fill ${cat(z)}" style="${st}" id="f${z}"><span class="z">${z}</span>
+   ${F.mode!=='name'?`<input class="sy" data-z="${z}" data-k="s" placeholder="符號" maxlength="2" autocomplete="off">`:`<span class="s">${S(z)}</span>`}
+   ${F.mode!=='sym'?`<input data-z="${z}" data-k="n" placeholder="中文" maxlength="3" autocomplete="off">`:`<span class="n">${NAME[z]}</span>`}</div>`});
+ document.getElementById('fSubmit').disabled=false;
+ clearInterval(F.tm);F.t0=Date.now();F.tm=setInterval(()=>{const s=Math.floor((Date.now()-F.t0)/1000);document.getElementById('fTimer').textContent=`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+ const first=document.querySelector('#pt-fill input');first&&first.focus();
+}
+document.getElementById('pt-fill').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const ins=[...document.querySelectorAll('#pt-fill input')];const i=ins.indexOf(e.target);ins[i+1]&&ins[i+1].focus()}});
+function gradeFill(){
+ if(F.graded)return;
+ const blanks=document.querySelectorAll('#pt-fill input').length;
+ const empty=[...document.querySelectorAll('#pt-fill input')].filter(i=>!i.value.trim()).length;
+ if(empty&&!confirm(`還有 ${empty} 格沒填，確定交卷？`))return;
+ F.graded=true;clearInterval(F.tm);let ok=0;const wrongs=[];
+ F.pool.forEach(z=>{const cell=document.getElementById('f'+z);let right=true;
+  cell.querySelectorAll('input').forEach(inp=>{const v=inp.value.trim();
+   const good=inp.dataset.k==='s'?v===S(z):(v===NAME[z]||(ALT[z]||[]).includes(v));
+   if(good)ok++;else right=false;inp.disabled=true;inp.style.borderColor=good?'#4fb98e':'#ee7f93'});
+  cell.classList.add(right?'right':'wrong');
+  if(!right){wrongs.push(z);cell.insertAdjacentHTML('beforeend',`<span class="ans">${S(z)} ${NAME[z]}</span>`)}});
+ const sc=Math.round(ok/blanks*100);const s=Math.floor((Date.now()-F.t0)/1000);
+ const who=[document.getElementById('fClass').value,document.getElementById('fSeat').value&&document.getElementById('fSeat').value+'號',document.getElementById('fName').value].filter(Boolean).join(' ');
+ const r=document.getElementById('fResult');r.style.display='block';
+ r.innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="note">${who||'（未填姓名）'}｜範圍：${rangeName('rp-fill')}｜用時 ${Math.floor(s/60)} 分 ${s%60} 秒</div>
+  <div class="score">${sc} 分</div><div>答對 ${ok} / ${blanks} 格</div></div>
+  <div class="noprint row"><button class="btn y" onclick="buildFill()">重新作答</button>${wrongs.length?`<button class="btn r" onclick="go('game');startGame([${wrongs}])">🚀 用射擊遊戲練錯題</button>`:''}</div></div>
+  ${wrongs.length?`<div style="margin-top:10px;color:#ff5d73">需加強：${wrongs.map(z=>S(z)+' '+NAME[z]).join('、')}</div>`:''}`;
+ r.scrollIntoView({behavior:'smooth'});
+}
+
+go('home');
+</script>
+<script type="module">
+import {
+  initWallet,
+  onWalletChange,
+  loginWithGoogle,
+  getCurrentState,
+  getItemCount,
+  useItem,
+  addPoints,
+  updateHighScore,
+  calcGameReward,
+  renderAvatarSVG
+} from "./wallet.js";
+
+const $ = (id) => document.getElementById(id);
+
+function refreshBar() {
+  const snap = getCurrentState();
+  const p = snap?.profile;
+  if (!p) {
+    $("wtName").textContent = "未登入";
+    $("wtAvatar").innerHTML = "";
+    $("wtLoginBtn").classList.remove("gi-hidden");
+  } else {
+    $("wtLoginBtn").classList.add("gi-hidden");
+    $("wtAvatar").innerHTML = renderAvatarSVG(p, 34);
+    $("wtName").textContent = p.name || "同學";
+    $("wtPoints").textContent = p.points;
+    $("wtBest").textContent = Number(p.games?.periodic_table?.high_score) || 0;
+  }
+
+  const cHint = p ? getItemCount("hint_card") : 0;
+  const cSlow = p ? getItemCount("slow_time") : 0;
+  const cDouble = p ? getItemCount("double_points") : 0;
+  const cLife = p ? getItemCount("extra_life") : 0;
+
+  $("giHintCnt").textContent = cHint;
+  $("giSlowCnt").textContent = cSlow;
+  $("giDoubleCnt").textContent = cDouble;
+  $("giLifeCnt").textContent = cLife;
+
+  $("giHint").classList.toggle("gi-hidden", cHint <= 0);
+  $("giSlow").classList.toggle("gi-hidden", cSlow <= 0);
+  $("giDouble").classList.toggle("gi-hidden", cDouble <= 0);
+  $("giLife").classList.toggle("gi-hidden", cLife <= 0);
+
+  const gObj = typeof G !== "undefined" ? G : null;
+  const dblOn = Boolean(gObj?.doublePts);
+  const slowLeft = Number(gObj?.slowRounds) || 0;
+  $("giDouble").disabled = dblOn || cDouble <= 0;
+  $("giDoubleTag").classList.toggle("gi-hidden", !dblOn);
+  $("giSlowLeft").textContent = slowLeft;
+  $("giSlowTag").classList.toggle("gi-hidden", slowLeft <= 0);
+}
+
+window.WalletBridge = {
+  refreshBar,
+  async useHint() {
+    if (typeof G === "undefined" || !G.running || G.paused || G.lock) return;
+    const res = await useItem("hint_card");
+    if (!res.ok) return;
+    const wrongs = G.meteors.filter((m) => m.alive && m.z !== G.q.z);
+    const killCount = Math.max(1, Math.ceil(wrongs.length / 2));
+    wrongs.slice(0, killCount).forEach((m) => {
+      m.alive = false;
+      boom(m.x, m.y, "#38bdf8", 16);
+    });
+    const right = G.meteors.find((m) => m.alive && m.z === G.q.z);
+    if (right) right.hl = 1;
+    G.floats.push({ x: W / 2, y: H * 0.36, txt: "🔍 提示卡發動！已排除一半干擾並標示正解", c: "#0284c7", t: 1.5, big: 1 });
+    refreshBar();
+  },
+  async useSlow() {
+    if (typeof G === "undefined" || !G.running || G.paused) return;
+    const res = await useItem("slow_time");
+    if (!res.ok) return;
+    G.slowRounds = (G.slowRounds || 0) + 3;
+    G.meteors.forEach((m) => { if (m.alive) m.vy *= 0.45; });
+    G.floats.push({ x: W / 2, y: H * 0.36, txt: "❄️ 時間減速卡發動！隕石減速 55%", c: "#0284c7", t: 1.5, big: 1 });
+    refreshBar();
+  },
+  async useDouble() {
+    if (typeof G === "undefined" || !G.running || G.doublePts) return;
+    const res = await useItem("double_points");
+    if (!res.ok) return;
+    G.doublePts = true;
+    G.floats.push({ x: W / 2, y: H * 0.36, txt: "⚡ 本局結算點數 ×2 已啟動！", c: "#d97706", t: 1.5, big: 1 });
+    refreshBar();
+  },
+  async useLife() {
+    if (typeof G === "undefined" || !G.running || G.paused) return;
+    if (G.lives >= 7) {
+      G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 愛心已滿（上限 7 顆）", c: "#e11d48", t: 1.2 });
+      return;
+    }
+    const res = await useItem("extra_life");
+    if (!res.ok) return;
+    G.lives = Math.min(7, G.lives + 2);
+    renderGameStats();
+    G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 回復愛心卡發動！+2 顆愛心", c: "#e11d48", t: 1.4, big: 1 });
+    refreshBar();
+  },
+  async onGameEnd({ correct, total, maxCombo, score, doubleActive }) {
+    const snap = getCurrentState();
+    if (!snap?.loggedIn) return "💡 請先回道具大廳登入，才能儲存點數與最高分！";
+    const reward = calcGameReward({ correct, total, maxCombo, doubleActive });
+    if (reward.points > 0) await addPoints(reward.points, "periodic_table");
+    const hs = await updateHighScore("periodic_table", score, { max_combo: maxCombo });
+    refreshBar();
+    if (reward.points <= 0) return `💡 ${reward.reason}（再挑戰一次吧！）`;
+    return `🪙 本局獲得 +${reward.points} 點（已存入銀行）${doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+  }
+};
+
+$("wtLoginBtn").onclick = async () => {
+  try { await loginWithGoogle(); } catch (e) { console.error(e); }
+};
+onWalletChange(refreshBar);
+initWallet();
+</script>
+</body>
+</html>
