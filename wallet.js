@@ -39,7 +39,7 @@ export const GAMES_CATALOG = [
    ========================================================================= */
 export const AVATAR_BASES = [
   { id: "boy", name: "陽光男學生", icon: "👦", img: "./img-boy.webp", desc: "清爽短髮＋校園制服" },
-  { id: "girl", name: "活力女學生", icon: "👧", img: "./img-girl.webp", desc: "俏麗髮型＋蝴蝶結制服" }
+  { id: "girl", name: "活力女學生", icon: "👧", img: "./img-girl.webp?v=2", desc: "俏麗髮型＋蝴蝶結制服" }
 ];
 
 export const SHOP_CATEGORIES = [
@@ -499,7 +499,7 @@ export function renderAvatarSVG(profile, size = 120) {
 
   // 2. Q 版插畫學生角色層（有寵物時人物微微左移給可愛寵物留空間）
   const shiftX = pet ? -10 : 0;
-  const charImg = base === "girl" ? "./img-girl.webp" : "./img-boy.webp";
+  const charImg = base === "girl" ? "./img-girl.webp?v=2" : "./img-boy.webp";
 
   // 3. 服裝輕量疊加（白袍領片 / 太空徽章，不遮住原本可愛臉龐）
   let outfitMarkup = "";
@@ -540,7 +540,7 @@ export function renderAvatarSVG(profile, size = 120) {
   }
 
   // 5. 頭飾層（放在預留的頭頂空白處 y≈10..42）
-  const hatY = base === "girl" ? 8 : 0;
+  const hatY = 0;
   let hatMarkup = "";
   if (hat === "hat_grad") {
     hatMarkup = `
