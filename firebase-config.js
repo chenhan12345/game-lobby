@@ -14,13 +14,13 @@
 export const FIREBASE_SDK_VERSION = "10.14.1";
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDtsAIK97o-Z3twulL0LKMhFYkcKrjbtGo",
+  authDomain: "ddjh-game-lobby.firebaseapp.com",
+  databaseURL: "https://ddjh-game-lobby-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ddjh-game-lobby",
+  storageBucket: "ddjh-game-lobby.firebasestorage.app",
+  messagingSenderId: "946925280740",
+  appId: "1:946925280740:web:db4421862c13c477fd3bf1"
 };
 
 /**
