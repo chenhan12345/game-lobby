@@ -47,7 +47,7 @@ export const GAMES_CATALOG = [
     name: "化學式射擊練功坊",
     icon: "⚗️",
     desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、AI 手部體感、背誦閃卡、填空測驗與 4 種實戰道具！",
-    url: "./chemical-formula.html?v=20261227m",
+    url: "./chemical-formula.html?v=20261227r",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
   },
