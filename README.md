@@ -16,7 +16,6 @@
 | `wallet.js` | 核心共用 SDK（ES Module）。統一管理遊戲清單、四大分類商店、點數經濟公式 `calcGameReward()`、純 SVG 男女學生＋可愛寵物渲染器 `renderAvatarSVG()` 與 Firebase / 本機雙模式同步。 |
 | `index.html` | 道具大廳與總商店主頁（角色展示台、男／女學生免費切換、遊戲傳送門、四大分類商店＋子分類篩選、四大分區背包＋老師核銷彈窗）。 |
 | `periodic-table.html` | 《元素週期表練功坊》深度串接版（保留認識元素、射擊練習、課堂投影與紙本填空，並接入點數銀行、角色頭像與 4 種射擊實戰道具）。 |
-| `demo-game.html` | 理化快問快答測試小遊戲（驗證答題賺點、提示卡與雙倍點數卡消耗，同時作為未來新遊戲開發範本）。 |
 | `database.rules.json` | Firebase Realtime Database 安全規則檔。 |
 
 ---

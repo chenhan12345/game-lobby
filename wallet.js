@@ -31,15 +31,6 @@ export const GAMES_CATALOG = [
     url: "./periodic-table.html",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
-  },
-  {
-    id: "demo_game",
-    name: "理化快問快答（連動測試版）",
-    icon: "🎯",
-    desc: "5 題快閃測驗，快速驗證答題賺點、提示卡與雙倍點數卡消耗流程，也是新遊戲串接範本。",
-    url: "./demo-game.html",
-    badge: "串接範本＆測試",
-    accent: "#3b82f6"
   }
 ];
 
@@ -77,7 +68,7 @@ export const SHOP_CATALOG = [
     price: 20,
     category: "universal",
     type: "consumable",
-    desc: "在《元素週期表練功坊》擊碎一半干擾隕石並高亮正解；在快問快答排除 2 個錯誤選項。"
+    desc: "在《元素週期表練功坊》擊碎一半干擾隕石並高亮正解；在未來其他遊戲提供解題提示或排除錯誤選項。"
   },
   {
     id: "double_points",
@@ -650,8 +641,7 @@ function defaultProfile(user = null) {
     },
     inventory: {},
     games: {
-      periodic_table: { high_score: 0, max_combo: 0 },
-      demo_game: { high_score: 0 }
+      periodic_table: { high_score: 0, max_combo: 0 }
     },
     last_updated: Date.now()
   };
@@ -1090,7 +1080,7 @@ function loadDemoAdminOthers() {
       email: "old_student_b@school.edu.tw",
       points: 50,
       last_updated: now - 115 * 86400_000,
-      games: { demo_game: { high_score: 40 } }
+      games: { periodic_table: { high_score: 120 } }
     }
   ];
   try { localStorage.setItem(LOCAL_ADMIN_DEMO_KEY, JSON.stringify(seed)); } catch {}
