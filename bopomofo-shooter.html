@@ -550,13 +550,12 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227n";
+} from "./wallet.js?v=20261227p";
 import {
   initAudio,
-  playBgm,
-  pauseBgm,
   toggleBgm,
   toggleSfx,
+  isBgmOn,
   sfx
 } from "./audio.js?v=20261227d";
 
@@ -637,12 +636,20 @@ const shuffle = (arr) => {
 };
 /* 預錄標準台灣女聲（zh-TW-HsiaoChenNeural）單一音訊精靈，零延遲播放 */
 const BOPO_VOICE_MAP = {"s:ㄅ":[0.0,0.23],"s:ㄆ":[0.37,0.26],"s:ㄇ":[0.77,0.24],"s:ㄈ":[1.15,0.26],"s:ㄉ":[1.54,0.23],"s:ㄊ":[1.91,0.26],"s:ㄋ":[2.31,0.24],"s:ㄌ":[2.69,0.21],"s:ㄍ":[3.04,0.23],"s:ㄎ":[3.42,0.3],"s:ㄏ":[3.85,0.28],"s:ㄐ":[4.28,0.28],"s:ㄑ":[4.7,0.31],"s:ㄒ":[5.15,0.35],"s:ㄓ":[5.65,0.33],"s:ㄔ":[6.12,0.4],"s:ㄕ":[6.66,0.42],"s:ㄖ":[7.22,0.26],"s:ㄗ":[7.62,0.29],"s:ㄘ":[8.05,0.34],"s:ㄙ":[8.53,0.36],"s:ㄧ":[9.03,0.21],"s:ㄨ":[9.38,0.19],"s:ㄩ":[9.71,0.21],"s:ㄚ":[10.06,0.18],"s:ㄛ":[10.38,0.19],"s:ㄜ":[10.71,0.23],"s:ㄝ":[11.09,0.23],"s:ㄞ":[11.45,0.2],"s:ㄟ":[11.8,0.23],"s:ㄠ":[12.17,0.21],"s:ㄡ":[12.52,0.21],"s:ㄢ":[12.86,0.2],"s:ㄣ":[13.2,0.2],"s:ㄤ":[13.54,0.19],"s:ㄥ":[13.87,0.2],"s:ㄦ":[14.21,0.23],"w:ㄅ":[14.58,0.47],"w:ㄆ":[15.19,0.57],"w:ㄇ":[15.89,0.44],"w:ㄈ":[16.48,0.42],"w:ㄉ":[17.04,0.53],"w:ㄊ":[17.7,0.5],"w:ㄋ":[18.34,0.5],"w:ㄌ":[18.98,0.46],"w:ㄍ":[19.59,0.45],"w:ㄎ":[20.18,0.55],"w:ㄏ":[20.87,0.53],"w:ㄐ":[21.54,0.52],"w:ㄑ":[22.19,0.62],"w:ㄒ":[22.95,0.55],"w:ㄓ":[23.64,0.5],"w:ㄔ":[24.29,0.57],"w:ㄕ":[25.0,0.62],"w:ㄖ":[25.76,0.53],"w:ㄗ":[26.43,0.56],"w:ㄘ":[27.13,0.5],"w:ㄙ":[27.77,0.53],"w:ㄧ":[28.43,0.52],"w:ㄨ":[29.09,0.43],"w:ㄩ":[29.66,0.42],"w:ㄚ":[30.23,0.5],"w:ㄛ":[30.87,0.45],"w:ㄜ":[31.45,0.47],"w:ㄝ":[32.06,0.5],"w:ㄞ":[32.7,0.43],"w:ㄟ":[33.28,0.48],"w:ㄠ":[33.9,0.66],"w:ㄡ":[34.7,0.46],"w:ㄢ":[35.3,0.63],"w:ㄣ":[36.07,0.55],"w:ㄤ":[36.76,0.56],"w:ㄥ":[37.45,0.46],"w:ㄦ":[38.06,0.44]};
+const BGM_BASE_VOL = 0.35;
+const BGM_DUCK_VOL = 0.14;
 const VoiceSprite = {
   ctx: null,
   buffer: null,
   loading: null,
   rawBytes: null,
   activeSources: [],
+  bgmBuffer: null,
+  bgmRawBytes: null,
+  bgmLoading: null,
+  bgmSource: null,
+  bgmGain: null,
+  bgmWanted: false,
   ensureCtx() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -672,6 +679,75 @@ const VoiceSprite = {
     })();
     return this.loading;
   },
+  preloadBgm() {
+    if (this.bgmBuffer || this.bgmLoading) return this.bgmLoading || Promise.resolve();
+    this.bgmLoading = (async () => {
+      try {
+        if (!this.bgmRawBytes) {
+          const res = await fetch("./bgm-game.mp3");
+          if (!res.ok) return;
+          this.bgmRawBytes = await res.arrayBuffer();
+        }
+        const ac = this.ensureCtx();
+        if (!ac) return;
+        const copy = this.bgmRawBytes.slice(0);
+        this.bgmBuffer = await ac.decodeAudioData(copy);
+        if (this.bgmWanted && isBgmOn() && !document.hidden) this.startBgmLoop();
+      } catch {}
+      finally { this.bgmLoading = null; }
+    })();
+    return this.bgmLoading;
+  },
+  startBgmLoop() {
+    const ac = this.ensureCtx();
+    if (!ac || !this.bgmBuffer || !isBgmOn() || document.hidden) return;
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    if (this.bgmSource) return;
+    if (!this.bgmGain) {
+      this.bgmGain = ac.createGain();
+      this.bgmGain.gain.value = BGM_BASE_VOL;
+      this.bgmGain.connect(ac.destination);
+    } else {
+      this.bgmGain.gain.cancelScheduledValues(ac.currentTime);
+      this.bgmGain.gain.setValueAtTime(BGM_BASE_VOL, ac.currentTime);
+    }
+    const src = ac.createBufferSource();
+    src.buffer = this.bgmBuffer;
+    src.loop = true;
+    src.connect(this.bgmGain);
+    src.start(0);
+    this.bgmSource = src;
+  },
+  stopBgmNode() {
+    if (!this.bgmSource) return;
+    try { this.bgmSource.stop(); } catch {}
+    try { this.bgmSource.disconnect(); } catch {}
+    this.bgmSource = null;
+  },
+  playBgm() {
+    this.bgmWanted = true;
+    this.unlock();
+    if (!isBgmOn() || document.hidden) return;
+    if (this.bgmBuffer) this.startBgmLoop();
+    else this.preloadBgm();
+  },
+  pauseBgm() {
+    this.bgmWanted = false;
+    this.stopBgmNode();
+  },
+  duckBgm(totalSec) {
+    if (!this.bgmGain || !this.bgmSource || !this.ctx || totalSec <= 0) return;
+    const ac = this.ctx;
+    const g = this.bgmGain.gain;
+    const now = ac.currentTime;
+    try {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(BGM_DUCK_VOL, now + 0.05);
+      g.setValueAtTime(BGM_DUCK_VOL, now + Math.max(0.08, totalSec));
+      g.linearRampToValueAtTime(BGM_BASE_VOL, now + Math.max(0.08, totalSec) + 0.25);
+    } catch {}
+  },
   stopAll() {
     while (this.activeSources.length) {
       const s = this.activeSources.pop();
@@ -687,8 +763,10 @@ const VoiceSprite = {
       return;
     }
     this.stopAll();
-    let when = ac.currentTime + 0.01;
+    const t0 = ac.currentTime + 0.01;
+    let when = t0;
     const maxDur = this.buffer.duration;
+    let playedAny = false;
     for (const k of keys) {
       const seg = BOPO_VOICE_MAP[k];
       if (!seg) continue;
@@ -708,11 +786,23 @@ const VoiceSprite = {
         if (idx >= 0) this.activeSources.splice(idx, 1);
       };
       when += seg[1] + 0.16;
+      playedAny = true;
     }
+    if (playedAny) this.duckBgm(when - t0);
   }
 };
+const playBgm = () => VoiceSprite.playBgm();
+const pauseBgm = () => VoiceSprite.pauseBgm();
 ["pointerdown", "touchstart", "click"].forEach((ev) => {
-  document.addEventListener(ev, () => { VoiceSprite.unlock(); VoiceSprite.preload(); }, { once: true, passive: true, capture: true });
+  document.addEventListener(ev, () => {
+    VoiceSprite.unlock();
+    VoiceSprite.preload();
+    VoiceSprite.preloadBgm();
+  }, { once: true, passive: true, capture: true });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) VoiceSprite.stopBgmNode();
+  else if (VoiceSprite.bgmWanted && isBgmOn()) VoiceSprite.playBgm();
 });
 function playBopoVoice(sym, mode = "sym") {
   if (!sym) return;
@@ -725,7 +815,7 @@ function playBopoVoice(sym, mode = "sym") {
    2. 音樂、音效（Golden Master）& 錢包（wallet.js）
    ========================================================================= */
 initAudio({
-  bgmSrc: "./bgm-game.mp3",
+  bgmSrc: "",
   volume: 0.35,
   autoPlay: false,
   onChange: ({ bgmOn, sfxOn }) => {
@@ -733,7 +823,11 @@ initAudio({
     $("btn-sound").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
   }
 });
-$("btn-bgm").onclick = () => toggleBgm();
+$("btn-bgm").onclick = () => {
+  const on = toggleBgm();
+  if (!on) VoiceSprite.stopBgmNode();
+  else if (VoiceSprite.bgmWanted) VoiceSprite.playBgm();
+};
 $("btn-sound").onclick = () => toggleSfx();
 
 function refreshWalletBar() {
@@ -888,6 +982,7 @@ function startGame(customPool = null) {
   clearBubbles();
   VoiceSprite.unlock();
   VoiceSprite.preload();
+  VoiceSprite.preloadBgm();
 
   G.mode = getSel("mode-chips") || "match";
   G.stageMode = getSel("stage-chips") || "fall";
@@ -1431,6 +1526,7 @@ renderRef();
 refreshWalletBar();
 initWallet();
 VoiceSprite.preload();
+VoiceSprite.preloadBgm();
 </script>
 </body>
 </html>
