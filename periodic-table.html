@@ -81,7 +81,7 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
 #hudSpeed{display:block;margin-top:3px;color:#654579;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.hud{padding:6px;gap:4px;display:grid;grid-template-columns:1fr auto}.hud .q{grid-column:1/-1;grid-row:2;width:100%}.hud .q .p{font-size:26px}.hud .box{font-size:13px}.hud .r button{min-width:32px;min-height:32px}}
 .hud .r button{background:rgba(255,255,255,.9);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.overlay{position:absolute;inset:0;background:rgba(255,247,242,.93);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+.overlay{position:absolute;inset:0;z-index:25;overflow-y:auto;background:rgba(255,247,242,.95);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
 .big{font-size:54px;font-weight:900;color:#e2779f}
 .wlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:760px}
 .wlist span{background:#ffe8ee;border:1px solid var(--bad);padding:4px 10px;border-radius:8px}
@@ -919,7 +919,7 @@ function updateHandAim(dt){
  }
 }
 function drawHandCursor(){
- if(!HandCam.active||!HandCam.seen)return;
+ if(!G.running||!HandCam.active||!HandCam.seen)return;
  const hx=HandCam.nx*W,hy=HandCam.ny*H;
  const pct=HandCam.target?Math.min(1,HandCam.hover/HOVER_FIRE_SEC):0;
  ctx.save();
@@ -961,7 +961,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227f";
+} from "./wallet.js?v=20261227g";
 import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };

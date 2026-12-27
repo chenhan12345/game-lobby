@@ -28,7 +28,7 @@ export const GAMES_CATALOG = [
     name: "元素週期表練功坊",
     icon: "🧪",
     desc: "元素認識、隕石射擊挑戰、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
-    url: "./periodic-table.html?v=20261227f",
+    url: "./periodic-table.html?v=20261227g",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
   },
