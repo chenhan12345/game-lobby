@@ -20,44 +20,69 @@ import {
 } from "./firebase-config.js";
 
 /* =========================================================================
-   1. 遊戲清單（未來新增遊戲只要在這裡加 1 筆，大廳傳送門與商店子分類就會自動出現）
+   1. 遊戲分類與遊戲清單（未來新增遊戲只要在這裡加 1 筆，大廳傳送門與商店子分類就會自動出現）
    ========================================================================= */
+export const GAME_GROUPS = [
+  { id: "all", label: "🌟 全部遊戲" },
+  { id: "junior_science", label: "🔬 國中理化" },
+  { id: "preschool", label: "🧸 幼教" }
+];
+
 export const GAMES_CATALOG = [
   {
     id: "periodic_table",
+    group: "junior_science",
+    groupLabel: "🔬 國中理化",
     name: "元素週期表練功坊",
     icon: "🧪",
-    desc: "元素認識、隕石射擊挑戰、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
+    desc: "元素認識、隕石射擊挑戰、AI 手部體感、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
     url: "./periodic-table.html?v=20261227h",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
   },
   {
     id: "chemical_formula",
+    group: "junior_science",
+    groupLabel: "🔬 國中理化",
     name: "化學式射擊練功坊",
     icon: "⚗️",
-    desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、背誦閃卡、填空測驗與 4 種實戰道具，結算自動賺點！",
+    desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、AI 手部體感、背誦閃卡、填空測驗與 4 種實戰道具！",
     url: "./chemical-formula.html?v=20261227i",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
   },
   {
     id: "mole_station",
+    group: "junior_science",
+    groupLabel: "🔬 國中理化",
     name: "莫耳黃金轉運站",
     icon: "🚉",
-    desc: "國中理化莫耳數、質量、分子數與原子數四站換算！搭配進除出乘動態星圖、三步組裝操作台與 4 種實戰道具，結算自動賺點！",
+    desc: "國中理化莫耳數、質量、分子數與原子數四站換算！搭配進除出乘動態星圖、三步組裝操作台與 4 種實戰道具！",
     url: "./mole-station.html?v=20261227e",
     badge: "已深度串接道具＆點數",
     accent: "#f59ec0"
   },
   {
     id: "redox_challenge",
+    group: "junior_science",
+    groupLabel: "🔬 國中理化",
     name: "氧化還原大挑戰",
     icon: "🔥",
-    desc: "國中理化八下第 2 章（燃燒氧化、搶氧煉鐵、生活氧化還原）完整 30 題！含搶氧對決卡、+/- 推理表、翻牌速查表與 4 種實戰道具，結算自動賺點！",
+    desc: "國中理化八下第 2 章（燃燒氧化、搶氧煉鐵、生活氧化還原）完整 30 題！含搶氧對決卡、+/- 推理表、翻牌速查表與 4 種實戰道具！",
     url: "./redox-challenge.html?v=20261227j",
     badge: "已深度串接道具＆點數",
     accent: "#fb923c"
+  },
+  {
+    id: "bopomofo_shooter",
+    group: "preschool",
+    groupLabel: "🧸 幼教",
+    name: "注音符號體感射擊練功坊",
+    icon: "🎈",
+    desc: "專為幼教啟蒙設計！37 個注音符號、語音聽音辨字、漂浮不扣血模式、10 組易混字形對照與 AI 手部體感 0.4 秒懸停射擊！",
+    url: "./bopomofo-shooter.html?v=20261227k",
+    badge: "🧸 幼教・支援體感",
+    accent: "#f59ec0"
   }
 ];
 
@@ -96,7 +121,7 @@ export const SHOP_CATALOG = [
     price: 20,
     category: "universal",
     type: "consumable",
-    desc: "在《元素週期表練功坊》、《化學式射擊練功坊》、《莫耳黃金轉運站》與《氧化還原大挑戰》皆可使用：排除干擾或高亮目前步驟正解並顯示關鍵提示！"
+    desc: "全站所有遊戲（理化與幼教）皆可使用：排除一半錯誤選項／泡泡，或高亮正解並顯示關鍵提示！"
   },
   {
     id: "double_points",
@@ -203,6 +228,30 @@ export const SHOP_CATALOG = [
     gameId: "redox_challenge",
     type: "consumable",
     desc: "挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），保住連擊衝高分！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：注音符號體感射擊練功坊（幼教） ----
+  {
+    id: "bopo_slow",
+    name: "泡泡慢速卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "bopomofo_shooter",
+    type: "consumable",
+    desc: "注音挑戰中發動：場上泡泡移動速度減慢 55%（持續 3 題，附冰藍光暈特效），小朋友輕鬆瞄準！"
+  },
+  {
+    id: "bopo_life",
+    name: "注音護盾回血卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "bopomofo_shooter",
+    type: "consumable",
+    desc: "挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），開心地繼續認識注音！"
   },
 
   // ---- 👗 角色外觀與寵物：🐾 寵物夥伴 ----

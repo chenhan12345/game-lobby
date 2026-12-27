@@ -574,8 +574,9 @@
             <h2>🎮 遊戲傳送門</h2>
             <p class="section-sub">挑戰遊戲賺取點數，所有遊戲共用同一個錢包、道具背包與專屬裝扮角色！</p>
           </div>
-          <span class="badge badge-purple" id="gameCountBadge">2 款遊戲</span>
+          <span class="badge badge-purple" id="gameCountBadge">5 款遊戲</span>
         </div>
+        <div id="gameGroupTabs" class="sub-tabs" style="margin-bottom:14px;"></div>
         <div id="gamesGrid" class="games-grid"></div>
         <details style="margin-top:14px;font-size:0.84rem;color:var(--muted);">
           <summary style="cursor:pointer;font-weight:800;color:var(--primary-dark);">📏 跨遊戲點數經濟平衡公式（點開查看）</summary>
@@ -676,6 +677,7 @@
 
   <script type="module">
     import {
+      GAME_GROUPS,
       GAMES_CATALOG,
       GAME_MAP,
       SHOP_CATEGORIES,
@@ -698,12 +700,13 @@
       adminListUsers,
       adminDeleteUser,
       adminDeleteInactiveUsers
-    } from "./wallet.js?v=20261227j";
+    } from "./wallet.js?v=20261227k";
     import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
     const $ = (id) => document.getElementById(id);
 
     let currentSnap = null;
+    let activeGameGroup = "all";
     let activeCategory = "universal";
     let activeGameFilter = "all";
     let activeSlotFilter = "all";
@@ -759,8 +762,25 @@
     }
 
     function renderGames(profile) {
-      $("gameCountBadge").textContent = `${GAMES_CATALOG.length} 款遊戲`;
-      const cards = GAMES_CATALOG.map((g) => {
+      const list = activeGameGroup === "all"
+        ? GAMES_CATALOG
+        : GAMES_CATALOG.filter((g) => g.group === activeGameGroup);
+
+      $("gameCountBadge").textContent = `${list.length} / ${GAMES_CATALOG.length} 款遊戲`;
+      $("gameGroupTabs").innerHTML = GAME_GROUPS.map((grp) => {
+        const cnt = grp.id === "all"
+          ? GAMES_CATALOG.length
+          : GAMES_CATALOG.filter((g) => g.group === grp.id).length;
+        return `<button class="sub-tab ${activeGameGroup === grp.id ? "active" : ""}" data-group="${grp.id}" type="button">${esc(grp.label)}（${cnt}）</button>`;
+      }).join("");
+      $("gameGroupTabs").querySelectorAll("[data-group]").forEach((btn) => {
+        btn.onclick = () => {
+          activeGameGroup = btn.dataset.group;
+          renderGames(profile);
+        };
+      });
+
+      const cards = list.map((g) => {
         const gd = profile.games?.[g.id] || {};
         const hs = Number(gd.high_score) || 0;
         const mc = Number(gd.max_combo) || 0;
@@ -771,14 +791,17 @@
                 <div class="game-icon">${g.icon}</div>
                 <div>
                   <h3 class="game-title">${esc(g.name)}</h3>
-                  <span class="badge badge-fb" style="margin-top:4px;">${esc(g.badge)}</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">
+                    ${g.groupLabel ? `<span class="badge badge-purple">${esc(g.groupLabel)}</span>` : ""}
+                    <span class="badge badge-fb">${esc(g.badge)}</span>
+                  </div>
                 </div>
               </div>
             </div>
             <p class="game-desc">${esc(g.desc)}</p>
             <div class="game-stats">
               <span>🏆 最高分：${hs}</span>
-              ${g.id === "periodic_table" ? `<span>🔥 最高連擊：${mc}</span>` : ""}
+              ${(g.id === "periodic_table" || g.id === "bopomofo_shooter") ? `<span>🔥 最高連擊：${mc}</span>` : ""}
             </div>
             <a href="${esc(g.url)}" class="btn btn-primary" style="margin-top:2px;">▶ 進入遊戲賺點數</a>
           </div>`;

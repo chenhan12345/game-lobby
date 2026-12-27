@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="peach">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎈 注音符號體感射擊練功坊｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="peach"] {
+      --bg: #fff7f2; --surface: #ffffff; --surface-2: #fdf0f5; --border: #f2dbe5;
+      --text: #5b4760; --muted: #8a7290; --primary: #f59ec0; --primary-hover: #e2779f; --primary-soft: #fff0f5;
+      --shadow: 0 6px 24px rgba(226, 119, 159, 0.12);
+    }
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700; border-radius: 10px; padding: 7px 13px;
+      text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero { background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mode-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .mode-box strong { display: block; margin-bottom: 4px; color: var(--primary-hover); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .g-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .g-card img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 8px; }
+    .g-card strong { display: block; font-size: 0.96rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .callout { background: var(--primary-soft); border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print { .topbar { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong style="font-size:1.05rem;">🎈 注音符號體感射擊練功坊｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="themeSelect" aria-label="切換配色主題">
+        <option value="peach">🌸 馬卡龍粉</option>
+        <option value="purple">💜 馬卡龍紫</option>
+        <option value="blue">💙 晴空藍</option>
+        <option value="mint">💚 薄荷綠</option>
+        <option value="warm">🧡 奶油暖黃</option>
+      </select>
+      <button onclick="window.print()" type="button">🖨 列印／PDF</button>
+      <a href="./index.html">← 返回道具大廳</a>
+      <a class="btn-primary" href="./bopomofo-shooter.html?v=20261227k">開始玩 ▶</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🎈 注音符號體感射擊練功坊 — 完整圖文使用說明</h1>
+      <p>大廳全新 <strong>🧸 幼教</strong> 分類首款遊戲！結合 37 個注音符號點讀語音、漂浮不扣血模式、10 組易混淆字形對照，以及 <strong>AI 手部體感 0.4 秒懸停射擊</strong>，讓小朋友在遊戲中快樂學注音！</p>
+    </section>
+
+    <section class="card">
+      <h2>🎮 一、4 種題型 &amp; 幼教友善「漂浮模式」</h2>
+      <div class="modes">
+        <div class="mode-box"><strong>🔊 聽發音 → 射注音</strong>自動播放台灣國語朗讀（如「波，包子」），點右上角 <code>🔊 再聽一次</code> 可隨時重播。</div>
+        <div class="mode-box"><strong>📖 看詞語 → 射注音</strong>題目以亮黃色標示目標字，讓孩子練習把文字與注音連結起來。</div>
+        <div class="mode-box"><strong>🔤 看注音 → 射詞語</strong>看到大大的注音符號，選出正確的對應生活詞語。</div>
+        <div class="mode-box"><strong>😈 易混淆大魔王</strong>專攻 <code>ㄅ/ㄉ</code>、<code>ㄆ/ㄊ</code>、<code>ㄋ/ㄌ</code>、<code>ㄓ/ㄗ</code> 等 10 組容易搞混的注音。</div>
+      </div>
+      <div class="callout">
+        <strong>🌿 漂浮練習（不扣血）模式：</strong>專為幼兒設計，泡泡只會在畫面上輕輕上下漂浮，答錯不扣愛心、不會挫敗，想學幾次就點幾次！想挑戰刺激感也可切換為 <code>🚀 隕石挑戰（3 顆愛心）</code>。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✋ 二、AI 手部體感懸停模式（🎯 懸停 0.4 秒自動開火）</h2>
+      <table>
+        <thead><tr><th>步驟 / 功能</th><th>操作與說明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. 開啟／測試鏡頭</strong></td><td>點選 <code>📷 開啟／測試鏡頭</code> 允許前鏡頭後，會出現 220×140 鏡像預覽框（純本機端運算、影像不上傳任何伺服器）。</td></tr>
+          <tr><td><strong>2. 三段靈敏度與有效虛線框</strong></td><td>預覽框顯示<strong>淡粉色虛線操作框</strong>，預設<strong>「中（推薦）」</strong>（鏡頭中央 56% 寬即可掃滿全螢幕），亦可切換「低／高」；泡泡自動左右內縮 <strong>4%</strong> 好瞄準。</td></tr>
+          <tr><td><strong>3. 懸停 0.4 秒自動戳泡泡</strong></td><td>伸出食指移動櫻花粉準心，停在目標泡泡上集滿 <strong>薄荷綠圓環（0.4 秒）</strong>即自動發射雷射，滑過其他泡泡不會誤觸。</td></tr>
+          <tr><td><strong>4. 並存與自動釋放</strong></td><td>同時支援手指觸控、滑鼠點擊與鍵盤數字鍵 <code>1~6</code>；關閉鏡頭或切換分頁立刻停止攝影機。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🎒 三、支援 4 種課堂點數銀行實戰道具</h2>
+      <div class="gallery">
+        <div class="g-card"><img src="./img-item-hint.webp" alt="通用提示卡" /><strong>🔍 通用提示卡</strong><div class="price">20 點（全站通用）</div><p>戳破一半錯誤泡泡，並高亮正確注音與詞語提示！</p></div>
+        <div class="g-card"><img src="./img-item-slow.webp" alt="泡泡慢速卡" /><strong>❄️ 泡泡慢速卡</strong><div class="price">25 點（本遊戲專屬）</div><p>隕石挑戰中讓泡泡變慢 <strong>55%</strong>（持續 3 題，附冰藍光暈）！</p></div>
+        <div class="g-card"><img src="./img-item-double.webp" alt="雙倍點數卡" /><strong>⚡ 雙倍點數卡</strong><div class="price">30 點（全站通用）</div><p>本局結算獲得的銀行點數直接 <strong>×2</strong>！</p></div>
+        <div class="g-card"><img src="./img-item-life.webp" alt="注音護盾回血卡" /><strong>❤️ 注音護盾回血卡</strong><div class="price">35 點（本遊戲專屬）</div><p>立即回復 <strong>+2 顆愛心</strong>（上限 5 顆），繼續開心挑戰！</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📖 四、注音速查表、音效與大廳分類</h2>
+      <ul>
+        <li><strong>點讀速查表：</strong>第二個分頁收錄全部 37 個注音符號，點一下就念出讀音與生活詞語，並支援「遮住詞語猜猜看」互動翻牌，下方附 <strong>10 組易混淆字形對照專區</strong>。</li>
+        <li><strong>背景音樂與音效：</strong>停留在設定頁不播音樂，按下「開始射擊」才播放遊戲音樂（<code>volume 0.35</code>），搭配範本 16-bit PCM WAV 清晰音效。</li>
+        <li><strong>大廳分類篩選：</strong>在道具大廳的「🎮 遊戲傳送門」可一鍵切換 <code>🌟 全部遊戲</code>／<code>🔬 國中理化</code>／<code>🧸 幼教</code>。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    由大墩國中 Hank 老師 設計製作｜🧸 幼教分類｜
+    <a href="./index.html">返回課堂點數銀行與道具大廳</a>｜
+    <a href="./bopomofo-shooter.html?v=20261227k">開啟《注音符號體感射擊練功坊》</a>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("bopo_guide_theme") || "peach";
+    document.documentElement.dataset.theme = saved;
+    sel.value = saved;
+    sel.onchange = () => {
+      document.documentElement.dataset.theme = sel.value;
+      try { localStorage.setItem("bopo_guide_theme", sel.value); } catch {}
+    };
+  </script>
+</body>
+</html>

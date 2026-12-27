@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎈 注音符號體感射擊練功坊｜幼教・課堂點數銀行連動版</title>
+  <style>
+    :root {
+      --bg: #fff7f2;
+      --panel: #ffffff;
+      --panel2: #fdf0f5;
+      --line: #f2dbe5;
+      --txt: #5b4760;
+      --mut: #a28aa8;
+      --acc: #f59ec0;
+      --acc-txt: #e2779f;
+      --acc2: #ffd97a;
+      --ok: #4fb98e;
+      --ok-bg: #dff6ea;
+      --bad: #ee7f93;
+      --bad-bg: #ffe1e7;
+      --cat1: #8db7f2; --cat1-bg: #e6f0ff;
+      --cat2: #ffb27f; --cat2-bg: #fff0e3;
+      --cat3: #7fd4b0; --cat3-bg: #e3f7ee;
+      --cat4: #c7a3ef; --cat4-bg: #f3eaff;
+      --cat5: #f59a9a; --cat5-bg: #ffe6e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 0%, #ffe3ee 0, transparent 35%),
+        radial-gradient(circle at 95% 10%, #e3f1ff 0, transparent 35%),
+        radial-gradient(circle at 50% 100%, #e6f9ef 0, transparent 40%);
+      background-attachment: fixed;
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lbl-sm { display: none; }
+    .lbl-lg { display: inline; }
+    .hidden { display: none !important; }
+
+    /* ================= 頂部共用點數列 ================= */
+    .wallet-topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1.5px solid #e3dcfa;
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-nav {
+      border-radius: 999px;
+      background: #eee8ff;
+      color: #5f3fbf;
+      border: 1px solid #d6c8ff;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .pill-nav:hover { background: #e3d9ff; transform: translateY(-1px); }
+    .login-btn {
+      border-radius: 999px;
+      background: #7c5cd6;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .brand-title { font-size: 1.08rem; font-weight: 900; color: var(--txt); white-space: nowrap; }
+    .brand-title span { color: var(--acc-txt); }
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fbbf24;
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .wallet-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-user { border-radius: 999px; background: var(--panel2); color: var(--txt); border: 1px solid var(--line); padding: 4px 10px; font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+    .pill-pts { border-radius: 999px; background: linear-gradient(135deg, #fef08a, #fde047); color: #78350f; border: 1px solid #f59e0b; padding: 4px 11px; font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
+    .pill-hi { border-radius: 999px; background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 11px; font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
+
+    .nav-tabs { max-width: 1060px; margin: 0 auto; padding: 0 14px 10px; display: flex; gap: 8px; overflow-x: auto; }
+    .tab-btn {
+      border-radius: 999px; background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
+      padding: 6px 16px; font-size: 0.9rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: 0.15s; font-family: inherit;
+    }
+    .tab-btn:hover { border-color: var(--acc); }
+    .tab-btn.active { background: var(--acc); color: #fff; border-color: var(--acc); box-shadow: 0 3px 10px rgba(245, 158, 192, 0.35); }
+
+    main { max-width: 1060px; margin: 16px auto 36px; padding: 0 14px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 4px 16px rgba(162, 138, 168, 0.10); margin-bottom: 14px; }
+    .section-title { font-size: 1.18rem; font-weight: 900; color: var(--acc-txt); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .setting-group { margin-bottom: 14px; }
+    .setting-label { display: block; font-size: 0.88rem; font-weight: 800; color: var(--mut); margin-bottom: 7px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+      padding: 6px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; user-select: none; transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--acc); }
+    .chip.selected { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 700; box-shadow: 0 3px 10px rgba(245, 158, 192, 0.28); }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 20px; font-size: 0.96rem; font-weight: 800;
+      cursor: pointer; transition: transform 0.12s, filter 0.12s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; font-family: inherit;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-start { background: var(--acc2); color: #6b4f00; box-shadow: 0 3px 0 #e8bd4f; }
+    .btn-start:active { box-shadow: 0 1px 0 #e8bd4f; }
+    .btn-pink { background: var(--acc); color: #fff; box-shadow: 0 3px 0 #e07fa5; }
+    .btn-pink:active { box-shadow: 0 1px 0 #e07fa5; }
+    .btn-bad { background: var(--bad); color: #fff; box-shadow: 0 3px 0 #d0607a; }
+    .btn-sub { background: var(--panel2); color: var(--txt); border: 1px solid var(--line); box-shadow: none; }
+
+    /* AI 手部體感鏡頭控制卡 */
+    .cam-card { background: #fff0f5; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 14px; }
+    .cam-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .cam-title { font-weight: 900; font-size: 0.98rem; color: var(--acc-txt); }
+    .cam-badge { border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800; background: #f1f5f9; color: var(--mut); border: 1px solid var(--line); }
+    .cam-badge.loading { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .cam-badge.ready { background: var(--ok-bg); color: #166534; border-color: var(--ok); }
+    .cam-badge.error { background: var(--bad-bg); color: #9f1239; border-color: var(--bad); }
+    .cam-desc { font-size: 0.85rem; color: var(--txt); margin-bottom: 10px; line-height: 1.65; }
+    .cam-sens-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.85rem; }
+    .cam-sens-row .chip { padding: 5px 11px; font-size: 0.82rem; }
+    .cam-preview-wrap {
+      display: none; position: relative; width: 220px; height: 140px; border-radius: 12px;
+      overflow: hidden; border: 2px solid var(--acc); background: #2b2130; margin-top: 10px;
+    }
+    .cam-preview-wrap.show { display: block; }
+    #preview-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    #preview-zone {
+      position: absolute; left: 22%; right: 22%; top: 16%; bottom: 16%;
+      border: 2px dashed rgba(245, 158, 192, 0.95); border-radius: 8px;
+      box-shadow: 0 0 0 999px rgba(43, 33, 48, 0.22); pointer-events: none;
+    }
+    #preview-dot {
+      position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--acc); border: 2px solid #fff; transform: translate(-50%, -50%);
+      display: none; pointer-events: none; box-shadow: 0 0 8px rgba(245, 158, 192, 0.9);
+    }
+
+    /* ================= 射擊舞台 ================= */
+    #game-wrap { display: none; }
+    .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .hud-box {
+      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line); border-radius: 12px;
+      padding: 6px 12px; font-size: 0.88rem; font-weight: 800; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .hud-hearts { letter-spacing: 2px; font-size: 1rem; }
+    .hud-combo { color: #d97706; }
+    .mode-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: #eef6ff; border: 1px solid #c7dffb; border-radius: 12px; padding: 6px 12px; margin-bottom: 8px;
+      font-size: 0.82rem; font-weight: 700; color: #3b5998;
+    }
+    .prompt-card {
+      background: linear-gradient(135deg, #fff8e6, #fff0f5); border: 1.5px solid #f5c6d8;
+      border-radius: 14px; padding: 10px 14px; text-align: center; margin-bottom: 8px;
+    }
+    .prompt-tag { display: inline-block; font-size: 0.76rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #fff; color: var(--acc-txt); border: 1px solid var(--line); margin-bottom: 4px; }
+    .prompt-main { font-size: 1.85rem; font-weight: 900; color: var(--txt); letter-spacing: 2px; }
+    .prompt-main.huge-bopo { font-size: 2.6rem; line-height: 1.15; color: var(--acc-txt); }
+    .hl-char { display: inline-block; background: #ffd97a; color: #6b4f00; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 0 7px; margin: 0 2px; }
+    .prompt-hint { font-size: 0.86rem; font-weight: 800; color: #b45309; min-height: 20px; margin-top: 3px; }
+
+    .arena {
+      position: relative; height: 450px; background: #f3ecff; border: 1.5px solid var(--line);
+      border-radius: 18px; overflow: hidden; touch-action: manipulation; user-select: none;
+      box-shadow: inset 0 2px 12px rgba(162, 138, 168, 0.14);
+    }
+    #bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0.34; pointer-events: none; display: none; z-index: 1; }
+    #bg-video.show { display: block; }
+    #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+    .danger-line { position: absolute; left: 0; right: 0; bottom: 42px; border-top: 2px dashed rgba(238, 127, 147, 0.85); pointer-events: none; z-index: 4; }
+    .danger-line::after { content: "▲ 警戒線（掉落扣血）"; position: absolute; right: 10px; top: 4px; font-size: 0.74rem; font-weight: 800; color: #d0607a; }
+    .danger-line.float-mode { border-top-color: rgba(79, 185, 142, 0.65); }
+    .danger-line.float-mode::after { content: "🌿 漂浮練習模式（不扣血）"; color: #1f7a55; }
+    .turret { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 1.7rem; pointer-events: none; z-index: 6; }
+
+    .bubble {
+      position: absolute; min-width: 84px; padding: 11px 16px; border-radius: 999px;
+      background: #ffffff; border: 2.5px solid var(--cat4); color: var(--txt);
+      text-align: center; cursor: pointer; box-shadow: 0 5px 14px rgba(138, 114, 150, 0.22);
+      display: flex; align-items: center; justify-content: center; z-index: 6;
+      transition: transform 0.1s; font-family: inherit;
+    }
+    .bubble:hover { transform: scale(1.06); border-color: var(--acc); }
+    .bubble .key-badge {
+      position: absolute; top: -8px; left: -6px; width: 21px; height: 21px; border-radius: 50%;
+      background: var(--acc); color: #fff; font-size: 0.72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bubble .b-text { font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; line-height: 1.2; white-space: nowrap; }
+    .bubble.locked { border-color: var(--ok) !important; background: var(--ok-bg); transform: scale(1.08); }
+    .bubble.hit-ok { background: var(--ok); color: #fff; border-color: #fff; transform: scale(1.25); opacity: 0; transition: all 0.22s ease-out; pointer-events: none; }
+    .bubble.hit-bad { background: var(--bad); color: #fff; border-color: #fff; animation: shake 0.25s; }
+    .bubble.frozen { border-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56, 189, 248, 0.55); }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    #hand-cursor { position: absolute; width: 58px; height: 58px; transform: translate(-50%, -50%); pointer-events: none; z-index: 15; display: none; }
+    #hand-cursor.show { display: block; }
+    .cursor-core {
+      position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--acc); border: 2.5px solid #fff; transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(245, 158, 192, 0.9);
+    }
+
+    .float-msg { position: absolute; font-weight: 900; font-size: 1.1rem; pointer-events: none; z-index: 16; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 6px rgba(255, 255, 255, 0.95); }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -40px) scale(1.12); } }
+
+    .pause-overlay {
+      position: absolute; inset: 0; background: rgba(255, 247, 242, 0.94); z-index: 25; overflow-y: auto;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    }
+    .pause-overlay.show { display: flex; }
+
+    .item-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .item-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gi-btn { border-radius: 999px; padding: 7px 13px; font-size: 0.85rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(55, 30, 95, 0.14); transition: transform 0.12s; font-family: inherit; }
+    .gi-btn:active:not(:disabled) { transform: scale(0.96); }
+    .gi-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+    .gi-hint { background: linear-gradient(135deg, #f3e8ff, #d8b4fe); color: #581c87; border: 1.5px solid #a855f7; }
+    .gi-slow { background: linear-gradient(135deg, #e0f2fe, #7dd3fc); color: #0c4a6e; border: 1.5px solid #38bdf8; }
+    .gi-double { background: linear-gradient(135deg, #fef08a, #fbbf24); color: #78350f; border: 1.5px solid #f59e0b; }
+    .gi-heal { background: linear-gradient(135deg, #ffe4e6, #fda4af); color: #881337; border: 1.5px solid #f43f5e; }
+    .buff-text { font-size: 0.84rem; font-weight: 800; color: #b45309; }
+
+    #result-panel { display: none; margin-top: 14px; }
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+    .res-box { border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; }
+    .res-box:nth-child(4n+1) { background: #fff0f5; }
+    .res-box:nth-child(4n+2) { background: #eef6ff; }
+    .res-box:nth-child(4n+3) { background: #eefaf3; }
+    .res-box:nth-child(4n+4) { background: #fff8e6; }
+    .res-box .v { font-size: 1.5rem; font-weight: 900; color: var(--acc-txt); }
+    .res-box .l { font-size: 0.8rem; color: var(--mut); font-weight: 700; }
+    .reward-box { margin: 10px 0 16px; padding: 11px 16px; border-radius: 14px; background: linear-gradient(135deg, #fef9c3, #fde68a); border: 1.5px solid #f59e0b; color: #78350f; font-weight: 800; font-size: 0.95rem; text-align: center; }
+    .wrong-list { display: grid; gap: 8px; margin-top: 10px; }
+    .wrong-item { background: var(--bad-bg); border: 1px solid #f5b4c2; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; }
+
+    /* ================= 分頁 2：速查表與易混專區 ================= */
+    .ref-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+    .ref-card { border-radius: 18px; border: 1px solid var(--line); padding: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(162, 138, 168, 0.08); transition: transform 0.18s, border-color 0.18s; display: flex; flex-direction: column; gap: 8px; }
+    .ref-card:nth-child(4n+1) { background: #fff0f5; }
+    .ref-card:nth-child(4n+2) { background: #eef6ff; }
+    .ref-card:nth-child(4n+3) { background: #eefaf3; }
+    .ref-card:nth-child(4n+4) { background: #fff8e6; }
+    .ref-card:hover { transform: translateY(-3px); border-color: var(--acc); }
+    .ref-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ref-sym { font-size: 2.2rem; font-weight: 900; color: var(--txt); line-height: 1; }
+    .ref-cat { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.85); border: 1px solid var(--line); color: var(--acc-txt); }
+    .ref-body { background: rgba(255,255,255,0.86); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: var(--txt); line-height: 1.5; }
+    .ref-body.is-hidden { border: 1.5px dashed var(--acc); color: var(--acc-txt); font-weight: 800; text-align: center; padding: 12px 6px; }
+    .confuse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .confuse-card { background: #fff0f5; border: 1.5px solid var(--cat5); border-radius: 16px; padding: 14px; text-align: center; }
+    .confuse-pair { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+    .confuse-sym { font-size: 2rem; font-weight: 900; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 4px 14px; cursor: pointer; }
+    .confuse-sym:hover { border-color: var(--acc); background: #fff8e6; }
+
+    footer { text-align: center; color: var(--mut); font-size: 0.84rem; padding: 16px 12px 28px; line-height: 1.85; }
+    footer a { color: var(--acc-txt); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .lbl-lg { display: none; }
+      .lbl-sm { display: inline; }
+      .arena { height: 400px; }
+      .prompt-main { font-size: 1.45rem; }
+      .prompt-main.huge-bopo { font-size: 2.1rem; }
+      .bubble { min-width: 70px; padding: 8px 12px; }
+      .bubble .b-text { font-size: 1.25rem; }
+      .item-btns { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="wallet-topbar">
+  <div class="topbar-inner">
+    <div class="brand-left">
+      <a class="pill-nav" href="./index.html">← <span class="lbl-lg">返回道具</span>大廳</a>
+      <a class="pill-nav" href="./bopomofo-guide.html" target="_blank" rel="noopener">📖 <span class="lbl-lg">使用</span>說明</a>
+      <div class="brand-title">🎈 注音符號<span>體感練功坊</span></div>
+      <span class="cat-tag">🧸 幼教</span>
+    </div>
+    <div class="wallet-pills">
+      <span id="ui-avatar" style="display:inline-flex;align-items:center;"></span>
+      <span class="pill-user" id="ui-name">載入中...</span>
+      <span class="pill-pts">🪙 <span id="ui-points">0</span> 點</span>
+      <span class="pill-hi">🏆 最高 <span id="ui-hi">0</span></span>
+      <button class="login-btn hidden" id="btn-login" type="button">🔐 登入</button>
+      <button class="pill-nav" id="btn-bgm" type="button">🎵 音樂</button>
+      <button class="pill-nav" id="btn-sound" type="button">🔊 音效</button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="shoot" type="button">🎈 體感射擊</button>
+    <button class="tab-btn" data-tab="ref" type="button">📖 注音速查表 &amp; 易混字形</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== 分頁 1：射擊遊戲 ==================== -->
+  <section id="view-shoot" class="view active">
+    <div id="setup-panel" class="panel">
+      <div class="section-title">🎈 注音符號體感射擊設定（幼教啟蒙）</div>
+
+      <div class="setting-group">
+        <span class="setting-label">1. 注音練習範圍（可複選，涵蓋全部 37 個注音）</span>
+        <div class="chip-row" id="scope-chips"></div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">2. 題型模式</span>
+        <div class="chip-row" id="mode-chips">
+          <div class="chip selected" data-val="listen">🔊 聽發音 → 射注音</div>
+          <div class="chip" data-val="word2bopo">📖 看詞語 → 射注音</div>
+          <div class="chip" data-val="bopo2word">🔤 看注音 → 射詞語</div>
+          <div class="chip" data-val="confuse">😈 易混淆大魔王</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">3. 挑戰模式（幼兒推薦選「漂浮不扣血」）</span>
+        <div class="chip-row" id="stage-chips">
+          <div class="chip selected" data-val="float">🌿 漂浮練習（不扣血）</div>
+          <div class="chip" data-val="fall">🚀 隕石挑戰（3 顆愛心）</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">4. 題數 &amp; 同屏泡泡數量</span>
+        <div class="chip-row" style="margin-bottom:8px;" id="count-chips">
+          <div class="chip selected" data-val="8">8 題</div>
+          <div class="chip" data-val="12">12 題</div>
+          <div class="chip" data-val="20">20 題</div>
+        </div>
+        <div class="chip-row" id="target-chips">
+          <div class="chip selected" data-val="4">4 顆泡泡（好瞄準）</div>
+          <div class="chip" data-val="6">6 顆泡泡（進階）</div>
+        </div>
+      </div>
+
+      <div class="cam-card">
+        <div class="cam-header">
+          <div class="cam-title">📷 AI 手部體感模式（🎯 懸停 0.4 秒自動戳破泡泡）</div>
+          <span class="cam-badge" id="cam-status">未開啟</span>
+        </div>
+        <div class="cam-desc">
+          伸出<strong>食指</strong>隔空移動櫻花粉準心，停在正確注音泡泡上集滿 <strong>薄荷綠圓環（0.4 秒）</strong>即自動開火！沒開鏡頭也能直接用手指點螢幕、滑鼠或鍵盤 <code>1~6</code>。<br />
+          <span style="color:var(--mut);font-size:0.8rem;">※ 純前端本機 WebGL 運算、影像不上傳伺服器；關閉或切換分頁立刻釋放鏡頭。</span>
+        </div>
+        <div class="cam-sens-row">
+          <span style="font-weight:800;color:var(--mut);">靈敏度：</span>
+          <div class="chip-row" id="cam-sens">
+            <div class="chip" data-sens="low">低（大幅揮動）</div>
+            <div class="chip selected" data-sens="mid">中（推薦）</div>
+            <div class="chip" data-sens="high">高（輕擺全圖）</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button class="btn btn-pink" id="btn-cam-toggle" type="button">📷 開啟／測試鏡頭</button>
+          <button class="btn btn-sub hidden" id="btn-cam-bg-setup" type="button">👁️ 鏡頭背景：開</button>
+          <button class="btn btn-start" id="btn-start" type="button">開始射擊 ▶</button>
+        </div>
+        <div class="cam-preview-wrap" id="cam-preview-wrap">
+          <video id="preview-video" playsinline muted autoplay></video>
+          <div id="preview-zone"></div>
+          <div id="preview-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊戲進行畫面 -->
+    <div id="game-wrap">
+      <div class="hud-row">
+        <div class="hud-box">
+          <span class="hud-hearts" id="hud-hearts">❤❤❤</span>
+          <span>進度 <b id="hud-prog">1/8</b></span>
+          <span>分數 <b id="hud-score">0</b></span>
+          <span class="hud-combo">連擊 <b id="hud-combo">0</b></span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sub hidden" id="btn-bg-toggle" type="button" style="padding:6px 10px;font-size:0.8rem;">👁️ 鏡頭：開</button>
+          <button class="btn btn-sub" id="btn-pause" type="button" style="padding:6px 12px;">⏸</button>
+          <button class="btn btn-sub" id="btn-quit" type="button" style="padding:6px 12px;">✕</button>
+        </div>
+      </div>
+
+      <div class="mode-strip">
+        <span id="mode-tip">🎯 懸停 0.4 秒自動開火｜也可直接點擊泡泡或按數字鍵 1~6</span>
+        <button class="pill-nav" id="btn-replay-voice" type="button" style="padding:3px 10px;font-size:0.8rem;">🔊 再聽一次</button>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-tag" id="prompt-tag">聽發音 → 射注音</div>
+        <div class="prompt-main huge-bopo" id="prompt-main">🔊 準備中...</div>
+        <div class="prompt-hint" id="prompt-hint"></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <video id="bg-video" playsinline muted autoplay></video>
+        <div id="hand-cursor">
+          <svg width="58" height="58" viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" />
+            <circle id="hand-ring" cx="29" cy="29" r="24" fill="none" stroke="#4fb98e" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)" />
+          </svg>
+          <div class="cursor-core"></div>
+        </div>
+        <canvas id="fx-canvas"></canvas>
+        <div class="danger-line float-mode" id="danger-line"></div>
+        <div class="turret">🚀</div>
+        <div class="pause-overlay" id="pause-overlay">
+          <div style="font-size:1.8rem;font-weight:900;color:var(--acc-txt);">⏸ 休息一下</div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-start" id="btn-resume" type="button">繼續玩 ▶</button>
+            <button class="btn btn-sub" id="btn-pause-quit" type="button">回設定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-bar">
+        <div class="item-btns">
+          <button class="gi-btn gi-hint hidden" id="btn-item-hint" type="button">🔍 提示卡 ×<span id="cnt-hint">0</span></button>
+          <button class="gi-btn gi-slow hidden" id="btn-item-slow" type="button">❄️ 慢速卡 ×<span id="cnt-slow">0</span></button>
+          <button class="gi-btn gi-double hidden" id="btn-item-double" type="button">⚡ 雙倍點數 ×<span id="cnt-double">0</span></button>
+          <button class="gi-btn gi-heal hidden" id="btn-item-heal" type="button">❤️ 回血+2 ×<span id="cnt-heal">0</span></button>
+          <span id="no-item-note" style="font-size:0.82rem;color:var(--mut);font-weight:700;">可回道具大廳購買道具帶進遊戲！</span>
+        </div>
+        <div class="buff-text" id="buff-text"></div>
+      </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="result-panel" class="panel">
+      <div class="section-title" id="res-title">🎉 你太棒了！</div>
+      <div class="res-grid">
+        <div class="res-box"><div class="v" id="res-score">0</div><div class="l">得分</div></div>
+        <div class="res-box"><div class="v" id="res-acc">0%</div><div class="l">答對率</div></div>
+        <div class="res-box"><div class="v" id="res-combo">0</div><div class="l">最高連擊</div></div>
+        <div class="res-box"><div class="v" id="res-count">0/0</div><div class="l">答對題數</div></div>
+      </div>
+      <div class="reward-box" id="res-reward">計算中...</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
+        <button class="btn btn-bad hidden" id="btn-retry-wrong" type="button">🎯 只練錯題</button>
+        <button class="btn btn-start" id="btn-replay" type="button">再玩一次 ▶</button>
+        <button class="btn btn-sub" id="btn-back-setup" type="button">回設定</button>
+        <a class="btn btn-pink" href="./index.html">🛒 回大廳買道具</a>
+      </div>
+      <div id="wrong-wrap" class="hidden">
+        <div style="font-weight:900;color:#b91c47;margin-top:8px;">📌 一起再複習一次</div>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 2：速查表 & 易混淆字形 ==================== -->
+  <section id="view-ref" class="view">
+    <div class="panel">
+      <div class="section-title">📖 37 個注音符號點讀速查表（點一下聽發音＆翻開詞語）</div>
+      <div class="ref-toolbar">
+        <div class="chip-row" id="ref-cat-chips"></div>
+        <div class="chip-row" id="ref-mask-chips">
+          <div class="chip selected" data-mask="show">全部顯示</div>
+          <div class="chip" data-mask="hide">遮住詞語（猜猜看）</div>
+        </div>
+      </div>
+      <div class="ref-grid" id="ref-grid"></div>
+    </div>
+    <div class="panel">
+      <div class="section-title">😈 10 組易混淆字形對照專區（點擊符號聽發音）</div>
+      <div class="confuse-grid" id="confuse-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  由大墩國中 Hank 老師 設計製作｜🧸 幼教分類｜
+  <a href="./index.html">返回課堂點數銀行與道具大廳</a>｜
+  <a href="./bopomofo-guide.html" target="_blank" rel="noopener">圖文使用說明書</a>
+</footer>
+
+<script type="module">
+import {
+  initWallet,
+  onWalletChange,
+  loginWithGoogle,
+  getCurrentState,
+  getItemCount,
+  useItem,
+  addPoints,
+  updateHighScore,
+  calcGameReward,
+  renderAvatarSVG
+} from "./wallet.js?v=20261227k";
+import {
+  initAudio,
+  playBgm,
+  pauseBgm,
+  toggleBgm,
+  toggleSfx,
+  sfx
+} from "./audio.js?v=20261227d";
+
+/* =========================================================================
+   1. 37 個注音符號完整資料庫 & 10 組易混淆字形
+   ========================================================================= */
+const BOPO_CATS = [
+  { id: "init1", label: "聲母（上）", color: "#8db7f2" },
+  { id: "init2", label: "聲母（下）", color: "#ffb27f" },
+  { id: "med", label: "介音三寶", color: "#7fd4b0" },
+  { id: "fin", label: "韻母家族", color: "#c7a3ef" }
+];
+const BOPO_LIST = [
+  { s: "ㄅ", say: "波", word: "包子", hl: 0, cat: "init1", conf: ["ㄉ", "ㄆ"] },
+  { s: "ㄆ", say: "坡", word: "蘋果", hl: 0, cat: "init1", conf: ["ㄊ", "ㄅ"] },
+  { s: "ㄇ", say: "摸", word: "貓咪", hl: 0, cat: "init1", conf: ["ㄈ", "ㄋ"] },
+  { s: "ㄈ", say: "佛", word: "飛機", hl: 0, cat: "init1", conf: ["ㄇ", "ㄅ"] },
+  { s: "ㄉ", say: "得", word: "大象", hl: 0, cat: "init1", conf: ["ㄅ", "ㄊ"] },
+  { s: "ㄊ", say: "特", word: "兔子", hl: 0, cat: "init1", conf: ["ㄆ", "ㄉ"] },
+  { s: "ㄋ", say: "呢", word: "牛奶", hl: 0, cat: "init1", conf: ["ㄌ", "ㄇ"] },
+  { s: "ㄌ", say: "勒", word: "老虎", hl: 0, cat: "init1", conf: ["ㄋ", "ㄉ"] },
+  { s: "ㄍ", say: "哥", word: "狗狗", hl: 0, cat: "init1", conf: ["ㄎ", "ㄏ"] },
+  { s: "ㄎ", say: "科", word: "恐龍", hl: 0, cat: "init1", conf: ["ㄍ", "ㄑ"] },
+  { s: "ㄏ", say: "喝", word: "猴子", hl: 0, cat: "init1", conf: ["ㄎ", "ㄒ"] },
+
+  { s: "ㄐ", say: "基", word: "雞蛋", hl: 0, cat: "init2", conf: ["ㄑ", "ㄒ"] },
+  { s: "ㄑ", say: "欺", word: "氣球", hl: 0, cat: "init2", conf: ["ㄐ", "ㄒ"] },
+  { s: "ㄒ", say: "希", word: "西瓜", hl: 0, cat: "init2", conf: ["ㄐ", "ㄑ"] },
+  { s: "ㄓ", say: "知", word: "豬豬", hl: 0, cat: "init2", conf: ["ㄗ", "ㄔ"] },
+  { s: "ㄔ", say: "吃", word: "車車", hl: 0, cat: "init2", conf: ["ㄘ", "ㄓ"] },
+  { s: "ㄕ", say: "詩", word: "獅子", hl: 0, cat: "init2", conf: ["ㄙ", "ㄔ"] },
+  { s: "ㄖ", say: "日", word: "太陽", hl: 0, cat: "init2", conf: ["ㄌ", "ㄓ"] },
+  { s: "ㄗ", say: "資", word: "紫色", hl: 0, cat: "init2", conf: ["ㄓ", "ㄘ"] },
+  { s: "ㄘ", say: "雌", word: "草莓", hl: 0, cat: "init2", conf: ["ㄔ", "ㄗ"] },
+  { s: "ㄙ", say: "思", word: "雨傘", hl: 1, cat: "init2", conf: ["ㄕ", "ㄗ"] },
+
+  { s: "ㄧ", say: "衣", word: "衣服", hl: 0, cat: "med", conf: ["ㄩ", "ㄨ"] },
+  { s: "ㄨ", say: "屋", word: "烏龜", hl: 0, cat: "med", conf: ["ㄩ", "ㄧ"] },
+  { s: "ㄩ", say: "迂", word: "雨衣", hl: 0, cat: "med", conf: ["ㄧ", "ㄨ"] },
+
+  { s: "ㄚ", say: "啊", word: "鴨子", hl: 0, cat: "fin", conf: ["ㄛ", "ㄜ"] },
+  { s: "ㄛ", say: "喔", word: "波波", hl: 0, cat: "fin", conf: ["ㄜ", "ㄚ"] },
+  { s: "ㄜ", say: "鵝", word: "白鵝", hl: 1, cat: "fin", conf: ["ㄛ", "ㄝ"] },
+  { s: "ㄝ", say: "耶", word: "椰子", hl: 0, cat: "fin", conf: ["ㄜ", "ㄟ"] },
+  { s: "ㄞ", say: "哀", word: "愛心", hl: 0, cat: "fin", conf: ["ㄟ", "ㄠ"] },
+  { s: "ㄟ", say: "欸", word: "杯子", hl: 0, cat: "fin", conf: ["ㄞ", "ㄝ"] },
+  { s: "ㄠ", say: "熬", word: "貓頭鷹", hl: 0, cat: "fin", conf: ["ㄡ", "ㄞ"] },
+  { s: "ㄡ", say: "歐", word: "海鷗", hl: 1, cat: "fin", conf: ["ㄠ", "ㄛ"] },
+  { s: "ㄢ", say: "安", word: "山羊", hl: 0, cat: "fin", conf: ["ㄤ", "ㄣ"] },
+  { s: "ㄣ", say: "恩", word: "森林", hl: 0, cat: "fin", conf: ["ㄥ", "ㄢ"] },
+  { s: "ㄤ", say: "昂", word: "糖果", hl: 0, cat: "fin", conf: ["ㄢ", "ㄥ"] },
+  { s: "ㄥ", say: "亨的韻", word: "蜜蜂", hl: 1, cat: "fin", conf: ["ㄣ", "ㄤ"] },
+  { s: "ㄦ", say: "兒", word: "耳朵", hl: 0, cat: "fin", conf: ["ㄜ", "ㄡ"] }
+];
+
+const CONFUSE_PAIRS = [
+  ["ㄅ", "ㄉ", "ㄅ肚子向右，ㄉ尾巴向上"],
+  ["ㄆ", "ㄊ", "ㄆ像山坡，ㄊ上面有一橫"],
+  ["ㄋ", "ㄌ", "ㄋ拐兩彎，ㄌ直直垂下來"],
+  ["ㄓ", "ㄗ", "ㄓ捲舌，ㄗ平舌"],
+  ["ㄔ", "ㄘ", "ㄔ捲舌，ㄘ平舌"],
+  ["ㄕ", "ㄙ", "ㄕ捲舌，ㄙ平舌"],
+  ["ㄢ", "ㄤ", "ㄢ嘴巴收住，ㄤ喉嚨打開"],
+  ["ㄣ", "ㄥ", "ㄣ舌尖抵上，ㄥ後鼻音"],
+  ["ㄛ", "ㄜ", "ㄛ圓圓嘴，ㄜ扁扁嘴"],
+  ["ㄧ", "ㄩ", "ㄧ扁長音，ㄩ圓嘟嘟嘴"]
+];
+
+const $ = (id) => document.getElementById(id);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function speakZh(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW";
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+/* =========================================================================
+   2. 音樂、音效（Golden Master）& 錢包（wallet.js）
+   ========================================================================= */
+initAudio({
+  bgmSrc: "./bgm-game.mp3",
+  volume: 0.35,
+  autoPlay: false,
+  onChange: ({ bgmOn, sfxOn }) => {
+    $("btn-bgm").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
+    $("btn-sound").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
+  }
+});
+$("btn-bgm").onclick = () => toggleBgm();
+$("btn-sound").onclick = () => toggleSfx();
+
+function refreshWalletBar() {
+  const snap = getCurrentState();
+  const p = snap?.profile;
+  if (!p) {
+    $("ui-name").textContent = "未登入";
+    $("ui-avatar").innerHTML = "";
+    $("btn-login").classList.remove("hidden");
+  } else {
+    $("btn-login").classList.add("hidden");
+    $("ui-avatar").innerHTML = renderAvatarSVG(p, 30);
+    $("ui-name").textContent = p.name || "小朋友";
+    $("ui-points").textContent = p.points;
+    $("ui-hi").textContent = Number(p.games?.bopomofo_shooter?.high_score) || 0;
+  }
+  const cHint = p ? getItemCount("hint_card") : 0;
+  const cSlow = p ? getItemCount("bopo_slow") : 0;
+  const cDouble = p ? getItemCount("double_points") : 0;
+  const cHeal = p ? getItemCount("bopo_life") : 0;
+
+  $("cnt-hint").textContent = cHint;
+  $("cnt-slow").textContent = cSlow;
+  $("cnt-double").textContent = cDouble;
+  $("cnt-heal").textContent = cHeal;
+
+  $("btn-item-hint").classList.toggle("hidden", cHint <= 0);
+  $("btn-item-slow").classList.toggle("hidden", cSlow <= 0);
+  $("btn-item-double").classList.toggle("hidden", cDouble <= 0);
+  $("btn-item-heal").classList.toggle("hidden", cHeal <= 0);
+  $("no-item-note").classList.toggle("hidden", cHint + cSlow + cDouble + cHeal > 0);
+
+  $("btn-item-double").disabled = G.doubleActive || cDouble <= 0;
+  $("btn-item-heal").disabled = G.lives >= 5 || cHeal <= 0;
+  const buffs = [];
+  if (G.slowRounds > 0) buffs.push(`❄️ 慢速剩 ${G.slowRounds} 題`);
+  if (G.doubleActive) buffs.push("⚡ 雙倍點數 ×2");
+  $("buff-text").textContent = buffs.join(" ｜ ");
+}
+onWalletChange(refreshWalletBar);
+$("btn-login").onclick = async () => { try { await loginWithGoogle(); } catch {} };
+
+/* =========================================================================
+   3. 分頁與設定晶片
+   ========================================================================= */
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    $(`view-${btn.dataset.tab}`).classList.add("active");
+    if (btn.dataset.tab !== "shoot" && HandCam.active) stopCamera();
+  };
+});
+
+const selectedScopes = new Set(BOPO_CATS.map((c) => c.id));
+function renderScopeChips() {
+  $("scope-chips").innerHTML = BOPO_CATS.map((c) =>
+    `<div class="chip ${selectedScopes.has(c.id) ? "selected" : ""}" data-sc="${c.id}" style="border-left:4px solid ${c.color};">${c.label}</div>`
+  ).join("");
+  $("scope-chips").querySelectorAll(".chip").forEach((el) => {
+    el.onclick = () => {
+      const id = el.dataset.sc;
+      if (selectedScopes.has(id) && selectedScopes.size > 1) selectedScopes.delete(id);
+      else selectedScopes.add(id);
+      renderScopeChips();
+    };
+  });
+}
+renderScopeChips();
+
+function wireSingleChips(id) {
+  const row = $(id);
+  row.querySelectorAll(".chip").forEach((c) => {
+    c.onclick = () => {
+      row.querySelectorAll(".chip").forEach((x) => x.classList.remove("selected"));
+      c.classList.add("selected");
+    };
+  });
+}
+const getSel = (id) => $(id).querySelector(".chip.selected")?.dataset.val;
+wireSingleChips("mode-chips");
+wireSingleChips("stage-chips");
+wireSingleChips("count-chips");
+wireSingleChips("target-chips");
+
+/* =========================================================================
+   4. 射擊核心狀態機
+   ========================================================================= */
+const G = {
+  running: false, paused: false, locked: false,
+  pool: [], mode: "listen", stageMode: "float",
+  total: 8, targetNum: 4, asked: 0, correct: 0,
+  score: 0, lives: 3, combo: 0, maxCombo: 0,
+  slowRounds: 0, doubleActive: false,
+  bubbles: [], q: null, prevS: null, wrongMap: new Map(),
+  raf: 0, lastTs: 0, nextTimer: 0
+};
+
+function clearBubbles() {
+  clearHandTarget();
+  G.bubbles.forEach((b) => b.el.remove());
+  G.bubbles = [];
+}
+function spawnFloat(x, y, text, color) {
+  const el = document.createElement("div");
+  el.className = "float-msg";
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.color = color;
+  el.textContent = text;
+  $("arena").appendChild(el);
+  setTimeout(() => el.remove(), 760);
+}
+function drawLaser(tx, ty, ok) {
+  const c = $("fx-canvas");
+  const ar = $("arena").getBoundingClientRect();
+  c.width = ar.width;
+  c.height = ar.height;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = ok ? "#4fb98e" : "#ee7f93";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(c.width / 2, c.height - 22);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+  setTimeout(() => ctx.clearRect(0, 0, c.width, c.height), 140);
+}
+
+function startGame(customPool = null) {
+  cancelAnimationFrame(G.raf);
+  clearTimeout(G.nextTimer);
+  clearBubbles();
+
+  G.mode = getSel("mode-chips") || "listen";
+  G.stageMode = getSel("stage-chips") || "float";
+  G.targetNum = Number(getSel("target-chips") || 4);
+  if (customPool && customPool.length) {
+    G.pool = [...customPool];
+    G.total = customPool.length;
+  } else if (G.mode === "confuse") {
+    const syms = new Set(CONFUSE_PAIRS.flatMap((p) => [p[0], p[1]]));
+    G.pool = BOPO_LIST.filter((b) => syms.has(b.s));
+    G.total = Number(getSel("count-chips") || 8);
+  } else {
+    G.pool = BOPO_LIST.filter((b) => selectedScopes.has(b.cat));
+    if (!G.pool.length) G.pool = [...BOPO_LIST];
+    G.total = Number(getSel("count-chips") || 8);
+  }
+
+  G.asked = 0; G.correct = 0; G.score = 0; G.lives = 3;
+  G.combo = 0; G.maxCombo = 0; G.slowRounds = 0; G.doubleActive = false;
+  G.wrongMap.clear(); G.prevS = null;
+  G.running = true; G.paused = false; G.locked = false;
+
+  $("danger-line").classList.toggle("float-mode", G.stageMode === "float");
+  $("setup-panel").style.display = "none";
+  $("result-panel").style.display = "none";
+  $("game-wrap").style.display = "block";
+  $("pause-overlay").classList.remove("show");
+  syncCamStage();
+  playBgm();
+  nextRound();
+  G.lastTs = performance.now();
+  G.raf = requestAnimationFrame(loop);
+}
+
+function highlightWord(item) {
+  return [...item.word].map((ch, idx) => idx === item.hl ? `<span class="hl-char">${ch}</span>` : ch).join("");
+}
+
+function nextRound() {
+  if (!G.running) return;
+  if (G.asked >= G.total || (G.stageMode === "fall" && G.lives <= 0)) return endGame();
+  clearBubbles();
+  $("prompt-hint").textContent = "";
+
+  const cands = G.pool.length > 1 ? G.pool.filter((b) => b.s !== G.prevS) : G.pool;
+  const item = pick(cands);
+  G.prevS = item.s;
+  G.q = item;
+  G.asked += 1;
+  G.locked = false;
+
+  const pm = $("prompt-main");
+  if (G.mode === "listen" || G.mode === "confuse") {
+    $("prompt-tag").textContent = G.mode === "confuse" ? "😈 易混淆大魔王（聽音辨字）" : "🔊 聽發音 → 射注音";
+    pm.className = "prompt-main huge-bopo";
+    pm.textContent = "🔊 聽聽看！";
+    setTimeout(() => { if (G.running && G.q === item) speakZh(`${item.say}，${item.word}`); }, 120);
+  } else if (G.mode === "word2bopo") {
+    $("prompt-tag").textContent = "📖 看詞語 → 射黃色字的注音";
+    pm.className = "prompt-main";
+    pm.innerHTML = highlightWord(item);
+    setTimeout(() => { if (G.running && G.q === item) speakZh(item.word); }, 120);
+  } else {
+    $("prompt-tag").textContent = "🔤 看注音 → 射對應詞語";
+    pm.className = "prompt-main huge-bopo";
+    pm.textContent = item.s;
+    setTimeout(() => { if (G.running && G.q === item) speakZh(item.say); }, 120);
+  }
+
+  const confObjs = item.conf.map((sym) => BOPO_LIST.find((b) => b.s === sym)).filter(Boolean);
+  const rest = shuffle(BOPO_LIST.filter((b) => b.s !== item.s && !confObjs.includes(b)));
+  const opts = shuffle([item, ...[...confObjs, ...rest].slice(0, G.targetNum - 1)]);
+
+  const arena = $("arena");
+  const aw = arena.clientWidth || 720;
+  const ah = arena.clientHeight || 450;
+  const pad = HandCam.active ? aw * 0.04 : 12;
+  const cols = Math.min(opts.length, aw < 560 ? 2 : 3);
+  const cellW = (aw - pad * 2) / cols;
+  const slowed = G.slowRounds > 0;
+  if (slowed) G.slowRounds -= 1;
+
+  opts.forEach((opt, i) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "bubble" + (slowed ? " frozen" : "");
+    el.style.borderColor = BOPO_CATS.find((c) => c.id === opt.cat)?.color || "#c7a3ef";
+    const label = G.mode === "bopo2word" ? opt.word : opt.s;
+    el.innerHTML = `<span class="key-badge">${i + 1}</span><span class="b-text">${label}</span>`;
+
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = Math.max(pad, Math.min(aw - pad - 108, pad + col * cellW + (cellW - 92) / 2));
+    const y = G.stageMode === "float"
+      ? 72 + row * 125 + (Math.random() - 0.5) * 28
+      : -10 - row * 82 - Math.random() * 18;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    arena.appendChild(el);
+    const baseVy = G.stageMode === "float" ? 0 : (28 * (slowed ? 0.45 : 1));
+    const b = {
+      el, x, y, baseY: y, phase: Math.random() * Math.PI * 2,
+      vy: baseVy, alive: true, isCorrect: opt.s === item.s, key: i + 1, item: opt
+    };
+    el.onclick = () => shootBubble(b);
+    G.bubbles.push(b);
+  });
+
+  updateHud();
+}
+
+function updateHud() {
+  $("hud-hearts").textContent = G.stageMode === "float" ? "🌿 練習" : ("❤".repeat(Math.max(0, G.lives)) + "🖤".repeat(Math.max(0, 3 - Math.min(3, G.lives))));
+  $("hud-prog").textContent = `${G.asked}/${G.total}`;
+  $("hud-score").textContent = G.score;
+  $("hud-combo").textContent = G.combo;
+  refreshWalletBar();
+}
+
+function shootBubble(b) {
+  if (!G.running || G.paused || G.locked || !b.alive) return;
+  const r = b.el.getBoundingClientRect();
+  const ar = $("arena").getBoundingClientRect();
+  const cx = r.left - ar.left + r.width / 2;
+  const cy = r.top - ar.top + r.height / 2;
+  sfx.laser();
+  drawLaser(cx, cy, b.isCorrect);
+
+  if (b.isCorrect) {
+    G.locked = true;
+    b.alive = false;
+    b.el.classList.add("hit-ok");
+    G.correct += 1;
+    G.combo += 1;
+    G.maxCombo = Math.max(G.maxCombo, G.combo);
+    const milestone = G.combo % 5 === 0;
+    if (milestone) sfx.milestone();
+    else sfx.hit(G.combo);
+    const pts = 100 + (G.combo - 1) * 15 + (milestone ? 100 : 0);
+    G.score += pts;
+    spawnFloat(cx, cy, milestone ? `🎉 ${G.combo}連擊！+${pts}` : `好棒！+${pts}`, "#1f7a55");
+    updateHud();
+    G.nextTimer = setTimeout(nextRound, milestone ? 700 : 420);
+  } else {
+    b.alive = false;
+    b.el.classList.add("hit-bad");
+    setTimeout(() => b.el.remove(), 240);
+    handleMiss(cx, cy, "再試試看！");
+  }
+}
+
+function handleMiss(cx, cy, prefix) {
+  if (G.locked) return;
+  sfx.wrong();
+  G.combo = 0;
+  G.wrongMap.set(G.q.s, G.q);
+  if (G.stageMode === "fall") {
+    G.locked = true;
+    G.lives -= 1;
+    const ans = G.bubbles.find((x) => x.isCorrect && x.alive);
+    if (ans) ans.el.classList.add("locked");
+    spawnFloat(cx, cy, `${prefix} 正解：${G.q.s}（${G.q.word}）`, "#b91c47");
+    updateHud();
+    G.nextTimer = setTimeout(() => { if (G.lives <= 0) endGame(); else nextRound(); }, 1050);
+  } else {
+    spawnFloat(cx, cy, `${prefix}`, "#b91c47");
+    updateHud();
+  }
+}
+
+function loop(ts) {
+  if (!G.running) return;
+  const dt = Math.min(0.05, (ts - G.lastTs) / 1000);
+  G.lastTs = ts;
+  if (!G.paused && !G.locked) {
+    const dangerY = ($("arena").clientHeight || 450) - 86;
+    for (const b of G.bubbles) {
+      if (!b.alive) continue;
+      if (G.stageMode === "float") {
+        b.phase += dt * 1.8;
+        b.y = b.baseY + Math.sin(b.phase) * 9;
+        b.el.style.top = `${b.y}px`;
+      } else {
+        b.y += b.vy * dt;
+        b.el.style.top = `${b.y}px`;
+        if (b.y >= dangerY && b.isCorrect) {
+          b.alive = false;
+          handleMiss(b.x + 48, dangerY, "掉下去囉！");
+          break;
+        }
+      }
+    }
+  }
+  updateHandAim(dt);
+  G.raf = requestAnimationFrame(loop);
+}
+
+window.addEventListener("keydown", (e) => {
+  if (!G.running || G.paused || G.locked) return;
+  const k = Number(e.key);
+  if (k >= 1 && k <= 9) {
+    const b = G.bubbles.find((x) => x.key === k && x.alive);
+    if (b) shootBubble(b);
+  }
+});
+
+async function endGame() {
+  G.running = false;
+  pauseBgm();
+  if (G.stageMode === "fall" && G.lives <= 0) sfx.lose();
+  else sfx.win();
+  cancelAnimationFrame(G.raf);
+  clearTimeout(G.nextTimer);
+  clearBubbles();
+  $("hand-cursor").classList.remove("show");
+  $("game-wrap").style.display = "none";
+  $("result-panel").style.display = "block";
+
+  const acc = G.asked ? Math.round((G.correct / G.asked) * 100) : 0;
+  $("res-title").textContent = (G.stageMode === "fall" && G.lives <= 0) ? "💪 加油！再試一次" : "🎉 任務完成，你超棒！";
+  $("res-score").textContent = G.score;
+  $("res-acc").textContent = `${acc}%`;
+  $("res-combo").textContent = G.maxCombo;
+  $("res-count").textContent = `${G.correct}/${G.asked}`;
+
+  const wrongs = [...G.wrongMap.values()];
+  $("btn-retry-wrong").classList.toggle("hidden", wrongs.length === 0);
+  $("wrong-wrap").classList.toggle("hidden", wrongs.length === 0);
+  $("wrong-list").innerHTML = wrongs.map((w) => `<div class="wrong-item"><span>${w.s}　${w.word}</span><button class="pill-nav" type="button" data-say="${w.say}，${w.word}">🔊 聽</button></div>`).join("");
+  $("wrong-list").querySelectorAll("[data-say]").forEach((btn) => { btn.onclick = () => speakZh(btn.dataset.say); });
+  $("btn-retry-wrong").onclick = () => startGame(wrongs);
+
+  const snap = getCurrentState();
+  if (!snap?.loggedIn) {
+    $("res-reward").textContent = "💡 請先回道具大廳登入，才能儲存點數與最高分！";
+    return;
+  }
+  const reward = calcGameReward({ correct: G.correct, total: G.asked, maxCombo: G.maxCombo, doubleActive: G.doubleActive });
+  if (reward.points > 0) await addPoints(reward.points, "bopomofo_shooter");
+  const hs = await updateHighScore("bopomofo_shooter", G.score, { max_combo: G.maxCombo });
+  refreshWalletBar();
+  $("res-reward").textContent = reward.points <= 0
+    ? `💡 ${reward.reason}（再玩一次吧！）`
+    : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+}
+
+/* =========================================================================
+   5. 控制鈕與 4 種道具
+   ========================================================================= */
+$("btn-start").onclick = () => startGame();
+$("btn-replay").onclick = () => startGame();
+$("btn-back-setup").onclick = () => { $("result-panel").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-pause").onclick = () => { G.paused = true; pauseBgm(); $("pause-overlay").classList.add("show"); };
+$("btn-resume").onclick = () => { G.paused = false; G.lastTs = performance.now(); playBgm(); $("pause-overlay").classList.remove("show"); };
+$("btn-quit").onclick = () => { G.running = false; pauseBgm(); clearBubbles(); $("hand-cursor").classList.remove("show"); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); $("game-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-pause-quit").onclick = $("btn-quit").onclick;
+$("btn-replay-voice").onclick = () => { if (G.q) speakZh(G.mode === "bopo2word" ? G.q.say : `${G.q.say}，${G.q.word}`); };
+
+$("btn-item-hint").onclick = async () => {
+  if (!G.running || G.paused || G.locked) return;
+  const res = await useItem("hint_card");
+  if (!res.ok) return;
+  sfx.itemHint();
+  const wrongs = G.bubbles.filter((b) => b.alive && !b.isCorrect);
+  wrongs.slice(0, Math.max(1, Math.ceil(wrongs.length / 2))).forEach((b) => {
+    b.alive = false; b.el.classList.add("hit-ok"); setTimeout(() => b.el.remove(), 220);
+  });
+  const right = G.bubbles.find((b) => b.alive && b.isCorrect);
+  if (right) right.el.classList.add("locked");
+  $("prompt-hint").textContent = `💡 提示：${G.q.s} — ${G.q.word}`;
+  refreshWalletBar();
+};
+$("btn-item-slow").onclick = async () => {
+  if (!G.running || G.paused) return;
+  const res = await useItem("bopo_slow");
+  if (!res.ok) return;
+  sfx.itemSlow();
+  G.slowRounds += 3;
+  G.bubbles.forEach((b) => { if (b.alive) { b.vy *= 0.45; b.el.classList.add("frozen"); } });
+  $("prompt-hint").textContent = "❄️ 泡泡慢速卡發動！變慢 55%（持續 3 題）";
+  refreshWalletBar();
+};
+$("btn-item-double").onclick = async () => {
+  if (!G.running || G.doubleActive) return;
+  const res = await useItem("double_points");
+  if (!res.ok) return;
+  sfx.itemDouble();
+  G.doubleActive = true;
+  $("prompt-hint").textContent = "⚡ 雙倍點數啟動！結算點數 ×2";
+  refreshWalletBar();
+};
+$("btn-item-heal").onclick = async () => {
+  if (!G.running || G.paused || G.lives >= 5) return;
+  const res = await useItem("bopo_life");
+  if (!res.ok) return;
+  sfx.itemLife();
+  G.lives = Math.min(5, G.lives + 2);
+  $("prompt-hint").textContent = "❤️ 護盾回血發動！+2 顆愛心";
+  updateHud();
+};
+
+/* =========================================================================
+   6. AI 手部體感懸停模式（Golden Master MediaPipe Hands）
+   ========================================================================= */
+const HAND_CDN_VER = "0.4.1675469240";
+const HOVER_FIRE_SEC = 0.4;
+const RING_LEN = 150.8;
+const HAND_SENS = { low: { mx: 0.15, my: 0.14 }, mid: { mx: 0.22, my: 0.16 }, high: { mx: 0.28, my: 0.20 } };
+const HandCam = { active: false, loading: false, bgOn: true, sens: "mid", stream: null, hands: null, scriptReady: false, sending: false, raf: 0, seen: false, nx: 0.5, ny: 0.5, target: null, hover: 0, lastSeenAt: 0 };
+
+function setCamStatus(text, cls = "") { const el = $("cam-status"); el.textContent = text; el.className = "cam-badge" + (cls ? ` ${cls}` : ""); }
+function syncCamStage() {
+  $("bg-video").classList.toggle("show", HandCam.active && HandCam.bgOn);
+  $("btn-bg-toggle").classList.toggle("hidden", !HandCam.active);
+  $("btn-bg-toggle").textContent = HandCam.bgOn ? "👁️ 鏡頭：開" : "👁️ 鏡頭：關";
+  $("btn-cam-bg-setup").classList.toggle("hidden", !HandCam.active);
+  $("btn-cam-bg-setup").textContent = HandCam.bgOn ? "👁️ 鏡頭背景：開" : "👁️ 鏡頭背景：關";
+}
+function setCamSens(level) {
+  if (!HAND_SENS[level]) return;
+  HandCam.sens = level;
+  $("cam-sens").querySelectorAll(".chip").forEach((c) => c.classList.toggle("selected", c.dataset.sens === level));
+  const { mx, my } = HAND_SENS[level];
+  const z = $("preview-zone");
+  z.style.left = `${mx * 100}%`; z.style.right = `${mx * 100}%`; z.style.top = `${my * 100}%`; z.style.bottom = `${my * 100}%`;
+}
+function clearHandTarget() {
+  if (HandCam.target && HandCam.target.el) HandCam.target.el.classList.remove("locked");
+  HandCam.target = null; HandCam.hover = 0;
+  $("hand-ring").style.strokeDashoffset = String(RING_LEN);
+}
+function loadMediaPipeHands() {
+  if (HandCam.scriptReady || window.Hands) { HandCam.scriptReady = true; return Promise.resolve(); }
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/hands.js`;
+    s.crossOrigin = "anonymous";
+    s.onload = () => { HandCam.scriptReady = true; resolve(); };
+    s.onerror = () => reject(new Error("無法載入 MediaPipe Hands 模型"));
+    document.head.appendChild(s);
+  });
+}
+function onHandResults(res) {
+  const dot = $("preview-dot");
+  const lm = res?.multiHandLandmarks?.[0];
+  if (!lm || !lm[8]) { HandCam.seen = false; dot.style.display = "none"; return; }
+  const rawX = 1 - lm[8].x, rawY = lm[8].y;
+  const { mx, my } = HAND_SENS[HandCam.sens] || HAND_SENS.mid;
+  const mapX = Math.max(0, Math.min(1, (rawX - mx) / (1 - 2 * mx)));
+  const mapY = Math.max(0, Math.min(1, (rawY - my) / (1 - 2 * my)));
+  const a = 0.38;
+  HandCam.nx = HandCam.seen ? (HandCam.nx * (1 - a) + mapX * a) : mapX;
+  HandCam.ny = HandCam.seen ? (HandCam.ny * (1 - a) + mapY * a) : mapY;
+  HandCam.seen = true; HandCam.lastSeenAt = performance.now();
+  dot.style.display = "block"; dot.style.left = `${rawX * 100}%`; dot.style.top = `${rawY * 100}%`;
+}
+async function handDetectLoop() {
+  if (!HandCam.active) return;
+  const v = $("preview-video");
+  if (v.readyState >= 2 && !HandCam.sending && HandCam.hands) {
+    HandCam.sending = true;
+    try { await HandCam.hands.send({ image: v }); } catch {}
+    HandCam.sending = false;
+  }
+  HandCam.raf = requestAnimationFrame(handDetectLoop);
+}
+async function startCamera() {
+  if (HandCam.active || HandCam.loading) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCamStatus("裝置不支援鏡頭", "error");
+    alert("此裝置不支援前鏡頭，仍可直接點擊泡泡或用鍵盤 1~6 玩喔！");
+    return;
+  }
+  HandCam.loading = true; $("btn-cam-toggle").disabled = true; setCamStatus("載入 AI 模型中...", "loading");
+  try {
+    await loadMediaPipeHands();
+    setCamStatus("等待鏡頭權限...", "loading");
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 } }, audio: false });
+    HandCam.stream = stream;
+    $("preview-video").srcObject = stream; $("bg-video").srcObject = stream;
+    await $("preview-video").play().catch(() => {}); await $("bg-video").play().catch(() => {});
+    if (!HandCam.hands) {
+      HandCam.hands = new window.Hands({ locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}` });
+      HandCam.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
+      HandCam.hands.onResults(onHandResults);
+    }
+    HandCam.active = true; HandCam.seen = false; clearHandTarget();
+    $("cam-preview-wrap").classList.add("show"); $("btn-cam-toggle").textContent = "⏹ 關閉鏡頭";
+    setCamStatus("體感就緒（懸停 0.4s 開火）", "ready"); syncCamStage();
+    HandCam.raf = requestAnimationFrame(handDetectLoop);
+  } catch (err) {
+    stopCamera(); setCamStatus("未開啟（已退回點擊模式）", "error");
+    alert(err?.name === "NotAllowedError" ? "已取消鏡頭權限，可繼續直接點擊泡泡玩喔！" : `目前無法啟動鏡頭：${err?.message || "未知錯誤"}`);
+  } finally {
+    HandCam.loading = false; $("btn-cam-toggle").disabled = false;
+  }
+}
+function stopCamera() {
+  HandCam.active = false; HandCam.seen = false; clearHandTarget(); $("hand-cursor").classList.remove("show");
+  if (HandCam.raf) { cancelAnimationFrame(HandCam.raf); HandCam.raf = 0; }
+  if (HandCam.stream) { HandCam.stream.getTracks().forEach((t) => t.stop()); HandCam.stream = null; }
+  $("preview-video").srcObject = null; $("bg-video").srcObject = null;
+  $("cam-preview-wrap").classList.remove("show"); $("preview-dot").style.display = "none";
+  $("btn-cam-toggle").textContent = "📷 開啟／測試鏡頭"; setCamStatus("未開啟", ""); syncCamStage();
+}
+function updateHandAim(dt) {
+  const cursor = $("hand-cursor");
+  if (!G.running || !HandCam.active || !HandCam.seen || G.paused || G.locked) {
+    clearHandTarget();
+    if (!G.running || !HandCam.active || !HandCam.seen) cursor.classList.remove("show");
+    return;
+  }
+  if (performance.now() - HandCam.lastSeenAt > 400) { HandCam.seen = false; clearHandTarget(); cursor.classList.remove("show"); return; }
+  const aRect = $("arena").getBoundingClientRect();
+  const hx = HandCam.nx * aRect.width, hy = HandCam.ny * aRect.height;
+  cursor.classList.add("show"); cursor.style.left = `${hx}px`; cursor.style.top = `${hy}px`;
+
+  let best = null, bestD = 1e9;
+  for (const b of G.bubbles) {
+    if (!b.alive) continue;
+    const r = b.el.getBoundingClientRect();
+    const pad = 24;
+    if (hx >= r.left - aRect.left - pad && hx <= r.right - aRect.left + pad &&
+        hy >= r.top - aRect.top - pad && hy <= r.bottom - aRect.top + pad) {
+      const d = Math.hypot(r.left - aRect.left + r.width / 2 - hx, r.top - aRect.top + r.height / 2 - hy);
+      if (d < bestD) { bestD = d; best = b; }
+    }
+  }
+  if (!best) { clearHandTarget(); return; }
+  if (HandCam.target === best) {
+    HandCam.hover += dt;
+    const pct = Math.min(1, HandCam.hover / HOVER_FIRE_SEC);
+    $("hand-ring").style.strokeDashoffset = String(RING_LEN * (1 - pct));
+    if (HandCam.hover >= HOVER_FIRE_SEC) { clearHandTarget(); shootBubble(best); }
+  } else {
+    clearHandTarget(); HandCam.target = best; best.el.classList.add("locked"); HandCam.hover = 0;
+  }
+}
+$("btn-cam-toggle").onclick = () => { if (HandCam.active) stopCamera(); else startCamera(); };
+$("btn-bg-toggle").onclick = () => { HandCam.bgOn = !HandCam.bgOn; syncCamStage(); };
+$("btn-cam-bg-setup").onclick = () => { HandCam.bgOn = !HandCam.bgOn; syncCamStage(); };
+$("cam-sens").querySelectorAll(".chip").forEach((c) => { c.onclick = () => setCamSens(c.dataset.sens); });
+
+/* =========================================================================
+   7. 分頁 2：37 注音點讀速查表 & 10 組易混字形對照
+   ========================================================================= */
+let refCat = "all", refMask = "show";
+function renderRef() {
+  $("ref-cat-chips").innerHTML = `<div class="chip ${refCat === "all" ? "selected" : ""}" data-rc="all">全部 (37)</div>` +
+    BOPO_CATS.map((c) => `<div class="chip ${refCat === c.id ? "selected" : ""}" data-rc="${c.id}">${c.label}</div>`).join("");
+  $("ref-cat-chips").querySelectorAll(".chip").forEach((ch) => { ch.onclick = () => { refCat = ch.dataset.rc; renderRef(); }; });
+
+  const list = refCat === "all" ? BOPO_LIST : BOPO_LIST.filter((b) => b.cat === refCat);
+  $("ref-grid").innerHTML = list.map((b) => `
+    <div class="ref-card" data-s="${b.s}" data-say="${b.say}，${b.word}">
+      <div class="ref-head">
+        <span class="ref-sym">${b.s}</span>
+        <span class="ref-cat">${BOPO_CATS.find((c) => c.id === b.cat)?.label || ""}</span>
+      </div>
+      <div class="ref-body ${refMask === "hide" ? "is-hidden" : ""}" data-real="🔊 ${b.word}">${refMask === "hide" ? "點我聽音＆翻牌" : `🔊 ${b.word}`}</div>
+    </div>`).join("");
+  $("ref-grid").querySelectorAll(".ref-card").forEach((card) => {
+    card.onclick = () => {
+      speakZh(card.dataset.say);
+      const body = card.querySelector(".ref-body");
+      if (body.classList.contains("is-hidden")) { body.classList.remove("is-hidden"); body.textContent = body.dataset.real; }
+    };
+  });
+}
+$("ref-mask-chips").querySelectorAll(".chip").forEach((ch) => {
+  ch.onclick = () => {
+    $("ref-mask-chips").querySelectorAll(".chip").forEach((x) => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    refMask = ch.dataset.mask;
+    renderRef();
+  };
+});
+
+$("confuse-grid").innerHTML = CONFUSE_PAIRS.map(([a, b, tip]) => {
+  const oa = BOPO_LIST.find((x) => x.s === a), ob = BOPO_LIST.find((x) => x.s === b);
+  return `
+    <div class="confuse-card">
+      <div class="confuse-pair">
+        <button type="button" class="confuse-sym" data-say="${oa.say}，${oa.word}">${a}</button>
+        <span style="font-weight:900;color:#e2779f;">VS</span>
+        <button type="button" class="confuse-sym" data-say="${ob.say}，${ob.word}">${b}</button>
+      </div>
+      <div style="font-size:0.86rem;font-weight:700;color:var(--txt);">${tip}</div>
+    </div>`;
+}).join("");
+$("confuse-grid").querySelectorAll("[data-say]").forEach((btn) => { btn.onclick = () => speakZh(btn.dataset.say); });
+
+renderRef();
+refreshWalletBar();
+initWallet();
+</script>
+</body>
+</html>
