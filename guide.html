@@ -258,10 +258,10 @@
       <h2>🎫 四、我的背包與「免作業券」核銷流程</h2>
       <ul>
         <li><strong>🎒 四大分區同步</strong>：背包清楚分成「跨遊戲通用道具」、「各遊戲專屬道具（附直達遊戲連結）」、「實體課堂獎勵券」與「我的角色衣櫃與可愛寵物」。</li>
-        <li><strong>👩‍🏫 老師現場核銷</strong>：學生要兌換「🎫 免作業券」時，將畫面拿給老師點 <code>👩‍🏫 老師核銷</code>，由老師輸入 <strong>核銷碼（預設 <code>1234</code>）</strong> 確認後才會扣除 1 張，防止學生誤按。</li>
+        <li><strong>👩‍🏫 老師現場核銷</strong>：學生要兌換「🎫 免作業券」時，將畫面拿給老師點 <code>👩‍🏫 老師核銷</code>，由老師輸入 <strong>核銷碼</strong> 確認後才會扣除 1 張，防止學生誤按。</li>
       </ul>
       <div class="callout">
-        <strong>🔐 安全提醒：</strong>老師可在 <code>firebase-config.js</code> 修改 <code>TEACHER_REDEEM_PIN</code> 為自己專屬的數字密碼，並於重新上傳 GitHub 後生效。
+        <strong>🔐 安全提醒：</strong>老師核銷碼已採雜湊加密保護，不公開顯示於說明書或網頁介面中；僅供課堂現場核銷確認。
       </div>
     </section>
 

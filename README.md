@@ -12,7 +12,7 @@
 
 | 檔案 | 說明 |
 | :--- | :--- |
-| `firebase-config.js` | Firebase 初始化設定（留有佔位符）與老師核銷碼 `TEACHER_REDEEM_PIN`（預設 `1234`）。未填金鑰時自動切換為「本機體驗模式」。 |
+| `firebase-config.js` | Firebase 初始化設定與老師核銷碼雜湊 `TEACHER_REDEEM_PIN_HASH`。未填金鑰時自動切換為「本機體驗模式」。 |
 | `wallet.js` | 核心共用 SDK（ES Module）。統一管理遊戲清單、四大分類商店、點數經濟公式 `calcGameReward()`、純 SVG 男女學生＋可愛寵物渲染器 `renderAvatarSVG()` 與 Firebase / 本機雙模式同步。 |
 | `index.html` | 道具大廳與總商店主頁（角色展示台、男／女學生免費切換、遊戲傳送門、四大分類商店＋子分類篩選、四大分區背包＋老師核銷彈窗）。 |
 | `periodic-table.html` | 《元素週期表練功坊》深度串接版（保留認識元素、射擊練習、課堂投影與紙本填空，並接入點數銀行、角色頭像與 4 種射擊實戰道具）。 |
@@ -55,7 +55,7 @@
 
 1. 前往 [Firebase Console](https://console.firebase.google.com/) 建立免費 **Spark 方案** 專案（免綁信用卡）。
 2. 在 **專案設定 → 您的應用程式 → 網頁 (`</>`)** 複製 `firebaseConfig`。
-3. 貼入 `firebase-config.js` 取代 `YOUR_*` 佔位符，並修改 `TEACHER_REDEEM_PIN`（預設 `1234`）。
+3. 貼入 `firebase-config.js` 取代 `YOUR_*` 佔位符，並確認 `TEACHER_REDEEM_PIN_HASH` 為您的專屬核銷碼雜湊。
 4. 左側 **Build → Authentication → Sign-in method** 啟用 **Google**，並到 **Settings → 授權網域** 加入 `chenhan12345.github.io`。
 5. 左側 **Build → Realtime Database** 建立資料庫（選新加坡 `asia-southeast1`），切換至 **規則** 分頁，貼上 `database.rules.json` 並 **發布**。
 6. 更新 GitHub 上的 `firebase-config.js`，重新整理大廳即自動切換為「☁️ Firebase 雲端同步」模式。

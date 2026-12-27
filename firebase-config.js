@@ -27,7 +27,7 @@ export const firebaseConfig = {
  * 實體獎勵券（例如免作業券）核銷碼 — 建議正式上線前改成只有老師知道的密碼！
  * （提醒：純前端核銷碼用於課堂當面確認；若需防學生檢視原始碼，可另設管理員白名單規則）
  */
-export const TEACHER_REDEEM_PIN = "1234";
+export const TEACHER_REDEEM_PIN_HASH = "016179a31c2451af634224b0fa230f68669a9c3db1ff31ace9555a3436750025";
 
 /**
  * 老師限定管理後台管理員 Email（僅此帳號登入時可查看學生清單與批次刪除無效帳號）

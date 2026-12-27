@@ -14,7 +14,7 @@
 import {
   FIREBASE_SDK_VERSION,
   firebaseConfig,
-  TEACHER_REDEEM_PIN,
+  TEACHER_REDEEM_PIN_HASH,
   TEACHER_ADMIN_EMAIL,
   isFirebaseConfigured
 } from "./firebase-config.js";
@@ -976,8 +976,15 @@ export async function useItem(itemId) {
   });
 }
 
+async function hashRedeemPin(pin) {
+  const bytes = new TextEncoder().encode("ddjh-pin:" + String(pin || "").trim());
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function redeemReward(itemId, pin) {
-  if (String(pin || "").trim() !== String(TEACHER_REDEEM_PIN)) {
+  const h = await hashRedeemPin(pin);
+  if (h !== String(TEACHER_REDEEM_PIN_HASH || "").toLowerCase()) {
     return { ok: false, message: "核銷碼錯誤，請由老師輸入正確核銷碼" };
   }
   return useItem(itemId);
