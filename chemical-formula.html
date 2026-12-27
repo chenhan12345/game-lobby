@@ -560,9 +560,10 @@
     .pause-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 12, 24, 0.82);
+      background: rgba(7, 12, 24, 0.85);
       backdrop-filter: blur(4px);
-      z-index: 20;
+      z-index: 25;
+      overflow-y: auto;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -570,6 +571,122 @@
       gap: 14px;
     }
     .pause-overlay.show { display: flex; }
+
+    /* === AI 手部體感懸停模式（MediaPipe Hands） === */
+    #bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.34;
+      pointer-events: none;
+      display: none;
+      z-index: 1;
+    }
+    #bg-video.show { display: block; }
+    .cam-card {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .cam-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cam-title { font-weight: 900; font-size: 0.96rem; color: #7dd3fc; }
+    .cam-badge {
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .cam-badge.loading { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: #f59e0b; }
+    .cam-badge.ready { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: #22c55e; }
+    .cam-badge.error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: #ef4444; }
+    .cam-desc { font-size: 0.84rem; color: #cbd5e1; line-height: 1.65; margin-bottom: 10px; }
+    .cam-sens-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+    .cam-sens-row .chip { padding: 5px 11px; font-size: 0.8rem; }
+    .cam-preview-wrap {
+      display: none;
+      position: relative;
+      width: 220px;
+      height: 140px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      background: #0f172a;
+      margin-top: 10px;
+    }
+    .cam-preview-wrap.show { display: block; }
+    #preview-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    #preview-zone {
+      position: absolute;
+      left: 22%;
+      right: 22%;
+      top: 16%;
+      bottom: 16%;
+      border: 2px dashed rgba(245, 158, 192, 0.95);
+      border-radius: 8px;
+      box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.28);
+      pointer-events: none;
+    }
+    #preview-dot {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f59ec0;
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+      display: none;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(245, 158, 192, 0.95);
+    }
+    #hand-cursor {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+    #hand-cursor.show { display: block; }
+    .cursor-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #f59ec0;
+      border: 2.5px solid #fff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(245, 158, 192, 0.95);
+    }
+    .meteor.hand-locked {
+      border-color: #4ade80 !important;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.78);
+      transform: scale(1.07);
+    }
 
     footer {
       text-align: center;
@@ -682,6 +799,34 @@
         </label>
       </div>
 
+      <div class="cam-card">
+        <div class="cam-header">
+          <div class="cam-title">📷 AI 手部體感模式（🎯 懸停 0.4 秒自動開火）</div>
+          <span class="cam-badge" id="cam-status">未開啟</span>
+        </div>
+        <div class="cam-desc">
+          伸出<strong>食指</strong>移動畫面上的櫻花粉準心，快速滑過其他隕石不會誤觸；停在目標上 <strong>0.4 秒</strong>集滿亮綠圓環即自動開火。未開鏡頭時亦可隨時用滑鼠、觸控或鍵盤 <code>1~9</code> 射擊。<br />
+          <span style="color:var(--text-sub);font-size:0.78rem;">※ 純前端瀏覽器本機 WebGL 運算，影像絕不上傳任何伺服器；關閉開關或切換分頁會立即釋放鏡頭。</span>
+        </div>
+        <div class="cam-sens-row">
+          <span style="font-weight:800;color:var(--text-sub);">靈敏度：</span>
+          <div class="chip-row" id="cam-sens">
+            <div class="chip" data-sens="low">低（大幅揮動）</div>
+            <div class="chip selected" data-sens="mid">中（推薦）</div>
+            <div class="chip" data-sens="high">高（輕擺全圖）</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button class="btn-secondary" id="btn-cam-toggle" type="button" style="border-color:var(--accent);color:#e0f2fe;">📷 開啟／測試鏡頭</button>
+          <button class="btn-secondary hidden" id="btn-cam-bg-setup" type="button">👁️ 鏡頭背景：開</button>
+        </div>
+        <div class="cam-preview-wrap" id="cam-preview-wrap">
+          <video id="preview-video" playsinline muted autoplay></video>
+          <div id="preview-zone"></div>
+          <div id="preview-dot"></div>
+        </div>
+      </div>
+
       <div class="rules-note">
         🎮 <strong>操作說明：</strong>滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵 <code>1~9</code> 快速擊落。<br />
         🧠 <strong>理化迷思誘答引擎：</strong>系統會自動混入未約分（如 <span class="chem">Mg<sub>2</sub>O<sub>2</sub></span>）、漏括號（如 <span class="chem">CaOH<sub>2</sub></span>）、價數寫反（如 <span class="chem">Al<sub>3</sub>O<sub>2</sub></span>）及同家族易混淆化學式！<br />
@@ -701,6 +846,7 @@
           <span id="hud-speed">⚡ 1.00×</span>
         </div>
         <div class="hud-controls">
+          <button class="icon-btn hidden" id="btn-bg-toggle" type="button" title="切換鏡頭背景" style="width:auto;padding:0 10px;font-size:0.78rem;">👁️ 鏡頭：開</button>
           <button class="icon-btn" id="btn-pause" title="暫停">⏸</button>
           <button class="icon-btn" id="btn-quit" title="結束返回">✕</button>
         </div>
@@ -713,6 +859,14 @@
       </div>
 
       <div class="arena" id="arena">
+        <video id="bg-video" playsinline muted autoplay></video>
+        <div id="hand-cursor">
+          <svg width="58" height="58" viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" />
+            <circle id="hand-ring" cx="29" cy="29" r="24" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)" />
+          </svg>
+          <div class="cursor-core"></div>
+        </div>
         <canvas id="fx-canvas"></canvas>
         <div class="danger-line"></div>
         <div class="turret">🚀</div>
@@ -838,7 +992,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227d";
+} from "./wallet.js?v=20261227i";
 import {
   initAudio,
   playBgm,
@@ -951,6 +1105,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     btn.classList.add("active");
     $(`view-${btn.dataset.tab}`).classList.add("active");
+    if (btn.dataset.tab !== "shoot" && HandCam.active) stopCamera();
   };
 });
 
@@ -1073,6 +1228,8 @@ function updateHud() {
 function startGame(customPool = null) {
   cancelAnimationFrame(G.raf);
   clearTimeout(G.nextTimer);
+  clearHandTarget();
+  $("hand-cursor").classList.remove("show");
   clearMeteors();
   G.pool = customPool && customPool.length ? customPool : FORMULAS.filter((f) => selectedScopes.has(f.cat));
   if (!G.pool.length) G.pool = [...FORMULAS];
@@ -1099,6 +1256,7 @@ function startGame(customPool = null) {
   $("result-panel").style.display = "none";
   $("game-stage-wrap").style.display = "block";
   $("pause-overlay").classList.remove("show");
+  syncCamStage();
   playBgm();
   nextRound();
   G.lastTs = performance.now();
@@ -1177,7 +1335,8 @@ function nextRound() {
   const arena = $("arena");
   const aw = arena.clientWidth || 720;
   const cols = Math.min(opts.length, aw < 560 ? 2 : 4);
-  const cellW = aw / cols;
+  const pad = HandCam.active ? aw * 0.04 : 0;
+  const cellW = (aw - pad * 2) / cols;
   const slowed = G.slowRounds > 0;
   if (slowed) G.slowRounds -= 1;
   const baseVy = 32 * getSpeedMul() * (slowed ? 0.45 : 1);
@@ -1190,7 +1349,7 @@ function nextRound() {
     el.innerHTML = `<span class="key-badge">${i + 1}</span><span class="m-text ${opt.isHtml ? "chem" : ""}">${opt.label}</span>`;
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const x = Math.max(8, Math.min(aw - 140, col * cellW + (cellW - 116) / 2 + (Math.random() - 0.5) * 16));
+    const x = Math.max(pad + 6, Math.min(aw - pad - 134, pad + col * cellW + (cellW - 116) / 2 + (Math.random() - 0.5) * 16));
     const y = -18 - row * 72 - Math.random() * 22;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
@@ -1270,6 +1429,7 @@ function loop(ts) {
       }
     }
   }
+  updateHandAim(dt);
   G.raf = requestAnimationFrame(loop);
 }
 
@@ -1289,6 +1449,8 @@ async function endGame() {
   else sfx.win();
   cancelAnimationFrame(G.raf);
   clearTimeout(G.nextTimer);
+  clearHandTarget();
+  $("hand-cursor").classList.remove("show");
   clearMeteors();
   $("game-stage-wrap").style.display = "none";
   $("result-panel").style.display = "block";
@@ -1380,7 +1542,7 @@ $("btn-back-setup").onclick = () => {
 };
 $("btn-pause").onclick = () => { G.paused = true; pauseBgm(); $("pause-overlay").classList.add("show"); };
 $("btn-resume").onclick = () => { G.paused = false; playBgm(); G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); };
-$("btn-quit").onclick = () => { G.running = false; pauseBgm(); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-quit").onclick = () => { G.running = false; pauseBgm(); clearHandTarget(); $("hand-cursor").classList.remove("show"); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
 $("btn-pause-quit").onclick = $("btn-quit").onclick;
 
 $("btn-item-hint").onclick = async () => {
@@ -1436,6 +1598,214 @@ $("btn-item-life").onclick = async () => {
   $("prompt-hint").textContent = "❤️ 護盾回血卡發動！+2 顆愛心";
   updateHud();
 };
+
+/* =========================================================================
+   6.5 AI 手部體感懸停模式（MediaPipe Hands Golden Master）
+   ========================================================================= */
+const HAND_CDN_VER = "0.4.1675469240";
+const HOVER_FIRE_SEC = 0.4;
+const RING_LEN = 150.8;
+const HAND_SENS = {
+  low: { mx: 0.15, my: 0.14 },
+  mid: { mx: 0.22, my: 0.16 },
+  high: { mx: 0.28, my: 0.20 }
+};
+const HandCam = {
+  active: false, loading: false, bgOn: true, sens: "mid",
+  stream: null, hands: null, scriptReady: false, sending: false, raf: 0,
+  seen: false, nx: 0.5, ny: 0.5, target: null, hover: 0, lastSeenAt: 0
+};
+
+function setCamStatus(text, cls = "") {
+  const el = $("cam-status");
+  el.textContent = text;
+  el.className = "cam-badge" + (cls ? ` ${cls}` : "");
+}
+function syncCamStage() {
+  $("bg-video").classList.toggle("show", HandCam.active && HandCam.bgOn);
+  $("btn-bg-toggle").classList.toggle("hidden", !HandCam.active);
+  $("btn-bg-toggle").textContent = HandCam.bgOn ? "👁️ 鏡頭：開" : "👁️ 鏡頭：關";
+  $("btn-cam-bg-setup").classList.toggle("hidden", !HandCam.active);
+  $("btn-cam-bg-setup").textContent = HandCam.bgOn ? "👁️ 鏡頭背景：開" : "👁️ 鏡頭背景：關";
+}
+function setCamSens(level) {
+  if (!HAND_SENS[level]) return;
+  HandCam.sens = level;
+  $("cam-sens").querySelectorAll(".chip").forEach((c) => c.classList.toggle("selected", c.dataset.sens === level));
+  const { mx, my } = HAND_SENS[level];
+  const z = $("preview-zone");
+  z.style.left = `${mx * 100}%`;
+  z.style.right = `${mx * 100}%`;
+  z.style.top = `${my * 100}%`;
+  z.style.bottom = `${my * 100}%`;
+}
+function clearHandTarget() {
+  if (HandCam.target && HandCam.target.el) HandCam.target.el.classList.remove("hand-locked");
+  HandCam.target = null;
+  HandCam.hover = 0;
+  $("hand-ring").style.strokeDashoffset = String(RING_LEN);
+}
+function loadMediaPipeHands() {
+  if (HandCam.scriptReady || window.Hands) { HandCam.scriptReady = true; return Promise.resolve(); }
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/hands.js`;
+    s.crossOrigin = "anonymous";
+    s.onload = () => { HandCam.scriptReady = true; resolve(); };
+    s.onerror = () => reject(new Error("無法載入 MediaPipe Hands 模型"));
+    document.head.appendChild(s);
+  });
+}
+function onHandResults(res) {
+  const dot = $("preview-dot");
+  const lm = res?.multiHandLandmarks?.[0];
+  if (!lm || !lm[8]) {
+    HandCam.seen = false;
+    dot.style.display = "none";
+    return;
+  }
+  const rawX = 1 - lm[8].x;
+  const rawY = lm[8].y;
+  const { mx, my } = HAND_SENS[HandCam.sens] || HAND_SENS.mid;
+  const mapX = Math.max(0, Math.min(1, (rawX - mx) / (1 - 2 * mx)));
+  const mapY = Math.max(0, Math.min(1, (rawY - my) / (1 - 2 * my)));
+  const a = 0.38;
+  HandCam.nx = HandCam.seen ? (HandCam.nx * (1 - a) + mapX * a) : mapX;
+  HandCam.ny = HandCam.seen ? (HandCam.ny * (1 - a) + mapY * a) : mapY;
+  HandCam.seen = true;
+  HandCam.lastSeenAt = performance.now();
+  dot.style.display = "block";
+  dot.style.left = `${rawX * 100}%`;
+  dot.style.top = `${rawY * 100}%`;
+}
+async function handDetectLoop() {
+  if (!HandCam.active) return;
+  const v = $("preview-video");
+  if (v.readyState >= 2 && !HandCam.sending && HandCam.hands) {
+    HandCam.sending = true;
+    try { await HandCam.hands.send({ image: v }); } catch {}
+    HandCam.sending = false;
+  }
+  HandCam.raf = requestAnimationFrame(handDetectLoop);
+}
+async function startCamera() {
+  if (HandCam.active || HandCam.loading) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCamStatus("裝置不支援鏡頭", "error");
+    alert("此裝置或瀏覽器不支援前鏡頭，仍可使用滑鼠、觸控或鍵盤 1~9 射擊喔！");
+    return;
+  }
+  HandCam.loading = true;
+  $("btn-cam-toggle").disabled = true;
+  setCamStatus("載入 AI 模型中...", "loading");
+  try {
+    await loadMediaPipeHands();
+    setCamStatus("等待鏡頭權限...", "loading");
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 } },
+      audio: false
+    });
+    HandCam.stream = stream;
+    $("preview-video").srcObject = stream;
+    $("bg-video").srcObject = stream;
+    await $("preview-video").play().catch(() => {});
+    await $("bg-video").play().catch(() => {});
+    if (!HandCam.hands) {
+      HandCam.hands = new window.Hands({
+        locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}`
+      });
+      HandCam.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
+      HandCam.hands.onResults(onHandResults);
+    }
+    HandCam.active = true;
+    HandCam.seen = false;
+    clearHandTarget();
+    $("cam-preview-wrap").classList.add("show");
+    $("btn-cam-toggle").textContent = "⏹ 關閉鏡頭";
+    setCamStatus("體感就緒（懸停 0.4s 開火）", "ready");
+    syncCamStage();
+    HandCam.raf = requestAnimationFrame(handDetectLoop);
+  } catch (err) {
+    stopCamera();
+    setCamStatus("未開啟（已退回點擊模式）", "error");
+    const msg = err?.name === "NotAllowedError"
+      ? "您已拒絕攝影機權限，可放心繼續使用滑鼠、觸控或鍵盤 1~9 射擊！"
+      : `目前無法啟動鏡頭（${err?.message || "未知錯誤"}），已自動保留點擊／鍵盤模式。`;
+    alert(msg);
+  } finally {
+    HandCam.loading = false;
+    $("btn-cam-toggle").disabled = false;
+  }
+}
+function stopCamera() {
+  HandCam.active = false;
+  HandCam.seen = false;
+  clearHandTarget();
+  $("hand-cursor").classList.remove("show");
+  if (HandCam.raf) { cancelAnimationFrame(HandCam.raf); HandCam.raf = 0; }
+  if (HandCam.stream) { HandCam.stream.getTracks().forEach((t) => t.stop()); HandCam.stream = null; }
+  $("preview-video").srcObject = null;
+  $("bg-video").srcObject = null;
+  $("cam-preview-wrap").classList.remove("show");
+  $("preview-dot").style.display = "none";
+  $("btn-cam-toggle").textContent = "📷 開啟／測試鏡頭";
+  setCamStatus("未開啟", "");
+  syncCamStage();
+}
+function updateHandAim(dt) {
+  const cursor = $("hand-cursor");
+  if (!G.running || !HandCam.active || !HandCam.seen || G.paused || G.locked) {
+    clearHandTarget();
+    if (!G.running || !HandCam.active || !HandCam.seen) cursor.classList.remove("show");
+    return;
+  }
+  if (performance.now() - HandCam.lastSeenAt > 400) {
+    HandCam.seen = false;
+    clearHandTarget();
+    cursor.classList.remove("show");
+    return;
+  }
+  const aRect = $("arena").getBoundingClientRect();
+  const hx = HandCam.nx * aRect.width;
+  const hy = HandCam.ny * aRect.height;
+  cursor.classList.add("show");
+  cursor.style.left = `${hx}px`;
+  cursor.style.top = `${hy}px`;
+
+  let best = null, bestD = 1e9;
+  for (const m of G.meteors) {
+    if (!m.alive) continue;
+    const r = m.el.getBoundingClientRect();
+    const pad = 24;
+    const cx = r.left - aRect.left + r.width / 2;
+    const cy = r.top - aRect.top + r.height / 2;
+    if (hx >= r.left - aRect.left - pad && hx <= r.right - aRect.left + pad &&
+        hy >= r.top - aRect.top - pad && hy <= r.bottom - aRect.top + pad) {
+      const d = Math.hypot(cx - hx, cy - hy);
+      if (d < bestD) { bestD = d; best = m; }
+    }
+  }
+  if (!best) { clearHandTarget(); return; }
+  if (HandCam.target === best) {
+    HandCam.hover += dt;
+    const pct = Math.min(1, HandCam.hover / HOVER_FIRE_SEC);
+    $("hand-ring").style.strokeDashoffset = String(RING_LEN * (1 - pct));
+    if (HandCam.hover >= HOVER_FIRE_SEC) {
+      clearHandTarget();
+      shootMeteor(best);
+    }
+  } else {
+    clearHandTarget();
+    HandCam.target = best;
+    best.el.classList.add("hand-locked");
+    HandCam.hover = 0;
+  }
+}
+
+$("btn-cam-toggle").onclick = () => { if (HandCam.active) stopCamera(); else startCamera(); };
+$("btn-bg-toggle").onclick = () => { HandCam.bgOn = !HandCam.bgOn; syncCamStage(); };
+$("btn-cam-bg-setup").onclick = () => { HandCam.bgOn = !HandCam.bgOn; syncCamStage(); };
+$("cam-sens").querySelectorAll(".chip").forEach((c) => { c.onclick = () => setCamSens(c.dataset.sens); });
 
 /* =========================================================================
    7. 背誦閃卡表
