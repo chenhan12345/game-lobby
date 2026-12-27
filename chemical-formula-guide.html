@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚗️ 化學式射擊練功坊｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="peach"] {
+      --bg: #fff5f8; --surface: #ffffff; --surface-2: #ffedf3; --border: #fbcfe8;
+      --text: #500724; --muted: #8c4f69; --primary: #ec4899; --primary-hover: #db2777; --primary-soft: #fce7f3;
+      --shadow: 0 6px 24px rgba(219, 39, 119, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      border-radius: 10px; padding: 7px 13px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 16px 0 8px; font-size: 1.05rem; color: var(--primary-hover); }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mode-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .mode-box strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0; }
+    .cat-chip {
+      background: var(--surface-2); border: 1px solid var(--border); border-left: 5px solid var(--primary);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.9rem;
+    }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .g-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .g-card img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 8px; }
+    .g-card strong { display: block; font-size: 0.96rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .callout {
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>📖 化學式射擊練功坊｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="selTheme" title="切換配色">
+        <option value="purple">🎨 馬卡龍紫</option>
+        <option value="blue">🎨 晴空藍</option>
+        <option value="mint">🎨 薄荷綠</option>
+        <option value="peach">🎨 蜜桃粉</option>
+        <option value="warm">🎨 護眼暖米</option>
+      </select>
+      <button type="button" onclick="window.print()">🖨️ 列印／存成 PDF</button>
+      <a href="./guide.html">🏫 大廳說明書</a>
+      <a href="https://chenhan12345.github.io/">🏠 工具站首頁</a>
+      <a class="btn-primary" href="./chemical-formula.html">← 返回化學式遊戲</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>⚗️ 化學式射擊練功坊｜國中理化八下第 3 章</h1>
+      <p>專攻酸、鹼、鹽、氧化物與有機物六大類化學式！內建「理化迷思誘答引擎」、互動背誦閃卡、A4 列印填空測驗，並完整串接點數銀行與 4 種實戰道具。</p>
+    </section>
+
+    <section class="card">
+      <h2>🎮 一、三大練習模式導覽</h2>
+      <div class="modes">
+        <div class="mode-box">
+          <strong>🚀 1. 射擊練習（賺點數主力！）</strong>
+          支援 5 種題型：看中文→射化學式、看化學式→射中文、看離子組合→射化學式、看化學式→射六大分類、👑 綜合魔王模式；結算自動存入點數銀行！
+        </div>
+        <div class="mode-box">
+          <strong>📖 2. 化學式背誦表</strong>
+          依六大分類排列的互動閃卡，支援「遮化學式／遮中文／全顯示」切換，點擊單張卡片即可翻開查看離子組成與答案。
+        </div>
+        <div class="mode-box">
+          <strong>📝 3. 填空測驗與列印</strong>
+          隨機抽出題目作答，系統自動批改並提供<strong>「🚀 只練錯題」</strong>直通射擊戰場；頂部與頁尾設為列印自動隱藏，可直接印成 A4 小考卷。
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🧠 二、六大類化學式與「迷思誘答引擎」</h2>
+      <p>涵蓋國中理化八下第 3 章必背化合物，在 <strong>Lv.1 暖身</strong> 模式下會以專屬外框色微光提示類別，幫助建立酸鹼分類直覺：</p>
+      <div class="cat-grid">
+        <div class="cat-chip" style="border-left-color:#f97316;"><strong>金屬氧化物</strong><br />MgO、CaO、CuO、Fe₂O₃、Al₂O₃、ZnO 等</div>
+        <div class="cat-chip" style="border-left-color:#a855f7;"><strong>非金屬氧化物</strong><br />CO₂、CO、SO₂、SO₃、NO₂、H₂O 等</div>
+        <div class="cat-chip" style="border-left-color:#ef4444;"><strong>酸類</strong><br />HCl、H₂SO₄、HNO₃、CH₃COOH、H₂CO₃</div>
+        <div class="cat-chip" style="border-left-color:#3b82f6;"><strong>鹼類</strong><br />NaOH、KOH、Ca(OH)₂、Mg(OH)₂、NH₃ 等</div>
+        <div class="cat-chip" style="border-left-color:#10b981;"><strong>鹽類</strong><br />NaCl、CaCO₃、NaHCO₃、CuSO₄、MgCl₂ 等</div>
+        <div class="cat-chip" style="border-left-color:#eab308;"><strong>常見有機物／分子</strong><br />CH₄、C₂H₅OH、C₆H₁₂O₆、C₁₂H₂₂O₁₁</div>
+      </div>
+      <div class="callout">
+        <strong>🎯 理化迷思誘答特色：</strong>射擊干擾項不是亂湊，而是針對國中生最常犯的錯誤設計——例如 <strong>未約分（Mg₂O₂）</strong>、<strong>漏括號（CaOH₂）</strong>、<strong>價數寫反（Al₃O₂）</strong> 與同家族易混淆化學式！
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚔️ 三、4 種實戰道具圖鑑（底部道具列即時發動）</h2>
+      <p>在大廳商店「<strong>🌟 跨遊戲通用</strong>」與「<strong>🎮 遊戲專屬道具 → ⚗️ 化學式射擊練功坊</strong>」購得後，開戰時會自動出現在戰場下方道具列：</p>
+      <div class="gallery">
+        <div class="g-card">
+          <img src="./img-item-hint.webp" alt="通用提示卡" />
+          <strong>🔍 通用提示卡</strong>
+          <span class="price">通用道具 · 20 點</span>
+          <p>立即擊碎一半錯誤干擾隕石，並在題目下方顯示該化合物的<strong>離子組成提示</strong>！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-slow.webp" alt="化學冷凍減速卡" />
+          <strong>❄️ 化學冷凍減速卡</strong>
+          <span class="price">專屬道具 · 25 點</span>
+          <p>將場上隕石附加冰藍光暈並<strong>減速 55%</strong>，效果持續 <strong>3 題</strong>！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-double.webp" alt="雙倍點數卡" />
+          <strong>⚡ 雙倍點數卡</strong>
+          <span class="price">通用道具 · 30 點</span>
+          <p>啟動後本局結算獲得的銀行點數 <strong>×2</strong>（單局最高可達 <strong>60 點</strong>）！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-life.webp" alt="化學護盾回血卡" />
+          <strong>❤️ 化學護盾回血卡</strong>
+          <span class="price">專屬道具 · 35 點</span>
+          <p>血量吃緊時發動，立即回復 <strong>+2 顆愛心</strong>（上限 <strong>5 顆</strong>），保住連擊衝高分！</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🪙 四、生命、速度與點數銀行結算規則</h2>
+      <table>
+        <thead><tr><th>項目</th><th>規則說明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>操作方式</strong></td><td>滑鼠／手指直接點擊隕石，或按鍵盤數字鍵 <code>1～9</code> 快速射擊。</td></tr>
+          <tr><td><strong>生命與速度</strong></td><td>起始生命 <strong>❤❤❤（3 條命）</strong>；每答對 1 題加速、每 5 連擊額外 +100 遊戲分；答錯或掉落警戒線會扣血並中斷連擊（<strong>不會降速</strong>）。</td></tr>
+          <tr><td><strong>點數發放門檻</strong></td><td>與全站共用平衡公式：單局需 <strong>答對 ≥ 5 題且正確率 ≥ 60%</strong> 才發放銀行點數。</td></tr>
+          <tr><td><strong>獎勵計算方式</strong></td><td>答對 1 題 <code>+1 點</code>、每 10 連擊 <code>+3 點</code>、作答滿 15 題且正確率 ≥90% 再 <code>+5 點</code>；單局上限 <code>30 點</code>（雙倍卡 <code>60 點</code>）。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>❓ 五、常見問題 FAQ</h2>
+      <ul>
+        <li><strong>Q：元素週期表遊戲的「減速卡／回血卡」能用在化學式遊戲嗎？</strong><br />不能喔！為了讓商店分類清楚不混淆，<code>通用提示卡</code> 與 <code>雙倍點數卡</code> 為全遊戲共用；而冷凍減速卡與回血卡各有專屬版本（購買時卡片上會清楚標示適用遊戲）。</li>
+        <li><strong>Q：結算時的錯題本有什麼用？</strong><br />錯題本會列出您答錯化合物的<strong>正確化學式與離子組成解析</strong>，點擊「🎯 只練錯題」就能針對弱點重複特訓到全熟！</li>
+        <li><strong>Q：怎麼回大廳換衣服、養可愛寵物或兌換免作業券？</strong><br />點左上角 <strong><code>← 返回道具大廳</code></strong> 即可，詳情可參考 <a href="./guide.html" style="color:var(--primary-hover);font-weight:800;">🏫 課堂點數銀行與道具大廳｜圖文使用說明書</a>。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div style="font-weight:800;color:var(--text);">⚗️ 化學式射擊練功坊｜圖文使用說明書</div>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 免費開放教育教學使用</div>
+    <div>
+      <a href="./chemical-formula.html">返回化學式遊戲</a> ·
+      <a href="./guide.html">點數大廳說明書</a> ·
+      <a href="https://chenhan12345.github.io/">Hank 老師數位資源站</a>
+    </div>
+    <div style="font-size:0.78rem;opacity:0.8;">© 2026 大墩國中 Hank 老師｜歡迎教學交流與分享</div>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("selTheme");
+    const saved = localStorage.getItem("game_guide_theme") || "purple";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => {
+      document.documentElement.setAttribute("data-theme", sel.value);
+      localStorage.setItem("game_guide_theme", sel.value);
+    });
+  </script>
+</body>
+</html>

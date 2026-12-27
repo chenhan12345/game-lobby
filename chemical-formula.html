@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>⚗️ 化學式射擊練功坊｜國中理化八下第3章</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-panel: #131c31;
+      --bg-card: #1b2845;
+      --border: #2c3e66;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --purple: #a855f7;
+
+      /* 分類色（呼應酸鹼指示劑直覺） */
+      --cat-metal-oxide: #f97316;
+      --cat-nonmetal-oxide: #a855f7;
+      --cat-acid: #ef4444;
+      --cat-base: #3b82f6;
+      --cat-salt: #10b981;
+      --cat-organic: #eab308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172544 0%, var(--bg-dark) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* 化學式專用清晰字體（避免 l 與 I 混淆） */
+    .chem {
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      letter-spacing: 0.3px;
+      font-weight: 700;
+    }
+    .chem sub { font-size: 0.7em; vertical-align: sub; line-height: 0; }
+    .chem sup { font-size: 0.7em; vertical-align: super; line-height: 0; }
+
+    /* 頂部導覽列 */
+    header {
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .back-link {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.86rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      font-weight: 700;
+    }
+    .back-link:hover { color: #fff; border-color: var(--accent); }
+    .brand-title { font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .brand-title span { color: var(--accent); }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.86rem; }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sound-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .sound-btn:hover { border-color: var(--accent); }
+    .login-btn {
+      background: var(--accent);
+      color: #062133;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+
+    /* 分頁切換 */
+    .nav-tabs {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1100px;
+      margin: 18px auto 32px;
+      padding: 0 16px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .setting-group { margin-bottom: 16px; }
+    .setting-label {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #041220;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s, filter 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .rules-note {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      line-height: 1.7;
+    }
+
+    /* ================= 射擊戰場 ================= */
+    #game-stage-wrap { display: none; }
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      padding: 10px 14px;
+    }
+    .hearts { font-size: 1.15rem; letter-spacing: 2px; }
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+    .hud-stats .combo { color: var(--warn); }
+    .hud-controls { display: flex; gap: 6px; }
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .prompt-banner {
+      background: linear-gradient(90deg, #172554, #1e293b, #172554);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: center;
+      position: relative;
+    }
+    .prompt-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .prompt-main {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+    }
+    .prompt-hint {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      color: #fde047;
+      min-height: 22px;
+      font-weight: 700;
+    }
+
+    .arena {
+      position: relative;
+      height: 470px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08), transparent 45%),
+        #070c18;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .danger-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 46px;
+      border-top: 2px dashed rgba(239, 68, 68, 0.65);
+      pointer-events: none;
+    }
+    .danger-line::after {
+      content: "▲ 警戒線（掉落扣血）";
+      position: absolute;
+      right: 10px;
+      top: 4px;
+      font-size: 0.75rem;
+      color: rgba(239, 68, 68, 0.85);
+      font-weight: 700;
+    }
+    .turret {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px var(--accent));
+    }
+
+    .meteor {
+      position: absolute;
+      min-width: 96px;
+      max-width: 165px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #334155, #1e293b 70%, #0f172a);
+      border: 2px solid #64748b;
+      color: #fff;
+      text-align: center;
+      cursor: crosshair;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.15);
+      transition: transform 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 5;
+    }
+    .meteor:hover { transform: scale(1.06); border-color: var(--accent); }
+    .meteor:active { transform: scale(0.95); }
+    .meteor .key-badge {
+      position: absolute;
+      top: -8px;
+      left: -6px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meteor .m-text { font-size: 1.06rem; font-weight: 800; line-height: 1.2; }
+    .meteor.hit-correct {
+      background: radial-gradient(circle, #4ade80, #16a34a);
+      border-color: #bbf7d0;
+      transform: scale(1.25);
+      opacity: 0;
+      transition: all 0.22s ease-out;
+      pointer-events: none;
+    }
+    .meteor.hit-wrong {
+      background: radial-gradient(circle, #f87171, #dc2626);
+      border-color: #fecaca;
+      animation: shake 0.25s;
+    }
+    .meteor.hl-answer {
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.95) !important;
+      border-color: #fde047 !important;
+    }
+    .meteor.frozen {
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      border-color: #7dd3fc !important;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .float-msg {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.08rem;
+      pointer-events: none;
+      z-index: 12;
+      animation: floatUp 0.8s ease-out forwards;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.12); }
+    }
+
+    .item-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 10px 14px;
+    }
+    .item-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .item-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .item-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.14); }
+    .item-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .item-btn.gold { border-color: #f59e0b; color: #fde047; }
+    .item-btn.ice { border-color: #38bdf8; color: #bae6fd; }
+    .item-btn.life { border-color: #f43f5e; color: #fecdd3; }
+    .buff-status { font-size: 0.85rem; color: #fde047; font-weight: 700; }
+
+    #result-panel { display: none; margin-top: 16px; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 14px 0 16px;
+    }
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.55rem; font-weight: 900; color: var(--accent); }
+    .stat-box .lbl { font-size: 0.82rem; color: var(--text-sub); }
+    .reward-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .wrong-list { display: grid; gap: 10px; margin-top: 12px; }
+    .wrong-card {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .wrong-card .wc-main { font-size: 1.05rem; font-weight: 800; }
+    .wrong-card .wc-explain { font-size: 0.88rem; color: #cbd5e1; }
+
+    /* ================= 背誦表 ================= */
+    .study-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .flash-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .flash-card:hover { transform: translateY(-2px); }
+    .fc-cat { font-size: 0.75rem; font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
+    .fc-formula { font-size: 1.45rem; color: #fff; margin: 4px 0; }
+    .fc-name { font-size: 1.05rem; font-weight: 800; color: #bae6fd; }
+    .fc-ions { font-size: 0.84rem; color: #fde047; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .fc-hidden {
+      background: #0f172a;
+      color: var(--text-sub) !important;
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+      font-size: 0.9rem !important;
+    }
+
+    /* ================= 填空測驗 ================= */
+    .quiz-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .quiz-table th, .quiz-table td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+    .quiz-table th { background: var(--bg-card); font-size: 0.9rem; }
+    .quiz-input {
+      width: 100%;
+      max-width: 200px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .quiz-input:focus { outline: none; border-color: var(--accent); }
+    .q-ok { color: var(--success); font-weight: 800; }
+    .q-err { color: var(--danger); font-weight: 800; }
+
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 12, 24, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pause-overlay.show { display: flex; }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      line-height: 1.8;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+    @media (max-width: 640px) {
+      .arena { height: 420px; }
+      .prompt-main { font-size: 1.4rem; }
+      .meteor { min-width: 82px; padding: 8px 11px; }
+      .meteor .m-text { font-size: 0.96rem; }
+    }
+    @media print {
+      header, .no-print, footer { display: none !important; }
+      body { background: #fff; color: #000; }
+      .panel { border: none; box-shadow: none; background: #fff; padding: 0; }
+      .quiz-table th, .quiz-table td { border: 1px solid #333; color: #000; }
+      .quiz-input { border: none; border-bottom: 1px solid #000; color: #000; background: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand-group">
+      <a class="back-link" href="./index.html">← 返回道具大廳</a>
+      <a class="back-link" href="./chemical-formula-guide.html" target="_blank" rel="noopener">📖 使用說明</a>
+      <div class="brand-title">⚗️ 化學式<span>射擊練功坊</span></div>
+    </div>
+    <div class="status-pills">
+      <span id="ui-avatar" style="display:inline-flex;align-items:center;"></span>
+      <span class="pill" id="ui-name">載入中...</span>
+      <span class="pill">🪙 <span id="ui-points">0</span> 點</span>
+      <span class="pill">🏆 最高 <span id="ui-highscore">0</span></span>
+      <button class="login-btn hidden" id="btn-login" type="button">🔐 登入</button>
+      <button class="sound-btn" id="btn-sound" title="開關音效">🔊 音效</button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="shoot">🚀 射擊練習</button>
+    <button class="tab-btn" data-tab="study">📖 化學式背誦表</button>
+    <button class="tab-btn" data-tab="quiz">📝 填空測驗</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== 分頁 1：射擊練習 ==================== -->
+  <section id="view-shoot" class="view active">
+    <div id="setup-panel" class="panel">
+      <div class="section-title">🚀 化學式射擊練習設定</div>
+
+      <div class="setting-group">
+        <span class="setting-label">1. 練習範圍（對應講義六大類，可複選）</span>
+        <div class="chip-row" id="scope-chips"></div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">2. 題型模式</span>
+        <div class="chip-row" id="mode-chips">
+          <div class="chip selected" data-val="name2formula">看中文 → 射化學式</div>
+          <div class="chip" data-val="formula2name">看化學式 → 射中文</div>
+          <div class="chip" data-val="ions2formula">看離子組合 → 射化學式</div>
+          <div class="chip" data-val="toCategory">看化學式 → 射六大分類</div>
+          <div class="chip" data-val="mixed">👑 綜合魔王模式</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">3. 題數</span>
+        <div class="chip-row" id="count-chips">
+          <div class="chip selected" data-val="10">10 題</div>
+          <div class="chip" data-val="20">20 題</div>
+          <div class="chip" data-val="30">30 題</div>
+          <div class="chip" data-val="9999">♾️ 無限生存</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">4. 同屏隕石數量</span>
+        <div class="chip-row" id="target-chips">
+          <div class="chip selected" data-val="4">4 個</div>
+          <div class="chip" data-val="6">6 個</div>
+          <div class="chip" data-val="8">8 個</div>
+          <div class="chip" data-val="dynamic">🔥 越答越多（4→10）</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">5. 起始難度</span>
+        <div class="chip-row" id="diff-chips">
+          <div class="chip" data-val="1">Lv.1 暖身</div>
+          <div class="chip selected" data-val="2">Lv.2 標準</div>
+          <div class="chip" data-val="3">Lv.3 高速</div>
+          <div class="chip" data-val="4">Lv.4 極速</div>
+          <div class="chip" data-val="5">Lv.5 閃電</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:20px;">
+        <button class="btn-primary" id="btn-start">開始射擊 ▶</button>
+        <label style="font-size:0.88rem; color:var(--text-sub); cursor:pointer; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="chk-color-hint" checked />
+          Lv.1 暖身開啟「酸鹼類別微光提示」
+        </label>
+      </div>
+
+      <div class="rules-note">
+        🎮 <strong>操作說明：</strong>滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵 <code>1~9</code> 快速擊落。<br />
+        🧠 <strong>理化迷思誘答引擎：</strong>系統會自動混入未約分（如 <span class="chem">Mg<sub>2</sub>O<sub>2</sub></span>）、漏括號（如 <span class="chem">CaOH<sub>2</sub></span>）、價數寫反（如 <span class="chem">Al<sub>3</sub>O<sub>2</sub></span>）及同家族易混淆化學式！<br />
+        ⚡ <strong>節奏規則：</strong>生命 ❤×3；每答對 1 題加速、每 5 連擊額外 +100 分；答錯或掉落警戒線會扣血並中斷連擊（<strong>不會降速</strong>）。<br />
+        🪙 <strong>點數銀行規則：</strong>單局答對 ≥5 題且正確率 ≥60% 自動存入點數（上限 30 點，開啟雙倍點數卡上限 60 點）。
+      </div>
+    </div>
+
+    <!-- 遊戲進行畫面 -->
+    <div id="game-stage-wrap">
+      <div class="hud-bar">
+        <div class="hearts" id="hud-hearts">❤❤❤</div>
+        <div class="hud-stats">
+          <span>題次 <span id="hud-progress">1/10</span></span>
+          <span>分數 <span id="hud-score" style="color:var(--accent);">0</span></span>
+          <span class="combo">🔥 連擊 <span id="hud-combo">0</span></span>
+          <span id="hud-speed">⚡ 1.00×</span>
+        </div>
+        <div class="hud-controls">
+          <button class="icon-btn" id="btn-pause" title="暫停">⏸</button>
+          <button class="icon-btn" id="btn-quit" title="結束返回">✕</button>
+        </div>
+      </div>
+
+      <div class="prompt-banner">
+        <div class="prompt-tag" id="prompt-tag">看中文 → 射化學式</div>
+        <div class="prompt-main" id="prompt-main">—</div>
+        <div class="prompt-hint" id="prompt-hint"></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <canvas id="fx-canvas"></canvas>
+        <div class="danger-line"></div>
+        <div class="turret">🚀</div>
+        <div class="pause-overlay" id="pause-overlay">
+          <div style="font-size:1.6rem;font-weight:900;">⏸ 遊戲暫停中</div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-primary" id="btn-resume">繼續射擊</button>
+            <button class="btn-secondary" id="btn-pause-quit">回設定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-bar">
+        <div class="item-btns">
+          <button class="item-btn hidden" id="btn-item-hint" type="button">🔍 提示卡 ×<span id="cnt-hint">0</span></button>
+          <button class="item-btn ice hidden" id="btn-item-slow" type="button">❄️ 冷凍減速 ×<span id="cnt-slow">0</span></button>
+          <button class="item-btn gold hidden" id="btn-item-double" type="button">⚡ 雙倍點數 ×<span id="cnt-double">0</span></button>
+          <button class="item-btn life hidden" id="btn-item-life" type="button">❤️ 回血+2 ×<span id="cnt-life">0</span></button>
+          <span id="no-item-note" style="font-size:0.84rem;color:var(--text-sub);">可回大廳購買實戰道具帶進戰場</span>
+        </div>
+        <div class="buff-status" id="buff-status"></div>
+      </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="result-panel" class="panel">
+      <div class="section-title" id="res-title">🎉 挑戰完成！</div>
+      <div class="result-grid">
+        <div class="stat-box"><div class="val" id="res-score">0</div><div class="lbl">總分</div></div>
+        <div class="stat-box"><div class="val" id="res-acc">0%</div><div class="lbl">正確率</div></div>
+        <div class="stat-box"><div class="val" id="res-count">0/0</div><div class="lbl">答對題數</div></div>
+        <div class="stat-box"><div class="val" id="res-combo">0</div><div class="lbl">最高連擊</div></div>
+      </div>
+      <div class="reward-banner" id="res-reward">🪙 正在結算點數銀行...</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px;">
+        <button class="btn-primary" id="btn-retry-wrong" style="display:none;">🎯 只練錯題</button>
+        <button class="btn-primary" id="btn-replay">🔄 再玩一次</button>
+        <button class="btn-secondary" id="btn-back-setup">回設定</button>
+        <a class="btn-secondary" href="./index.html">🛒 回大廳買道具／換裝</a>
+      </div>
+      <div id="wrong-section">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">📕 錯題本與離子解析</div>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 2：化學式背誦表 ==================== -->
+  <section id="view-study" class="view">
+    <div class="panel">
+      <div class="section-title">📖 化學式背誦閃卡（點選卡片翻開提示）</div>
+      <div class="study-controls">
+        <div class="chip-row" id="study-cat-chips"></div>
+        <div class="chip-row" id="study-mask-chips">
+          <div class="chip selected" data-mask="none">全顯示</div>
+          <div class="chip" data-mask="formula">遮化學式</div>
+          <div class="chip" data-mask="name">遮中文</div>
+        </div>
+      </div>
+      <div class="card-grid" id="study-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 3：填空測驗 ==================== -->
+  <section id="view-quiz" class="view">
+    <div class="panel">
+      <div class="section-title">📝 化學式填空測驗（可列印 A4 小考卷）</div>
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+        <label style="font-size:0.9rem;color:var(--text-sub);font-weight:700;">
+          題數：
+          <select id="quiz-count" class="chip" style="padding:5px 10px;">
+            <option value="10">10 題</option>
+            <option value="15">15 題</option>
+            <option value="20">20 題</option>
+          </select>
+        </label>
+        <label style="font-size:0.9rem;color:var(--text-sub);font-weight:700;">
+          班級／姓名：
+          <input id="quiz-student" type="text" class="quiz-input" style="max-width:150px;" placeholder="例：803 王小明" />
+        </label>
+        <button class="btn-primary" style="padding:8px 16px;font-size:0.92rem;" id="btn-quiz-gen">🔄 重新出題</button>
+        <button class="btn-secondary" id="btn-quiz-grade">✅ 立即批改</button>
+        <button class="btn-secondary" onclick="window.print()">🖨️ 列印 A4 試卷</button>
+        <button class="btn-secondary" id="btn-quiz-shoot-wrong" style="display:none;">🚀 錯題送進射擊</button>
+      </div>
+      <div id="quiz-summary" style="font-weight:800;margin-bottom:8px;color:var(--accent);"></div>
+      <table class="quiz-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">#</th>
+            <th>分類</th>
+            <th>中文名稱</th>
+            <th>化學式（不分大小寫下標，如 H2SO4）</th>
+            <th class="no-print">批改結果</th>
+          </tr>
+        </thead>
+        <tbody id="quiz-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="no-print">
+  <div style="font-weight:800;color:var(--text-main);">⚗️ 化學式射擊練功坊</div>
+  <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 免費開放教育教學使用</div>
+  <div>
+    <a href="./index.html">返回點數銀行大廳</a> ·
+    <a href="./chemical-formula-guide.html" target="_blank" rel="noopener">圖文使用說明</a> ·
+    <a href="https://chenhan12345.github.io/">Hank 老師數位資源站</a>
+  </div>
+  <div style="font-size:0.78rem;opacity:0.8;">© 2026 大墩國中 Hank 老師｜歡迎教學交流與分享</div>
+</footer>
+
+<script type="module">
+import {
+  initWallet,
+  onWalletChange,
+  loginWithGoogle,
+  getCurrentState,
+  getItemCount,
+  useItem,
+  addPoints,
+  updateHighScore,
+  calcGameReward,
+  renderAvatarSVG
+} from "./wallet.js";
+
+/* =========================================================================
+   1. 六大類化學式資料庫（國中理化八下第 3 章）
+   ========================================================================= */
+const CATEGORIES = [
+  { id: "metal_oxide", name: "金屬氧化物", color: "#f97316", short: "金屬氧" },
+  { id: "nonmetal_oxide", name: "非金屬氧化物", color: "#a855f7", short: "非金屬氧" },
+  { id: "acid", name: "酸類", color: "#ef4444", short: "酸類" },
+  { id: "base", name: "鹼類", color: "#3b82f6", short: "鹼類" },
+  { id: "salt", name: "鹽類", color: "#10b981", short: "鹽類" },
+  { id: "organic", name: "有機物／分子", color: "#eab308", short: "有機物" }
+];
+const CAT_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+const FORMULAS = [
+  // 金屬氧化物
+  { id: "MgO", cat: "metal_oxide", name: "氧化鎂", plain: "MgO", html: "MgO", ions: "Mg²⁺ ＋ O²⁻（1:1 約分）", traps: ["Mg₂O₂", "MgO₂", "Mg₂O"] },
+  { id: "CaO", cat: "metal_oxide", name: "氧化鈣（生石灰）", plain: "CaO", html: "CaO", ions: "Ca²⁺ ＋ O²⁻（1:1 約分）", traps: ["Ca₂O₂", "CaO₂", "Ca₂O"] },
+  { id: "CuO", cat: "metal_oxide", name: "氧化銅", plain: "CuO", html: "CuO", ions: "Cu²⁺ ＋ O²⁻（1:1 約分）", traps: ["Cu₂O", "CuO₂", "Cu₂O₂"] },
+  { id: "ZnO", cat: "metal_oxide", name: "氧化鋅", plain: "ZnO", html: "ZnO", ions: "Zn²⁺ ＋ O²⁻（1:1 約分）", traps: ["Zn₂O₂", "ZnO₂", "Zn₂O"] },
+  { id: "Fe2O3", cat: "metal_oxide", name: "氧化鐵（鐵鏽）", plain: "Fe2O3", html: "Fe<sub>2</sub>O<sub>3</sub>", ions: "Fe³⁺ ＋ O²⁻（交叉為 2:3）", traps: ["FeO", "Fe₃O₂", "Fe₂O"] },
+  { id: "Al2O3", cat: "metal_oxide", name: "氧化鋁", plain: "Al2O3", html: "Al<sub>2</sub>O<sub>3</sub>", ions: "Al³⁺ ＋ O²⁻（交叉為 2:3）", traps: ["Al₃O₂", "AlO", "AlO₃"] },
+  { id: "Na2O", cat: "metal_oxide", name: "氧化鈉", plain: "Na2O", html: "Na<sub>2</sub>O", ions: "Na⁺ ＋ O²⁻（2:1）", traps: ["NaO", "NaO₂", "Na₂O₂"] },
+  { id: "K2O", cat: "metal_oxide", name: "氧化鉀", plain: "K2O", html: "K<sub>2</sub>O", ions: "K⁺ ＋ O²⁻（2:1）", traps: ["KO", "KO₂", "K₂O₂"] },
+
+  // 非金屬氧化物
+  { id: "CO2", cat: "nonmetal_oxide", name: "二氧化碳", plain: "CO2", html: "CO<sub>2</sub>", ions: "1 個碳＋2 個氧（共價分子）", traps: ["CO", "C₂O", "CO₃"] },
+  { id: "CO", cat: "nonmetal_oxide", name: "一氧化碳", plain: "CO", html: "CO", ions: "1 個碳＋1 個氧（毒性氣體）", traps: ["CO₂", "C₂O", "C₂O₂"] },
+  { id: "SO2", cat: "nonmetal_oxide", name: "二氧化硫", plain: "SO2", html: "SO<sub>2</sub>", ions: "1 個硫＋2 個氧（酸雨來源）", traps: ["SO₃", "S₂O", "SO"] },
+  { id: "SO3", cat: "nonmetal_oxide", name: "三氧化硫", plain: "SO3", html: "SO<sub>3</sub>", ions: "1 個硫＋3 個氧（溶水變硫酸）", traps: ["SO₂", "SO₄", "S₃O"] },
+  { id: "NO2", cat: "nonmetal_oxide", name: "二氧化氮", plain: "NO2", html: "NO<sub>2</sub>", ions: "1 個氮＋2 個氧（紅棕色）", traps: ["NO", "N₂O", "NO₃"] },
+  { id: "H2O", cat: "nonmetal_oxide", name: "水", plain: "H2O", html: "H<sub>2</sub>O", ions: "2 個氫＋1 個氧（中性分子）", traps: ["HO₂", "H₂O₂", "HO"] },
+  { id: "H2O2", cat: "nonmetal_oxide", name: "雙氧水（過氧化氫）", plain: "H2O2", html: "H<sub>2</sub>O<sub>2</sub>", ions: "2 個氫＋2 個氧（不可約分！）", traps: ["HO", "H₂O", "HO₂"] },
+
+  // 酸類
+  { id: "HCl", cat: "acid", name: "鹽酸（氯化氫）", plain: "HCl", html: "HCl", ions: "H⁺ ＋ Cl⁻（強酸）", traps: ["H₂Cl", "HCl₂", "ClH"] },
+  { id: "H2SO4", cat: "acid", name: "硫酸", plain: "H2SO4", html: "H<sub>2</sub>SO<sub>4</sub>", ions: "2 H⁺ ＋ SO₄²⁻（強酸）", traps: ["HSO₄", "H₂SO₃", "HSO₃"] },
+  { id: "HNO3", cat: "acid", name: "硝酸", plain: "HNO3", html: "HNO<sub>3</sub>", ions: "H⁺ ＋ NO₃⁻（強酸）", traps: ["H₂NO₃", "HNO₂", "H(NO₃)₂"] },
+  { id: "CH3COOH", cat: "acid", name: "醋酸（乙酸）", plain: "CH3COOH", html: "CH<sub>3</sub>COOH", ions: "CH₃COO⁻ ＋ H⁺（弱酸）", traps: ["CH₂COOH", "C₂H₅OH", "CH₃COH"] },
+  { id: "H2CO3", cat: "acid", name: "碳酸", plain: "H2CO3", html: "H<sub>2</sub>CO<sub>3</sub>", ions: "2 H⁺ ＋ CO₃²⁻（弱酸）", traps: ["HCO₃", "H₂CO₂", "HCO₂"] },
+
+  // 鹼類
+  { id: "NaOH", cat: "base", name: "氫氧化鈉（燒鹼）", plain: "NaOH", html: "NaOH", ions: "Na⁺ ＋ OH⁻（強鹼）", traps: ["Na(OH)₂", "Na₂OH", "NaHO₂"] },
+  { id: "KOH", cat: "base", name: "氫氧化鉀", plain: "KOH", html: "KOH", ions: "K⁺ ＋ OH⁻（強鹼）", traps: ["K(OH)₂", "K₂OH", "CaOH"] },
+  { id: "Ca(OH)2", cat: "base", name: "氫氧化鈣（熟石灰）", plain: "Ca(OH)2", html: "Ca(OH)<sub>2</sub>", ions: "Ca²⁺ ＋ 2 OH⁻（務必加括號！）", traps: ["CaOH₂", "CaOH", "Ca₂OH"] },
+  { id: "Mg(OH)2", cat: "base", name: "氫氧化鎂", plain: "Mg(OH)2", html: "Mg(OH)<sub>2</sub>", ions: "Mg²⁺ ＋ 2 OH⁻（務必加括號！）", traps: ["MgOH₂", "MgOH", "Mg₂OH"] },
+  { id: "NH3", cat: "base", name: "氨（溶水為氨水）", plain: "NH3", html: "NH<sub>3</sub>", ions: "溶水產生 NH₄⁺ ＋ OH⁻（弱鹼）", traps: ["NH₄", "NH₂", "N₂H₃"] },
+  { id: "NH4OH", cat: "base", name: "氫氧化銨（氨水）", plain: "NH4OH", html: "NH<sub>4</sub>OH", ions: "NH₄⁺ ＋ OH⁻", traps: ["NH₃OH", "NH₄(OH)₂", "NOH₄"] },
+
+  // 鹽類
+  { id: "NaCl", cat: "salt", name: "氯化鈉（食鹽）", plain: "NaCl", html: "NaCl", ions: "Na⁺ ＋ Cl⁻", traps: ["Na₂Cl", "NaCl₂", "KCl"] },
+  { id: "CaCO3", cat: "salt", name: "碳酸鈣（大理石）", plain: "CaCO3", html: "CaCO<sub>3</sub>", ions: "Ca²⁺ ＋ CO₃²⁻（1:1 約分）", traps: ["Ca₂CO₃", "Ca(CO₃)₂", "CaCO₂"] },
+  { id: "Na2CO3", cat: "salt", name: "碳酸鈉（蘇打）", plain: "Na2CO3", html: "Na<sub>2</sub>CO<sub>3</sub>", ions: "2 Na⁺ ＋ CO₃²⁻（鹼性鹽）", traps: ["NaCO₃", "NaHCO₃", "Na₂CO₂"] },
+  { id: "NaHCO3", cat: "salt", name: "碳酸氫鈉（小蘇打）", plain: "NaHCO3", html: "NaHCO<sub>3</sub>", ions: "Na⁺ ＋ HCO₃⁻（烘培發粉）", traps: ["Na₂CO₃", "Na₂HCO₃", "NaH₂CO₃"] },
+  { id: "CuSO4", cat: "salt", name: "硫酸銅", plain: "CuSO4", html: "CuSO<sub>4</sub>", ions: "Cu²⁺ ＋ SO₄²⁻（藍色晶體）", traps: ["Cu₂SO₄", "Cu(SO₄)₂", "CuSO₃"] },
+  { id: "CaCl2", cat: "salt", name: "氯化鈣（除濕劑）", plain: "CaCl2", html: "CaCl<sub>2</sub>", ions: "Ca²⁺ ＋ 2 Cl⁻", traps: ["CaCl", "Ca₂Cl", "Ca₂Cl₂"] },
+  { id: "MgCl2", cat: "salt", name: "氯化鎂", plain: "MgCl2", html: "MgCl<sub>2</sub>", ions: "Mg²⁺ ＋ 2 Cl⁻", traps: ["MgCl", "Mg₂Cl", "Mg₂Cl₂"] },
+  { id: "KNO3", cat: "salt", name: "硝酸鉀", plain: "KNO3", html: "KNO<sub>3</sub>", ions: "K⁺ ＋ NO₃⁻", traps: ["K₂NO₃", "K(NO₃)₂", "KNO₂"] },
+  { id: "AgCl", cat: "salt", name: "氯化銀（白色沉澱）", plain: "AgCl", html: "AgCl", ions: "Ag⁺ ＋ Cl⁻", traps: ["AgCl₂", "Ag₂Cl", "AlCl₃"] },
+
+  // 有機物／分子
+  { id: "CH4", cat: "organic", name: "甲烷（天然氣）", plain: "CH4", html: "CH<sub>4</sub>", ions: "1 個碳＋4 個氫（共價分子）", traps: ["CH₃", "C₄H", "CH₂"] },
+  { id: "C2H5OH", cat: "organic", name: "乙醇（酒精）", plain: "C2H5OH", html: "C<sub>2</sub>H<sub>5</sub>OH", ions: "中性有機物（非鹼類！）", traps: ["CH₃OH", "C₂H₅O", "CH₃COOH"] },
+  { id: "C6H12O6", cat: "organic", name: "葡萄糖", plain: "C6H12O6", html: "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>", ions: "6 碳 12 氫 6 氧（單醣）", traps: ["C₆H₆O₆", "C₁₂H₂₂O₁₁", "C₆H₁₀O₅"] },
+  { id: "C12H22O11", cat: "organic", name: "蔗糖", plain: "C12H22O11", html: "C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>", ions: "12 碳 22 氫 11 氧（雙醣）", traps: ["C₆H₁₂O₆", "C₁₂H₂₄O₁₂", "C₁₁H₂₂O₁₂"] }
+];
+
+const $ = (id) => document.getElementById(id);
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const fmtSub = (s) => String(s).replace(/([₀-₉]+)/g, (m) => `<sub>${[...m].map((c) => c.charCodeAt(0) - 0x2080).join("")}</sub>`);
+
+/* =========================================================================
+   2. 簡易音效（Web Audio API，無外部音檔）
+   ========================================================================= */
+let soundOn = true;
+let audioCtx = null;
+function playTone(freq, dur = 0.08, type = "sine", vol = 0.12) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+$("btn-sound").onclick = () => {
+  soundOn = !soundOn;
+  $("btn-sound").textContent = soundOn ? "🔊 音效" : "🔇 靜音";
+};
+
+/* =========================================================================
+   3. 分頁切換
+   ========================================================================= */
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    $(`view-${btn.dataset.tab}`).classList.add("active");
+  };
+});
+
+/* =========================================================================
+   4. 設定晶片初始化
+   ========================================================================= */
+const selectedScopes = new Set(CATEGORIES.map((c) => c.id));
+function renderScopeChips() {
+  $("scope-chips").innerHTML =
+    CATEGORIES.map((c) => `<div class="chip ${selectedScopes.has(c.id) ? "selected" : ""}" data-scope="${c.id}" style="border-left:4px solid ${c.color};">${c.name}</div>`).join("") +
+    `<div class="chip" id="scope-all">全選</div>`;
+  $("scope-chips").querySelectorAll("[data-scope]").forEach((el) => {
+    el.onclick = () => {
+      const id = el.dataset.scope;
+      if (selectedScopes.has(id) && selectedScopes.size > 1) selectedScopes.delete(id);
+      else selectedScopes.add(id);
+      renderScopeChips();
+    };
+  });
+  $("scope-all").onclick = () => {
+    CATEGORIES.forEach((c) => selectedScopes.add(c.id));
+    renderScopeChips();
+  };
+}
+renderScopeChips();
+
+function bindSingleChips(containerId) {
+  $(containerId).querySelectorAll(".chip").forEach((ch) => {
+    ch.onclick = () => {
+      $(containerId).querySelectorAll(".chip").forEach((x) => x.classList.remove("selected"));
+      ch.classList.add("selected");
+    };
+  });
+}
+["mode-chips", "count-chips", "target-chips", "diff-chips"].forEach(bindSingleChips);
+const getSelectedVal = (id) => $(id).querySelector(".chip.selected")?.dataset.val;
+
+/* =========================================================================
+   5. 射擊核心引擎（3 條命、答錯不降速、4 種大廳道具即時連動）
+   ========================================================================= */
+const G = {
+  running: false,
+  paused: false,
+  locked: false,
+  pool: [],
+  mode: "name2formula",
+  total: 10,
+  targetSetting: "4",
+  startDiff: 2,
+  lives: 3,
+  score: 0,
+  combo: 0,
+  maxCombo: 0,
+  speedStep: 0,
+  asked: 0,
+  correct: 0,
+  wrongMap: new Map(),
+  prevId: null,
+  q: null,
+  meteors: [],
+  slowRounds: 0,
+  doubleActive: false,
+  raf: 0,
+  lastTs: 0,
+  nextTimer: 0
+};
+
+function getSpeedMul() {
+  const base = [0.68, 0.85, 1.05, 1.32, 1.65][Math.max(0, Math.min(4, G.startDiff - 1))];
+  return Math.min(2.8, base * (1 + G.speedStep * 0.08));
+}
+
+function drawLaser(tx, ty, ok) {
+  const cv = $("fx-canvas");
+  const arena = $("arena");
+  cv.width = arena.clientWidth;
+  cv.height = arena.clientHeight;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = ok ? "#4ade80" : "#f87171";
+  ctx.lineWidth = 4;
+  ctx.shadowColor = ok ? "#22c55e" : "#ef4444";
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(cv.width / 2, cv.height - 22);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+  setTimeout(() => ctx.clearRect(0, 0, cv.width, cv.height), 140);
+}
+
+function spawnFloat(x, y, text, color = "#4ade80") {
+  const el = document.createElement("div");
+  el.className = "float-msg";
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.color = color;
+  el.textContent = text;
+  $("arena").appendChild(el);
+  setTimeout(() => el.remove(), 820);
+}
+
+function clearMeteors() {
+  G.meteors.forEach((m) => m.el.remove());
+  G.meteors = [];
+}
+
+function updateHud() {
+  $("hud-hearts").textContent = "❤".repeat(Math.max(0, G.lives)) + "🖤".repeat(Math.max(0, 3 - G.lives));
+  $("hud-progress").textContent = G.total >= 9999 ? `${G.asked}` : `${G.asked}/${G.total}`;
+  $("hud-score").textContent = G.score;
+  $("hud-combo").textContent = G.combo;
+  $("hud-speed").textContent = `⚡ ${getSpeedMul().toFixed(2)}×`;
+  const buffs = [];
+  if (G.doubleActive) buffs.push("⚡ 2× 點數生效中");
+  if (G.slowRounds > 0) buffs.push(`❄️ 減速剩 ${G.slowRounds} 題`);
+  $("buff-status").textContent = buffs.join(" ｜ ");
+  refreshWalletBar();
+}
+
+function startGame(customPool = null) {
+  cancelAnimationFrame(G.raf);
+  clearTimeout(G.nextTimer);
+  clearMeteors();
+  G.pool = customPool && customPool.length ? customPool : FORMULAS.filter((f) => selectedScopes.has(f.cat));
+  if (!G.pool.length) G.pool = [...FORMULAS];
+  G.mode = getSelectedVal("mode-chips") || "name2formula";
+  G.total = Number(getSelectedVal("count-chips")) || 10;
+  G.targetSetting = getSelectedVal("target-chips") || "4";
+  G.startDiff = Number(getSelectedVal("diff-chips")) || 2;
+  G.lives = 3;
+  G.score = 0;
+  G.combo = 0;
+  G.maxCombo = 0;
+  G.speedStep = 0;
+  G.asked = 0;
+  G.correct = 0;
+  G.wrongMap = new Map();
+  G.prevId = null;
+  G.slowRounds = 0;
+  G.doubleActive = false;
+  G.running = true;
+  G.paused = false;
+  G.locked = false;
+
+  $("setup-panel").style.display = "none";
+  $("result-panel").style.display = "none";
+  $("game-stage-wrap").style.display = "block";
+  $("pause-overlay").classList.remove("show");
+  nextRound();
+  G.lastTs = performance.now();
+  G.raf = requestAnimationFrame(loop);
+}
+
+function pickMode() {
+  if (G.mode !== "mixed") return G.mode;
+  return pick(["name2formula", "formula2name", "ions2formula", "toCategory"]);
+}
+
+function nextRound() {
+  if (!G.running) return;
+  if (G.asked >= G.total || G.lives <= 0) return endGame();
+  clearMeteors();
+  $("prompt-hint").textContent = "";
+
+  const candidates = G.pool.length > 1 ? G.pool.filter((f) => f.id !== G.prevId) : G.pool;
+  const item = pick(candidates);
+  G.prevId = item.id;
+  const roundMode = pickMode();
+  G.q = { item, mode: roundMode };
+  G.asked += 1;
+  G.locked = false;
+
+  const isWarmHint = G.startDiff === 1 && $("chk-color-hint").checked;
+  const modeLabelMap = {
+    name2formula: "看中文 → 射化學式",
+    formula2name: "看化學式 → 射中文",
+    ions2formula: "看離子組合 → 射化學式",
+    toCategory: "看化學式 → 射六大分類"
+  };
+  $("prompt-tag").textContent = modeLabelMap[roundMode];
+
+  let opts = [];
+  if (roundMode === "toCategory") {
+    $("prompt-main").innerHTML = `<span class="chem">${item.html}</span>`;
+    opts = shuffle(CATEGORIES.map((c) => ({
+      label: c.name,
+      isHtml: false,
+      isCorrect: c.id === item.cat,
+      catColor: c.color
+    })));
+  } else if (roundMode === "formula2name") {
+    $("prompt-main").innerHTML = `<span class="chem">${item.html}</span>`;
+    const need = G.targetSetting === "dynamic" ? Math.min(10, 4 + Math.floor(G.combo / 2)) : Number(G.targetSetting);
+    const sameCat = shuffle(FORMULAS.filter((f) => f.id !== item.id && f.cat === item.cat));
+    const others = shuffle(FORMULAS.filter((f) => f.id !== item.id && f.cat !== item.cat));
+    const distractors = [...sameCat, ...others].slice(0, Math.max(1, need - 1));
+    opts = shuffle([item, ...distractors]).map((f) => ({
+      label: f.name,
+      isHtml: false,
+      isCorrect: f.id === item.id,
+      catColor: CAT_MAP[f.cat].color
+    }));
+  } else {
+    if (roundMode === "ions2formula") $("prompt-main").textContent = item.ions;
+    else $("prompt-main").textContent = item.name;
+
+    const need = G.targetSetting === "dynamic" ? Math.min(10, 4 + Math.floor(G.combo / 2)) : Number(G.targetSetting);
+    const traps = shuffle(item.traps.map((t) => ({ label: fmtSub(t), isHtml: true, isCorrect: false, catColor: CAT_MAP[item.cat].color })));
+    const otherPool = shuffle(FORMULAS.filter((f) => f.id !== item.id)).map((f) => ({
+      label: f.html,
+      isHtml: true,
+      isCorrect: false,
+      catColor: CAT_MAP[f.cat].color
+    }));
+    const list = [{ label: item.html, isHtml: true, isCorrect: true, catColor: CAT_MAP[item.cat].color }];
+    for (const d of [...traps, ...otherPool]) {
+      if (list.length >= need) break;
+      if (!list.some((x) => x.label === d.label)) list.push(d);
+    }
+    opts = shuffle(list);
+  }
+
+  const arena = $("arena");
+  const aw = arena.clientWidth || 720;
+  const cols = Math.min(opts.length, aw < 560 ? 2 : 4);
+  const cellW = aw / cols;
+  const slowed = G.slowRounds > 0;
+  if (slowed) G.slowRounds -= 1;
+  const baseVy = 32 * getSpeedMul() * (slowed ? 0.45 : 1);
+
+  opts.forEach((opt, i) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "meteor" + (slowed ? " frozen" : "");
+    if (isWarmHint) el.style.borderColor = opt.catColor;
+    el.innerHTML = `<span class="key-badge">${i + 1}</span><span class="m-text ${opt.isHtml ? "chem" : ""}">${opt.label}</span>`;
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = Math.max(8, Math.min(aw - 140, col * cellW + (cellW - 116) / 2 + (Math.random() - 0.5) * 16));
+    const y = -18 - row * 72 - Math.random() * 22;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    arena.appendChild(el);
+    const m = { el, x, y, vy: baseVy * (0.94 + Math.random() * 0.14), alive: true, isCorrect: opt.isCorrect, key: i + 1 };
+    el.onclick = () => shootMeteor(m);
+    G.meteors.push(m);
+  });
+
+  updateHud();
+}
+
+function shootMeteor(m) {
+  if (!G.running || G.paused || G.locked || !m.alive) return;
+  const rect = m.el.getBoundingClientRect();
+  const aRect = $("arena").getBoundingClientRect();
+  const cx = rect.left - aRect.left + rect.width / 2;
+  const cy = rect.top - aRect.top + rect.height / 2;
+  drawLaser(cx, cy, m.isCorrect);
+
+  if (m.isCorrect) {
+    G.locked = true;
+    m.alive = false;
+    m.el.classList.add("hit-correct");
+    playTone(660, 0.1, "triangle", 0.14);
+    G.correct += 1;
+    G.combo += 1;
+    G.speedStep += 1;
+    G.maxCombo = Math.max(G.maxCombo, G.combo);
+    const milestone = G.combo % 5 === 0;
+    const pts = 100 + (G.combo - 1) * 20 + (milestone ? 100 : 0);
+    G.score += pts;
+    spawnFloat(cx, cy, milestone ? `🔥 ${G.combo}連擊！+${pts}` : `+${pts}`, milestone ? "#fde047" : "#4ade80");
+    updateHud();
+    G.nextTimer = setTimeout(nextRound, milestone ? 650 : 320);
+  } else {
+    m.alive = false;
+    m.el.classList.add("hit-wrong");
+    setTimeout(() => m.el.remove(), 220);
+    handleMiss(cx, cy, "答錯！");
+  }
+}
+
+function handleMiss(cx, cy, prefix) {
+  if (G.locked) return;
+  G.locked = true;
+  playTone(190, 0.22, "sawtooth", 0.14);
+  G.lives -= 1;
+  G.combo = 0; // 速度不重置
+  G.wrongMap.set(G.q.item.id, G.q.item);
+  const ans = G.meteors.find((x) => x.isCorrect && x.alive);
+  if (ans) ans.el.classList.add("hl-answer");
+  spawnFloat(cx, cy, `${prefix} 正解：${G.q.item.plain}`, "#fca5a5");
+  updateHud();
+  G.nextTimer = setTimeout(() => {
+    if (G.lives <= 0) endGame();
+    else nextRound();
+  }, 1150);
+}
+
+function loop(ts) {
+  if (!G.running) return;
+  const dt = Math.min(0.05, (ts - G.lastTs) / 1000);
+  G.lastTs = ts;
+  if (!G.paused && !G.locked) {
+    const dangerY = ($("arena").clientHeight || 470) - 88;
+    for (const m of G.meteors) {
+      if (!m.alive) continue;
+      m.y += m.vy * dt;
+      m.el.style.top = `${m.y}px`;
+      if (m.y >= dangerY && m.isCorrect) {
+        m.alive = false;
+        handleMiss(m.x + 56, dangerY, "漏掉！");
+        break;
+      }
+    }
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+
+window.addEventListener("keydown", (e) => {
+  if (!G.running || G.paused || G.locked) return;
+  const k = Number(e.key);
+  if (k >= 1 && k <= 9) {
+    const m = G.meteors.find((x) => x.key === k && x.alive);
+    if (m) shootMeteor(m);
+  }
+});
+
+async function endGame() {
+  G.running = false;
+  cancelAnimationFrame(G.raf);
+  clearTimeout(G.nextTimer);
+  clearMeteors();
+  $("game-stage-wrap").style.display = "none";
+  $("result-panel").style.display = "block";
+
+  const acc = G.asked ? Math.round((G.correct / G.asked) * 100) : 0;
+  $("res-title").textContent = G.lives <= 0 ? "💥 太空船被擊毀！" : "🎉 任務完成！";
+  $("res-score").textContent = G.score;
+  $("res-acc").textContent = `${acc}%`;
+  $("res-count").textContent = `${G.correct}/${G.asked}`;
+  $("res-combo").textContent = G.maxCombo;
+
+  const wrongs = [...G.wrongMap.values()];
+  $("btn-retry-wrong").style.display = wrongs.length ? "inline-flex" : "none";
+  $("btn-retry-wrong").onclick = () => startGame(wrongs);
+  $("wrong-list").innerHTML = wrongs.length
+    ? wrongs.map((w) => `
+      <div class="wrong-card">
+        <div class="wc-main">${w.name} ＝ <span class="chem" style="color:#fde047;">${w.html}</span></div>
+        <div class="wc-explain">${CAT_MAP[w.cat].name}｜${w.ions}</div>
+      </div>`).join("")
+    : `<div style="color:var(--success);font-weight:800;padding:12px;">全部答對！化學式大師就是你 🏆</div>`;
+
+  // 結算點數銀行
+  const snap = getCurrentState();
+  if (!snap?.loggedIn) {
+    $("res-reward").textContent = "💡 請先回道具大廳登入，才能儲存點數與最高分！";
+    return;
+  }
+  const reward = calcGameReward({
+    correct: G.correct,
+    total: G.asked,
+    maxCombo: G.maxCombo,
+    doubleActive: G.doubleActive
+  });
+  if (reward.points > 0) await addPoints(reward.points, "chemical_formula");
+  const hs = await updateHighScore("chemical_formula", G.score, { max_combo: G.maxCombo });
+  refreshWalletBar();
+  if (reward.points <= 0) {
+    $("res-reward").textContent = `💡 ${reward.reason}（再接再厲！）`;
+  } else {
+    $("res-reward").textContent = `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新最高分！" : ""}`;
+  }
+}
+
+/* =========================================================================
+   6. 大廳錢包與 4 種道具按鈕連動
+   ========================================================================= */
+function refreshWalletBar() {
+  const snap = getCurrentState();
+  const p = snap?.profile;
+  if (!p) {
+    $("ui-avatar").innerHTML = "";
+    $("ui-name").textContent = "未登入";
+    $("ui-points").textContent = "0";
+    $("ui-highscore").textContent = "0";
+    $("btn-login").classList.remove("hidden");
+  } else {
+    $("btn-login").classList.add("hidden");
+    $("ui-avatar").innerHTML = renderAvatarSVG(p, 34);
+    $("ui-name").textContent = p.name || "同學";
+    $("ui-points").textContent = p.points;
+    $("ui-highscore").textContent = Number(p.games?.chemical_formula?.high_score) || 0;
+  }
+
+  const cHint = p ? getItemCount("hint_card") : 0;
+  const cSlow = p ? getItemCount("chem_slow") : 0;
+  const cDouble = p ? getItemCount("double_points") : 0;
+  const cLife = p ? getItemCount("chem_life") : 0;
+
+  $("cnt-hint").textContent = cHint;
+  $("cnt-slow").textContent = cSlow;
+  $("cnt-double").textContent = cDouble;
+  $("cnt-life").textContent = cLife;
+
+  $("btn-item-hint").classList.toggle("hidden", cHint <= 0);
+  $("btn-item-slow").classList.toggle("hidden", cSlow <= 0);
+  $("btn-item-double").classList.toggle("hidden", cDouble <= 0);
+  $("btn-item-life").classList.toggle("hidden", cLife <= 0);
+  $("btn-item-double").disabled = G.doubleActive || cDouble <= 0;
+  $("no-item-note").classList.toggle("hidden", cHint > 0 || cSlow > 0 || cDouble > 0 || cLife > 0);
+}
+
+$("btn-login").onclick = async () => { try { await loginWithGoogle(); } catch {} };
+$("btn-start").onclick = () => startGame();
+$("btn-replay").onclick = () => startGame();
+$("btn-back-setup").onclick = () => {
+  $("result-panel").style.display = "none";
+  $("setup-panel").style.display = "block";
+};
+$("btn-pause").onclick = () => { G.paused = true; $("pause-overlay").classList.add("show"); };
+$("btn-resume").onclick = () => { G.paused = false; G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); };
+$("btn-quit").onclick = () => { G.running = false; cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-pause-quit").onclick = $("btn-quit").onclick;
+
+$("btn-item-hint").onclick = async () => {
+  if (!G.running || G.paused || G.locked) return;
+  const res = await useItem("hint_card");
+  if (!res.ok) return;
+  const wrongs = G.meteors.filter((m) => m.alive && !m.isCorrect);
+  wrongs.slice(0, Math.max(1, Math.ceil(wrongs.length / 2))).forEach((m) => {
+    m.alive = false;
+    m.el.classList.add("hit-correct");
+    setTimeout(() => m.el.remove(), 220);
+  });
+  const right = G.meteors.find((m) => m.alive && m.isCorrect);
+  if (right) right.el.classList.add("hl-answer");
+  $("prompt-hint").textContent = `💡 提示：${G.q.item.ions}`;
+  updateHud();
+};
+
+$("btn-item-slow").onclick = async () => {
+  if (!G.running || G.paused) return;
+  const res = await useItem("chem_slow");
+  if (!res.ok) return;
+  G.slowRounds += 3;
+  G.meteors.forEach((m) => {
+    if (m.alive) { m.vy *= 0.45; m.el.classList.add("frozen"); }
+  });
+  $("prompt-hint").textContent = "❄️ 冷凍減速卡發動！隕石減速 55%（持續 3 題）";
+  updateHud();
+};
+
+$("btn-item-double").onclick = async () => {
+  if (!G.running || G.doubleActive) return;
+  const res = await useItem("double_points");
+  if (!res.ok) return;
+  G.doubleActive = true;
+  $("prompt-hint").textContent = "⚡ 雙倍點數卡啟動！本局結算點數 ×2";
+  updateHud();
+};
+
+$("btn-item-life").onclick = async () => {
+  if (!G.running || G.paused) return;
+  if (G.lives >= 5) {
+    $("prompt-hint").textContent = "❤️ 愛心已滿（上限 5 顆）";
+    return;
+  }
+  const res = await useItem("chem_life");
+  if (!res.ok) return;
+  G.lives = Math.min(5, G.lives + 2);
+  $("prompt-hint").textContent = "❤️ 護盾回血卡發動！+2 顆愛心";
+  updateHud();
+};
+
+/* =========================================================================
+   7. 背誦閃卡表
+   ========================================================================= */
+let studyCat = "all";
+let studyMask = "none";
+function renderStudy() {
+  $("study-cat-chips").innerHTML =
+    `<div class="chip ${studyCat === "all" ? "selected" : ""}" data-sc="all">全部 (${FORMULAS.length})</div>` +
+    CATEGORIES.map((c) => `<div class="chip ${studyCat === c.id ? "selected" : ""}" data-sc="${c.id}" style="border-left:4px solid ${c.color};">${c.short}</div>`).join("");
+  $("study-cat-chips").querySelectorAll("[data-sc]").forEach((el) => {
+    el.onclick = () => { studyCat = el.dataset.sc; renderStudy(); };
+  });
+
+  const list = studyCat === "all" ? FORMULAS : FORMULAS.filter((f) => f.cat === studyCat);
+  $("study-grid").innerHTML = list.map((f) => {
+    const c = CAT_MAP[f.cat];
+    return `
+      <div class="flash-card" style="border-top-color:${c.color};" data-open="0">
+        <div class="fc-cat">${c.name}</div>
+        <div class="fc-formula chem ${studyMask === "formula" ? "fc-hidden" : ""}" data-real="${f.html.replace(/"/g, "&quot;")}">${studyMask === "formula" ? "點擊顯示" : f.html}</div>
+        <div class="fc-name ${studyMask === "name" ? "fc-hidden" : ""}" data-real="${f.name}">${studyMask === "name" ? "點擊顯示" : f.name}</div>
+        <div class="fc-ions">${f.ions}</div>
+      </div>`;
+  }).join("");
+
+  $("study-grid").querySelectorAll(".flash-card").forEach((card) => {
+    card.onclick = () => {
+      const hiddenEl = card.querySelector(".fc-hidden");
+      if (hiddenEl) {
+        hiddenEl.classList.remove("fc-hidden");
+        hiddenEl.innerHTML = hiddenEl.dataset.real;
+      }
+    };
+  });
+}
+$("study-mask-chips").querySelectorAll(".chip").forEach((ch) => {
+  ch.onclick = () => {
+    $("study-mask-chips").querySelectorAll(".chip").forEach((x) => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    studyMask = ch.dataset.mask;
+    renderStudy();
+  };
+});
+renderStudy();
+
+/* =========================================================================
+   8. 填空測驗（可列印 A4）
+   ========================================================================= */
+let quizItems = [];
+let quizWrong = [];
+function normAns(s) {
+  return String(s || "").trim().replace(/\s+/g, "").toLowerCase();
+}
+function genQuiz() {
+  const n = Number($("quiz-count").value) || 10;
+  quizItems = shuffle(FORMULAS).slice(0, n);
+  quizWrong = [];
+  $("quiz-summary").textContent = "";
+  $("btn-quiz-shoot-wrong").style.display = "none";
+  $("quiz-tbody").innerHTML = quizItems.map((f, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${CAT_MAP[f.cat].short}</td>
+      <td><strong>${f.name}</strong></td>
+      <td><input type="text" class="quiz-input chem" data-qi="${i}" placeholder="輸入化學式" /></td>
+      <td class="no-print" id="qr-${i}"></td>
+    </tr>`).join("");
+}
+$("btn-quiz-gen").onclick = genQuiz;
+$("btn-quiz-grade").onclick = () => {
+  let ok = 0;
+  quizWrong = [];
+  quizItems.forEach((f, i) => {
+    const val = document.querySelector(`[data-qi="${i}"]`).value;
+    const cell = $(`qr-${i}`);
+    if (normAns(val) === normAns(f.plain)) {
+      ok += 1;
+      cell.innerHTML = `<span class="q-ok">✅ 正確</span>`;
+    } else {
+      quizWrong.push(f);
+      cell.innerHTML = `<span class="q-err">❌ 正解：<span class="chem">${f.html}</span></span>`;
+    }
+  });
+  const sc = Math.round((ok / quizItems.length) * 100);
+  $("quiz-summary").textContent = `批改結果：答對 ${ok} / ${quizItems.length} 題（${sc} 分）`;
+  $("btn-quiz-shoot-wrong").style.display = quizWrong.length ? "inline-flex" : "none";
+};
+$("btn-quiz-shoot-wrong").onclick = () => {
+  document.querySelector('[data-tab="shoot"]').click();
+  startGame(quizWrong);
+};
+genQuiz();
+
+onWalletChange(refreshWalletBar);
+initWallet();
+</script>
+</body>
+</html>

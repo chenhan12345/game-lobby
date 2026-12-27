@@ -31,6 +31,15 @@ export const GAMES_CATALOG = [
     url: "./periodic-table.html",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
+  },
+  {
+    id: "chemical_formula",
+    name: "化學式射擊練功坊",
+    icon: "⚗️",
+    desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、背誦閃卡、填空測驗與 4 種實戰道具，結算自動賺點！",
+    url: "./chemical-formula.html",
+    badge: "已深度串接道具＆點數",
+    accent: "#38bdf8"
   }
 ];
 
@@ -69,7 +78,7 @@ export const SHOP_CATALOG = [
     price: 20,
     category: "universal",
     type: "consumable",
-    desc: "在《元素週期表練功坊》擊碎一半干擾隕石並高亮正解；在未來其他遊戲提供解題提示或排除錯誤選項。"
+    desc: "在《元素週期表練功坊》與《化學式射擊練功坊》皆可擊碎一半干擾隕石，並提示正確答案或離子組成！"
   },
   {
     id: "double_points",
@@ -102,6 +111,30 @@ export const SHOP_CATALOG = [
     price: 35,
     category: "game_specific",
     gameId: "periodic_table",
+    type: "consumable",
+    desc: "射擊中血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），續命衝連擊！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：化學式射擊練功坊 ----
+  {
+    id: "chem_slow",
+    name: "化學冷凍減速卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "chemical_formula",
+    type: "consumable",
+    desc: "射擊中發動：場上化學式隕石落速減慢 55%（持續 3 題，附冰藍光暈特效）。"
+  },
+  {
+    id: "chem_life",
+    name: "化學護盾回血卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "chemical_formula",
     type: "consumable",
     desc: "射擊中血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），續命衝連擊！"
   },
@@ -640,7 +673,8 @@ function defaultProfile(user = null) {
     },
     inventory: {},
     games: {
-      periodic_table: { high_score: 0, max_combo: 0 }
+      periodic_table: { high_score: 0, max_combo: 0 },
+      chemical_formula: { high_score: 0, max_combo: 0 }
     },
     last_updated: Date.now()
   };
