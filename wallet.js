@@ -40,6 +40,15 @@ export const GAMES_CATALOG = [
     url: "./chemical-formula.html?v=20261227d",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
+  },
+  {
+    id: "mole_station",
+    name: "莫耳黃金轉運站",
+    icon: "🚉",
+    desc: "國中理化莫耳數、質量、分子數與原子數四站換算！搭配進除出乘動態星圖、三步組裝操作台與 4 種實戰道具，結算自動賺點！",
+    url: "./mole-station.html?v=20261227e",
+    badge: "已深度串接道具＆點數",
+    accent: "#f59ec0"
   }
 ];
 
@@ -78,7 +87,7 @@ export const SHOP_CATALOG = [
     price: 20,
     category: "universal",
     type: "consumable",
-    desc: "在《元素週期表練功坊》與《化學式射擊練功坊》皆可擊碎一半干擾隕石，並提示正確答案或離子組成！"
+    desc: "在《元素週期表練功坊》、《化學式射擊練功坊》與《莫耳黃金轉運站》皆可使用：排除干擾或高亮目前步驟正解並顯示關鍵提示！"
   },
   {
     id: "double_points",
@@ -137,6 +146,30 @@ export const SHOP_CATALOG = [
     gameId: "chemical_formula",
     type: "consumable",
     desc: "射擊中血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），續命衝連擊！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：莫耳黃金轉運站 ----
+  {
+    id: "mole_freeze",
+    name: "轉運凍結卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "mole_station",
+    type: "consumable",
+    desc: "換算挑戰中發動：凍結倒數計時器（持續 3 題，附冰藍進度條特效），從容算完莫耳換算！"
+  },
+  {
+    id: "mole_life",
+    name: "莫耳護盾回血卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "mole_station",
+    type: "consumable",
+    desc: "換算挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），穩穩衝刺連擊！"
   },
 
   // ---- 👗 角色外觀與寵物：🐾 寵物夥伴 ----
