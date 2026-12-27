@@ -579,7 +579,7 @@ cv.addEventListener('pointermove',e=>{if(!G.running)return;const r=cv.getBoundin
 document.addEventListener('keydown',e=>{if(!G.running||e.repeat)return;const k=+e.key;if(k>=1&&k<=9){const m=G.meteors.find(m=>m.lane===k-1);if(m)shoot(m)}if(e.key==='p'||e.key===' ')togglePause()});
 function togglePause(){if(!G.running)return;G.paused=!G.paused;const o=document.getElementById('gOver');
  if(G.paused){if(window.GameAudio)window.GameAudio.pauseBgm();o.style.display='flex';o.innerHTML=`<div class="big">⏸ 暫停</div><button class="btn y" onclick="togglePause()">繼續</button>`}else{if(window.GameAudio)window.GameAudio.playBgm();o.style.display='none';G.last=performance.now()}}
-function quitGame(){G.running=false;if(window.GameAudio)window.GameAudio.pauseBgm();cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
+function quitGame(){G.running=false;if(window.GameAudio)window.GameAudio.pauseBgm();cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';const pv=document.getElementById('preview-video');if(HandCam.active&&pv&&pv.srcObject)pv.play().catch(()=>{});showBest()}
 function loop(t){
  if(!G.running)return;const dt=Math.min(.05,(t-G.last)/1000);G.last=t;
  if(!G.paused)update(dt);if(G.running){draw();G.raf=requestAnimationFrame(loop)}}
@@ -788,7 +788,7 @@ function gradeFill(){
 const HAND_CDN_VER='0.4.1675469240';
 const HOVER_FIRE_SEC=0.4;
 const HAND_SENS={low:{mx:0.15,my:0.14},mid:{mx:0.22,my:0.16},high:{mx:0.28,my:0.20}};
-const HandCam={active:false,loading:false,bgOn:true,sens:'mid',stream:null,hands:null,scriptReady:false,sending:false,raf:0,seen:false,nx:0.5,ny:0.5,target:null,hover:0,lastSeenAt:0};
+const HandCam={active:false,loading:false,bgOn:true,sens:'mid',stream:null,hands:null,scriptReady:false,sending:false,raf:0,seen:false,nx:0.5,ny:0.5,target:null,hover:0,lastSeenAt:0,lastSendAt:0,sendStartedAt:0,sessionId:0};
 
 function setCamSens(level){
  if(!HAND_SENS[level])return;
@@ -809,7 +809,11 @@ function syncCamStage(){
  const bg=document.getElementById('bg-video');
  const btnG=document.getElementById('btn-bg-toggle');
  const btnS=document.getElementById('btn-cam-bg-setup');
- if(bg)bg.classList.toggle('show',HandCam.active&&HandCam.bgOn);
+ if(bg){
+  bg.classList.toggle('show',HandCam.active);
+  bg.style.opacity=HandCam.bgOn?'0.34':'0.001';
+  if(HandCam.active&&bg.srcObject&&bg.paused)bg.play().catch(()=>{});
+ }
  if(btnG){btnG.classList.toggle('gi-hidden',!HandCam.active);btnG.textContent=HandCam.bgOn?'👁️ 鏡頭：開':'👁️ 鏡頭：關';}
  if(btnS){btnS.classList.toggle('gi-hidden',!HandCam.active);btnS.textContent=HandCam.bgOn?'👁️ 鏡頭背景：開':'👁️ 鏡頭背景：關';}
 }
@@ -846,15 +850,22 @@ function onHandResults(res){
  HandCam.lastSeenAt=performance.now();
  if(dot){dot.style.display='block';dot.style.left=`${rawX*100}%`;dot.style.top=`${rawY*100}%`;}
 }
-async function handDetectLoop(){
- if(!HandCam.active)return;
- const v=document.getElementById('preview-video');
- if(v&&v.readyState>=2&&!HandCam.sending&&HandCam.hands){
+async function handDetectLoop(token){
+ if(!HandCam.active||token!==HandCam.sessionId)return;
+ const v=document.getElementById(G.running?'bg-video':'preview-video');
+ if(v&&v.paused&&HandCam.stream)v.play().catch(()=>{});
+ const now=performance.now();
+ if(HandCam.sending&&now-HandCam.sendStartedAt>2500)HandCam.sending=false;
+ if(now-HandCam.lastSendAt>=50&&v&&v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0&&!v.paused&&!v.ended&&!HandCam.sending&&HandCam.hands){
   HandCam.sending=true;
+  HandCam.lastSendAt=now;
+  HandCam.sendStartedAt=now;
   try{await HandCam.hands.send({image:v});}catch{}
-  HandCam.sending=false;
+  finally{HandCam.sending=false;}
  }
- HandCam.raf=requestAnimationFrame(handDetectLoop);
+ if(HandCam.active&&token===HandCam.sessionId){
+  HandCam.raf=requestAnimationFrame(()=>handDetectLoop(token));
+ }
 }
 async function startCamera(){
  if(HandCam.active||HandCam.loading)return;
@@ -881,15 +892,19 @@ async function startCamera(){
    HandCam.hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.5,minTrackingConfidence:0.4});
    HandCam.hands.onResults(onHandResults);
   }
+  const token=++HandCam.sessionId;
   HandCam.active=true;
   HandCam.seen=false;
+  HandCam.sending=false;
+  HandCam.lastSendAt=0;
+  HandCam.sendStartedAt=0;
   HandCam.target=null;
   HandCam.hover=0;
   document.getElementById('cam-preview-wrap')?.classList.add('show');
   if(btn)btn.textContent='⏹ 關閉鏡頭';
   setCamStatus('體感就緒（懸停 0.4s 開火）','ready');
   syncCamStage();
-  HandCam.raf=requestAnimationFrame(handDetectLoop);
+  HandCam.raf=requestAnimationFrame(()=>handDetectLoop(token));
  }catch(err){
   stopCamera();
   setCamStatus('未開啟（已退回點擊模式）','error');
@@ -901,8 +916,10 @@ async function startCamera(){
  }
 }
 function stopCamera(){
+ HandCam.sessionId+=1;
  HandCam.active=false;
  HandCam.seen=false;
+ HandCam.sending=false;
  HandCam.target=null;
  HandCam.hover=0;
  if(HandCam.raf){cancelAnimationFrame(HandCam.raf);HandCam.raf=0;}
@@ -910,7 +927,7 @@ function stopCamera(){
  const pv=document.getElementById('preview-video');
  const bv=document.getElementById('bg-video');
  if(pv)pv.srcObject=null;
- if(bv)bv.srcObject=null;
+ if(bv){bv.srcObject=null;bv.style.opacity='';}
  document.getElementById('cam-preview-wrap')?.classList.remove('show');
  const dot=document.getElementById('preview-dot');
  if(dot)dot.style.display='none';

@@ -36,7 +36,7 @@ export const GAMES_CATALOG = [
     name: "元素週期表練功坊",
     icon: "🧪",
     desc: "元素認識、隕石射擊挑戰、AI 手部體感、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
-    url: "./periodic-table.html?v=20261227h",
+    url: "./periodic-table.html?v=20261227m",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
   },
@@ -47,7 +47,7 @@ export const GAMES_CATALOG = [
     name: "化學式射擊練功坊",
     icon: "⚗️",
     desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、AI 手部體感、背誦閃卡、填空測驗與 4 種實戰道具！",
-    url: "./chemical-formula.html?v=20261227i",
+    url: "./chemical-formula.html?v=20261227m",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
   },
@@ -80,7 +80,7 @@ export const GAMES_CATALOG = [
     name: "注音符號體感射擊練功坊",
     icon: "🎈",
     desc: "專為幼教啟蒙設計！37 個注音符號、語音聽音辨字、漂浮不扣血模式、10 組易混字形對照與 AI 手部體感 0.4 秒懸停射擊！",
-    url: "./bopomofo-shooter.html?v=20261227k",
+    url: "./bopomofo-shooter.html?v=20261227m",
     badge: "🧸 幼教・支援體感",
     accent: "#f59ec0"
   }

@@ -114,3 +114,7 @@ GitHub Pages 預設有 `Cache-Control: max-age=600` 快取。每次修改 `audio
 4. **體感目標左右內縮 4%**：開啟體感模式時，生成目標的水平區間左右各保留 `4%` 緩衝距離（`pad = W * 0.04`），不貼死螢幕邊緣。
 5. **圖層 `z-index` 鐵律（避免結算／暫停被畫布擋住）**：
    - `#bg-video: 1` → `#cv: 2` → `.hud: 5` → `.game-item-bar: 12` → **`.overlay`（結算／暫停遮罩）：`z-index: 25; overflow-y: auto`**；`drawHandCursor()` 必須檢查 `G.running`，結算時不殘留準心。
+6. **防卡頓與防當機規範（行動裝置必備）**：
+   - **偵測來源一律選「正在顯示」的 `<video>`**：`const v = G.running ? bgVideo : previewVideo`；當關閉背景畫面時改用 `opacity: 0.001`（不可設 `display: none`，否則手機瀏覽器會暫停解碼導致 MediaPipe 卡死），回到設定頁時自動呼叫 `previewVideo.play()`。
+   - **節流＋守門犬**：以 `sessionId` 管理偵測迴圈，送入 `hands.send()` 前節流 **50ms（≈20 FPS）**、檢查 `videoWidth > 0 && !v.paused && !v.ended`，並附 **2.5 秒逾時 watchdog**（卡住自動釋放 `HandCam.sending`）。
+   - **零每幀回流**：不在 `updateHandAim()` / `requestAnimationFrame` 迴圈內逐幀呼叫 `getBoundingClientRect()`，改於生成目標時快取舞台與目標寬高（`arenaW`、`arenaH`、`w`、`h`）。

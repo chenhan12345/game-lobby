@@ -354,10 +354,11 @@
       <div class="setting-group">
         <span class="setting-label">2. 題型模式</span>
         <div class="chip-row" id="mode-chips">
-          <div class="chip selected" data-val="listen">🔊 聽發音 → 射注音</div>
-          <div class="chip" data-val="word2bopo">📖 看詞語 → 射注音</div>
-          <div class="chip" data-val="bopo2word">🔤 看注音 → 射詞語</div>
-          <div class="chip" data-val="confuse">😈 易混淆大魔王</div>
+          <div class="chip selected" data-val="match">👀 階段一：符號找一樣（幼教預設）</div>
+          <div class="chip" data-val="word2bopo">📖 階段二：看詞語 → 射注音</div>
+          <div class="chip" data-val="bopo2word">🔤 階段三：看注音 → 射詞語</div>
+          <div class="chip" data-val="listen">🔊 進階：聽發音 → 射注音</div>
+          <div class="chip" data-val="confuse">😈 易混淆大魔王（找一樣）</div>
         </div>
       </div>
 
@@ -434,8 +435,8 @@
       </div>
 
       <div class="prompt-card">
-        <div class="prompt-tag" id="prompt-tag">聽發音 → 射注音</div>
-        <div class="prompt-main huge-bopo" id="prompt-main">🔊 準備中...</div>
+        <div class="prompt-tag" id="prompt-tag">👀 找一找一樣的注音！</div>
+        <div class="prompt-main huge-bopo" id="prompt-main">準備中...</div>
         <div class="prompt-hint" id="prompt-hint"></div>
       </div>
 
@@ -533,7 +534,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227k";
+} from "./wallet.js?v=20261227m";
 import {
   initAudio,
   playBgm,
@@ -618,14 +619,27 @@ const shuffle = (arr) => {
   }
   return a;
 };
+let speakTimer = 0;
 function speakZh(text) {
   try {
     if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-TW";
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
+    clearTimeout(speakTimer);
+    const ss = window.speechSynthesis;
+    const doSpeak = () => {
+      try {
+        if (ss.paused) ss.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-TW";
+        u.rate = 0.85;
+        ss.speak(u);
+      } catch {}
+    };
+    if (ss.speaking || ss.pending) {
+      ss.cancel();
+      speakTimer = setTimeout(doSpeak, 45);
+    } else {
+      doSpeak();
+    }
   } catch {}
 }
 
@@ -733,11 +747,12 @@ wireSingleChips("target-chips");
    ========================================================================= */
 const G = {
   running: false, paused: false, locked: false,
-  pool: [], mode: "listen", stageMode: "float",
+  pool: [], mode: "match", stageMode: "float",
   total: 8, targetNum: 4, asked: 0, correct: 0,
   score: 0, lives: 3, combo: 0, maxCombo: 0,
   slowRounds: 0, doubleActive: false,
   bubbles: [], q: null, prevS: null, wrongMap: new Map(),
+  arenaW: 720, arenaH: 450,
   raf: 0, lastTs: 0, nextTimer: 0
 };
 
@@ -778,7 +793,7 @@ function startGame(customPool = null) {
   clearTimeout(G.nextTimer);
   clearBubbles();
 
-  G.mode = getSel("mode-chips") || "listen";
+  G.mode = getSel("mode-chips") || "match";
   G.stageMode = getSel("stage-chips") || "float";
   G.targetNum = Number(getSel("target-chips") || 4);
   if (customPool && customPool.length) {
@@ -822,15 +837,20 @@ function nextRound() {
   $("prompt-hint").textContent = "";
 
   const cands = G.pool.length > 1 ? G.pool.filter((b) => b.s !== G.prevS) : G.pool;
-  const item = pick(cands);
+  const item = pick(cands.length ? cands : G.pool);
   G.prevS = item.s;
   G.q = item;
   G.asked += 1;
   G.locked = false;
 
   const pm = $("prompt-main");
-  if (G.mode === "listen" || G.mode === "confuse") {
-    $("prompt-tag").textContent = G.mode === "confuse" ? "😈 易混淆大魔王（聽音辨字）" : "🔊 聽發音 → 射注音";
+  if (G.mode === "match" || G.mode === "confuse") {
+    $("prompt-tag").textContent = G.mode === "confuse" ? "😈 易混淆大魔王（看字形找一樣）" : "👀 階段一：找一找一樣的注音！";
+    pm.className = "prompt-main huge-bopo";
+    pm.textContent = item.s;
+    setTimeout(() => { if (G.running && G.q === item) speakZh(item.say); }, 120);
+  } else if (G.mode === "listen") {
+    $("prompt-tag").textContent = "🔊 進階：聽發音 → 射注音";
     pm.className = "prompt-main huge-bopo";
     pm.textContent = "🔊 聽聽看！";
     setTimeout(() => { if (G.running && G.q === item) speakZh(`${item.say}，${item.word}`); }, 120);
@@ -853,6 +873,8 @@ function nextRound() {
   const arena = $("arena");
   const aw = arena.clientWidth || 720;
   const ah = arena.clientHeight || 450;
+  G.arenaW = aw;
+  G.arenaH = ah;
   const pad = HandCam.active ? aw * 0.04 : 12;
   const cols = Math.min(opts.length, aw < 560 ? 2 : 3);
   const cellW = (aw - pad * 2) / cols;
@@ -876,9 +898,11 @@ function nextRound() {
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     arena.appendChild(el);
+    const bw = el.offsetWidth || 96;
+    const bh = el.offsetHeight || 58;
     const baseVy = G.stageMode === "float" ? 0 : (28 * (slowed ? 0.45 : 1));
     const b = {
-      el, x, y, baseY: y, phase: Math.random() * Math.PI * 2,
+      el, x, y, w: bw, h: bh, baseY: y, phase: Math.random() * Math.PI * 2,
       vy: baseVy, alive: true, isCorrect: opt.s === item.s, key: i + 1, item: opt
     };
     el.onclick = () => shootBubble(b);
@@ -1015,12 +1039,19 @@ async function endGame() {
     return;
   }
   const reward = calcGameReward({ correct: G.correct, total: G.asked, maxCombo: G.maxCombo, doubleActive: G.doubleActive });
-  if (reward.points > 0) await addPoints(reward.points, "bopomofo_shooter");
-  const hs = await updateHighScore("bopomofo_shooter", G.score, { max_combo: G.maxCombo });
-  refreshWalletBar();
-  $("res-reward").textContent = reward.points <= 0
-    ? `💡 ${reward.reason}（再玩一次吧！）`
-    : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+  try {
+    if (reward.points > 0) await addPoints(reward.points, "bopomofo_shooter");
+    const hs = await updateHighScore("bopomofo_shooter", G.score, { max_combo: G.maxCombo });
+    refreshWalletBar();
+    $("res-reward").textContent = reward.points <= 0
+      ? `💡 ${reward.reason}（再玩一次吧！）`
+      : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+  } catch (err) {
+    console.warn("結算同步失敗:", err);
+    $("res-reward").textContent = reward.points > 0
+      ? `🪙 本局預估 +${reward.points} 點（網路暫時不穩，請稍後再同步）`
+      : "💡 本局已結束（網路暫時不穩，無法即時更新紀錄）";
+  }
 }
 
 /* =========================================================================
@@ -1028,10 +1059,19 @@ async function endGame() {
    ========================================================================= */
 $("btn-start").onclick = () => startGame();
 $("btn-replay").onclick = () => startGame();
-$("btn-back-setup").onclick = () => { $("result-panel").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-back-setup").onclick = () => {
+  $("result-panel").style.display = "none";
+  $("setup-panel").style.display = "block";
+  if (HandCam.active && $("preview-video").srcObject) $("preview-video").play().catch(() => {});
+};
 $("btn-pause").onclick = () => { G.paused = true; pauseBgm(); $("pause-overlay").classList.add("show"); };
 $("btn-resume").onclick = () => { G.paused = false; G.lastTs = performance.now(); playBgm(); $("pause-overlay").classList.remove("show"); };
-$("btn-quit").onclick = () => { G.running = false; pauseBgm(); clearBubbles(); $("hand-cursor").classList.remove("show"); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); $("game-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-quit").onclick = () => {
+  G.running = false; pauseBgm(); clearBubbles(); $("hand-cursor").classList.remove("show");
+  cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer);
+  $("game-wrap").style.display = "none"; $("setup-panel").style.display = "block";
+  if (HandCam.active && $("preview-video").srcObject) $("preview-video").play().catch(() => {});
+};
 $("btn-pause-quit").onclick = $("btn-quit").onclick;
 $("btn-replay-voice").onclick = () => { if (G.q) speakZh(G.mode === "bopo2word" ? G.q.say : `${G.q.say}，${G.q.word}`); };
 
@@ -1085,11 +1125,14 @@ const HAND_CDN_VER = "0.4.1675469240";
 const HOVER_FIRE_SEC = 0.4;
 const RING_LEN = 150.8;
 const HAND_SENS = { low: { mx: 0.15, my: 0.14 }, mid: { mx: 0.22, my: 0.16 }, high: { mx: 0.28, my: 0.20 } };
-const HandCam = { active: false, loading: false, bgOn: true, sens: "mid", stream: null, hands: null, scriptReady: false, sending: false, raf: 0, seen: false, nx: 0.5, ny: 0.5, target: null, hover: 0, lastSeenAt: 0 };
+const HandCam = { active: false, loading: false, bgOn: true, sens: "mid", stream: null, hands: null, scriptReady: false, sending: false, raf: 0, seen: false, nx: 0.5, ny: 0.5, target: null, hover: 0, lastSeenAt: 0, lastSendAt: 0, sendStartedAt: 0, sessionId: 0 };
 
 function setCamStatus(text, cls = "") { const el = $("cam-status"); el.textContent = text; el.className = "cam-badge" + (cls ? ` ${cls}` : ""); }
 function syncCamStage() {
-  $("bg-video").classList.toggle("show", HandCam.active && HandCam.bgOn);
+  const bg = $("bg-video");
+  bg.classList.toggle("show", HandCam.active);
+  bg.style.opacity = HandCam.bgOn ? "0.34" : "0.001";
+  if (HandCam.active && bg.srcObject && bg.paused) bg.play().catch(() => {});
   $("btn-bg-toggle").classList.toggle("hidden", !HandCam.active);
   $("btn-bg-toggle").textContent = HandCam.bgOn ? "👁️ 鏡頭：開" : "👁️ 鏡頭：關";
   $("btn-cam-bg-setup").classList.toggle("hidden", !HandCam.active);
@@ -1133,15 +1176,22 @@ function onHandResults(res) {
   HandCam.seen = true; HandCam.lastSeenAt = performance.now();
   dot.style.display = "block"; dot.style.left = `${rawX * 100}%`; dot.style.top = `${rawY * 100}%`;
 }
-async function handDetectLoop() {
-  if (!HandCam.active) return;
-  const v = $("preview-video");
-  if (v.readyState >= 2 && !HandCam.sending && HandCam.hands) {
+async function handDetectLoop(token) {
+  if (!HandCam.active || token !== HandCam.sessionId) return;
+  const v = G.running ? $("bg-video") : $("preview-video");
+  if (v && v.paused && HandCam.stream) v.play().catch(() => {});
+  const now = performance.now();
+  if (HandCam.sending && now - HandCam.sendStartedAt > 2500) HandCam.sending = false;
+  if (now - HandCam.lastSendAt >= 50 && v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0 && !v.paused && !v.ended && !HandCam.sending && HandCam.hands) {
     HandCam.sending = true;
+    HandCam.lastSendAt = now;
+    HandCam.sendStartedAt = now;
     try { await HandCam.hands.send({ image: v }); } catch {}
-    HandCam.sending = false;
+    finally { HandCam.sending = false; }
   }
-  HandCam.raf = requestAnimationFrame(handDetectLoop);
+  if (HandCam.active && token === HandCam.sessionId) {
+    HandCam.raf = requestAnimationFrame(() => handDetectLoop(token));
+  }
 }
 async function startCamera() {
   if (HandCam.active || HandCam.loading) return;
@@ -1163,10 +1213,11 @@ async function startCamera() {
       HandCam.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
       HandCam.hands.onResults(onHandResults);
     }
-    HandCam.active = true; HandCam.seen = false; clearHandTarget();
+    const token = ++HandCam.sessionId;
+    HandCam.active = true; HandCam.seen = false; HandCam.sending = false; HandCam.lastSendAt = 0; HandCam.sendStartedAt = 0; clearHandTarget();
     $("cam-preview-wrap").classList.add("show"); $("btn-cam-toggle").textContent = "⏹ 關閉鏡頭";
     setCamStatus("體感就緒（懸停 0.4s 開火）", "ready"); syncCamStage();
-    HandCam.raf = requestAnimationFrame(handDetectLoop);
+    HandCam.raf = requestAnimationFrame(() => handDetectLoop(token));
   } catch (err) {
     stopCamera(); setCamStatus("未開啟（已退回點擊模式）", "error");
     alert(err?.name === "NotAllowedError" ? "已取消鏡頭權限，可繼續直接點擊泡泡玩喔！" : `目前無法啟動鏡頭：${err?.message || "未知錯誤"}`);
@@ -1175,10 +1226,11 @@ async function startCamera() {
   }
 }
 function stopCamera() {
-  HandCam.active = false; HandCam.seen = false; clearHandTarget(); $("hand-cursor").classList.remove("show");
+  HandCam.sessionId += 1;
+  HandCam.active = false; HandCam.seen = false; HandCam.sending = false; clearHandTarget(); $("hand-cursor").classList.remove("show");
   if (HandCam.raf) { cancelAnimationFrame(HandCam.raf); HandCam.raf = 0; }
   if (HandCam.stream) { HandCam.stream.getTracks().forEach((t) => t.stop()); HandCam.stream = null; }
-  $("preview-video").srcObject = null; $("bg-video").srcObject = null;
+  $("preview-video").srcObject = null; $("bg-video").srcObject = null; $("bg-video").style.opacity = "";
   $("cam-preview-wrap").classList.remove("show"); $("preview-dot").style.display = "none";
   $("btn-cam-toggle").textContent = "📷 開啟／測試鏡頭"; setCamStatus("未開啟", ""); syncCamStage();
 }
@@ -1190,18 +1242,16 @@ function updateHandAim(dt) {
     return;
   }
   if (performance.now() - HandCam.lastSeenAt > 400) { HandCam.seen = false; clearHandTarget(); cursor.classList.remove("show"); return; }
-  const aRect = $("arena").getBoundingClientRect();
-  const hx = HandCam.nx * aRect.width, hy = HandCam.ny * aRect.height;
+  const hx = HandCam.nx * G.arenaW, hy = HandCam.ny * G.arenaH;
   cursor.classList.add("show"); cursor.style.left = `${hx}px`; cursor.style.top = `${hy}px`;
 
   let best = null, bestD = 1e9;
   for (const b of G.bubbles) {
     if (!b.alive) continue;
-    const r = b.el.getBoundingClientRect();
     const pad = 24;
-    if (hx >= r.left - aRect.left - pad && hx <= r.right - aRect.left + pad &&
-        hy >= r.top - aRect.top - pad && hy <= r.bottom - aRect.top + pad) {
-      const d = Math.hypot(r.left - aRect.left + r.width / 2 - hx, r.top - aRect.top + r.height / 2 - hy);
+    if (hx >= b.x - pad && hx <= b.x + b.w + pad &&
+        hy >= b.y - pad && hy <= b.y + b.h + pad) {
+      const d = Math.hypot(b.x + b.w / 2 - hx, b.y + b.h / 2 - hy);
       if (d < bestD) { bestD = d; best = b; }
     }
   }
