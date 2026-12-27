@@ -698,8 +698,8 @@
       adminListUsers,
       adminDeleteUser,
       adminDeleteInactiveUsers
-    } from "./wallet.js?v=20261227b";
-    import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227b";
+    } from "./wallet.js?v=20261227c";
+    import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227c";
 
     const $ = (id) => document.getElementById(id);
 
@@ -948,7 +948,7 @@
               <div class="item-name">${esc(it.name)}</div>
               <p class="item-desc">${esc(it.desc)}</p>
               <div class="item-foot">
-                <a class="btn btn-sm btn-soft" href="./periodic-table.html?v=20261227b">去元素週期表用 →</a>
+                <a class="btn btn-sm btn-soft" href="./periodic-table.html?v=20261227c">去元素週期表用 →</a>
               </div>
             </div>`).join("")}</div>`
         : `<div class="bag-empty">目前沒有跨遊戲通用道具（可至上方「🌟 跨遊戲通用」購買）。</div>`;
@@ -1191,7 +1191,7 @@
     // 大廳音樂與音效開關
     initAudio({
       bgmSrc: "./bgm-lobby.mp3",
-      volume: 0.26,
+      volume: 0.20,
       autoPlay: true,
       onChange: ({ bgmOn, sfxOn }) => {
         $("btnBgmToggle").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";

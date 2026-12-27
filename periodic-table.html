@@ -530,7 +530,7 @@ cv.addEventListener('pointermove',e=>{if(!G.running)return;const r=cv.getBoundin
 document.addEventListener('keydown',e=>{if(!G.running||e.repeat)return;const k=+e.key;if(k>=1&&k<=9){const m=G.meteors.find(m=>m.lane===k-1);if(m)shoot(m)}if(e.key==='p'||e.key===' ')togglePause()});
 function togglePause(){if(!G.running)return;G.paused=!G.paused;const o=document.getElementById('gOver');
  if(G.paused){if(window.GameAudio)window.GameAudio.pauseBgm();o.style.display='flex';o.innerHTML=`<div class="big">⏸ 暫停</div><button class="btn y" onclick="togglePause()">繼續</button>`}else{if(window.GameAudio)window.GameAudio.playBgm();o.style.display='none';G.last=performance.now()}}
-function quitGame(){G.running=false;cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
+function quitGame(){G.running=false;if(window.GameAudio)window.GameAudio.pauseBgm();cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
 function loop(t){
  if(!G.running)return;const dt=Math.min(.05,(t-G.last)/1000);G.last=t;
  if(!G.paused)update(dt);if(G.running){draw();G.raf=requestAnimationFrame(loop)}}
@@ -586,7 +586,7 @@ function draw(){
  ctx.restore();
 }
 function endGame(){
- G.running=false;if(window.GameAudio){if(G.lives<=0)window.GameAudio.sfx.lose();else window.GameAudio.sfx.win();}const acc=G.asked?Math.round(G.correct/G.asked*100):0;
+ G.running=false;if(window.GameAudio){window.GameAudio.pauseBgm();if(G.lives<=0)window.GameAudio.sfx.lose();else window.GameAudio.sfx.win();}const acc=G.asked?Math.round(G.correct/G.asked*100):0;
  const k=bestKey(),old=+(localStorage.getItem(k)||0),nb=G.score>old;if(nb)localStorage.setItem(k,G.score);
  const wz=Object.keys(G.wrong).map(Number);
  const o=document.getElementById('gOver');o.style.display='flex';
@@ -751,8 +751,8 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227b";
-import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227b";
+} from "./wallet.js?v=20261227c";
+import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227c";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };
 
@@ -865,8 +865,8 @@ $("wtLoginBtn").onclick = async () => {
 };
 initAudio({
   bgmSrc: "./bgm-game.mp3",
-  volume: 0.22,
-  autoPlay: true,
+  volume: 0.15,
+  autoPlay: false,
   onChange: ({ bgmOn, sfxOn }) => {
     $("wtBgmBtn").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
     $("wtSfxBtn").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
