@@ -38,8 +38,8 @@ export const GAMES_CATALOG = [
    2. 角色基底與商店徹底分類（四大主分類 + 外觀/寵物子分類 + 遊戲專屬子分類）
    ========================================================================= */
 export const AVATAR_BASES = [
-  { id: "boy", name: "陽光男學生", icon: "👦", desc: "清爽短髮＋校園制服" },
-  { id: "girl", name: "活力女學生", icon: "👧", desc: "俏麗髮型＋蝴蝶結制服" }
+  { id: "boy", name: "陽光男學生", icon: "👦", img: "./img-boy.webp", desc: "清爽短髮＋校園制服" },
+  { id: "girl", name: "活力女學生", icon: "👧", img: "./img-girl.webp", desc: "俏麗髮型＋蝴蝶結制服" }
 ];
 
 export const SHOP_CATEGORIES = [
@@ -65,6 +65,7 @@ export const SHOP_CATALOG = [
     id: "hint_card",
     name: "通用提示卡",
     icon: "🔍",
+    img: "./img-item-hint.webp",
     price: 20,
     category: "universal",
     type: "consumable",
@@ -74,6 +75,7 @@ export const SHOP_CATALOG = [
     id: "double_points",
     name: "雙倍點數卡",
     icon: "⚡",
+    img: "./img-item-double.webp",
     price: 30,
     category: "universal",
     type: "consumable",
@@ -85,6 +87,7 @@ export const SHOP_CATALOG = [
     id: "slow_time",
     name: "隕石時間減速卡",
     icon: "❄️",
+    img: "./img-item-slow.webp",
     price: 25,
     category: "game_specific",
     gameId: "periodic_table",
@@ -95,6 +98,7 @@ export const SHOP_CATALOG = [
     id: "extra_life",
     name: "射擊回復愛心卡",
     icon: "❤️",
+    img: "./img-item-life.webp",
     price: 35,
     category: "game_specific",
     gameId: "periodic_table",
@@ -107,6 +111,7 @@ export const SHOP_CATALOG = [
     id: "pet_cat",
     name: "橘貓助教",
     icon: "🐱",
+    img: "./img-pet-cat.webp",
     price: 160,
     category: "avatar",
     slot: "pet",
@@ -117,6 +122,7 @@ export const SHOP_CATALOG = [
     id: "pet_rabbit",
     name: "實驗兔寶",
     icon: "🐰",
+    img: "./img-pet-rabbit.webp",
     price: 170,
     category: "avatar",
     slot: "pet",
@@ -127,6 +133,7 @@ export const SHOP_CATALOG = [
     id: "pet_shiba",
     name: "柴犬隊長",
     icon: "🐶",
+    img: "./img-pet-shiba.webp",
     price: 180,
     category: "avatar",
     slot: "pet",
@@ -137,6 +144,7 @@ export const SHOP_CATALOG = [
     id: "pet_owl",
     name: "智慧貓頭鷹",
     icon: "🦉",
+    img: "./img-pet-owl.webp",
     price: 200,
     category: "avatar",
     slot: "pet",
@@ -147,6 +155,7 @@ export const SHOP_CATALOG = [
     id: "pet_robot",
     name: "AI 漂浮小機",
     icon: "🤖",
+    img: "./img-pet-robot.webp",
     price: 220,
     category: "avatar",
     slot: "pet",
@@ -269,6 +278,7 @@ export const SHOP_CATALOG = [
     id: "homework_pass",
     name: "免作業券",
     icon: "🎫",
+    img: "./img-item-homework.webp",
     price: 240,
     category: "reward",
     type: "reward",
@@ -487,103 +497,94 @@ export function renderAvatarSVG(profile, size = 120) {
       <circle cx="116" cy="42" r="7" fill="#fff" opacity="0.35"/>`;
   }
 
-  // 2. 身體與服裝層（有寵物時人物微微左移給寵物可愛空間）
-  const shiftX = pet ? -11 : 0;
+  // 2. Q 版插畫學生角色層（有寵物時人物微微左移給可愛寵物留空間）
+  const shiftX = pet ? -10 : 0;
+  const charImg = base === "girl" ? "./img-girl.webp" : "./img-boy.webp";
 
+  // 3. 服裝輕量疊加（白袍領片 / 太空徽章，不遮住原本可愛臉龐）
   let outfitMarkup = "";
   if (outfit === "outfit_labcoat") {
     outfitMarkup = `
-      <path d="M36,136 C36,104 46,96 70,96 C94,96 104,104 104,136 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.2"/>
-      <path d="M58,96 L70,126 L82,96" fill="#38bdf8"/>
-      <polygon points="58,96 70,114 52,110" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
-      <polygon points="82,96 70,114 88,110" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
-      <rect x="81" y="114" width="11" height="10" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
-      <rect x="84" y="109" width="4" height="7" rx="1" fill="#ec4899"/>
-      <rect x="88" y="110" width="3.5" height="6" rx="1" fill="#3b82f6"/>`;
+      <g opacity="0.96">
+        <path d="M40,138 L44,116 L58,113 L70,132 L82,113 L96,116 L100,138 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+        <polygon points="58,113 70,126 52,124" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+        <polygon points="82,113 70,126 88,124" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+        <rect x="82" y="125" width="9" height="8" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+        <rect x="84.5" y="121" width="3" height="5" rx="1" fill="#ec4899"/>
+        <rect x="88" y="122" width="3" height="4" rx="1" fill="#3b82f6"/>
+      </g>`;
   } else if (outfit === "outfit_astro") {
     outfitMarkup = `
-      <path d="M34,136 C34,102 45,95 70,95 C95,95 106,102 106,136 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
-      <rect x="55" y="106" width="30" height="16" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
-      <circle cx="62" cy="114" r="3" fill="#ef4444"/><circle cx="70" cy="114" r="3" fill="#facc15"/><circle cx="78" cy="114" r="3" fill="#22c55e"/>
-      <rect x="44" y="95" width="52" height="8" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>`;
-  } else if (base === "girl") {
-    outfitMarkup = `
-      <path d="M38,136 C38,105 47,96 70,96 C93,96 102,105 102,136 Z" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
-      <path d="M50,98 L70,118 L90,98" fill="#1e3a8a"/>
-      <path d="M70,104 L61,111 L65,116 L70,110 L75,116 L79,111 Z" fill="#f43f5e"/>`;
-  } else {
-    outfitMarkup = `
-      <path d="M37,136 C37,104 47,96 70,96 C93,96 103,104 103,136 Z" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
-      <path d="M54,96 L70,110 L86,96" fill="#0ea5e9"/>
-      <polygon points="70,106 66,125 70,130 74,125" fill="#1d4ed8"/>`;
+      <g opacity="0.96">
+        <path d="M36,138 L41,115 L56,112 L84,112 L99,115 L104,138 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+        <rect x="57" y="121" width="26" height="12" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+        <circle cx="63" cy="127" r="2.2" fill="#ef4444"/><circle cx="70" cy="127" r="2.2" fill="#facc15"/><circle cx="77" cy="127" r="2.2" fill="#22c55e"/>
+        <rect x="47" y="111" width="46" height="6" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4"/>
+      </g>`;
   }
 
-  // 3. 頭髮（後層）
-  const hairBack = base === "girl"
-    ? `<ellipse cx="44" cy="70" rx="14" ry="26" fill="#5b3a29"/>
-       <ellipse cx="96" cy="70" rx="14" ry="26" fill="#5b3a29"/>
-       <path d="M40,62 C38,34 102,34 100,62 L102,94 C92,98 48,98 38,94 Z" fill="#5b3a29"/>`
-    : `<path d="M42,64 C40,34 100,34 98,64 Z" fill="#334155"/>`;
-
-  // 4. 臉部
-  const faceMarkup = `
-    <rect x="63" y="88" width="14" height="12" rx="4" fill="#fde6c4"/>
-    <circle cx="43" cy="70" r="6" fill="#fde6c4"/><circle cx="97" cy="70" r="6" fill="#fde6c4"/>
-    <ellipse cx="70" cy="68" rx="28" ry="26" fill="#fde6c4" stroke="#e5b887" stroke-width="1.6"/>
-    <circle cx="59" cy="68" r="3.6" fill="#1e293b"/>
-    <circle cx="81" cy="68" r="3.6" fill="#1e293b"/>
-    <circle cx="57.8" cy="66.6" r="1.3" fill="#fff"/>
-    <circle cx="79.8" cy="66.6" r="1.3" fill="#fff"/>
-    <ellipse cx="52" cy="75" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.6"/>
-    <ellipse cx="88" cy="75" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.6"/>
-    <path d="M63,79 Q70,86 77,79" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>`;
-
-  // 5. 頭髮（前瀏海）
-  const hairFront = base === "girl"
-    ? `<path d="M41,62 C44,36 96,36 99,62 C91,52 80,55 72,49 C64,56 50,53 41,62 Z" fill="#5b3a29"/>
-       <circle cx="39" cy="54" r="5" fill="#f43f5e"/>
-       <circle cx="101" cy="54" r="5" fill="#f43f5e"/>`
-    : `<path d="M41,62 C43,35 97,35 99,62 C90,50 82,53 74,44 C66,53 56,50 49,54 C46,50 43,57 41,62 Z" fill="#334155"/>
-       <path d="M62,38 L68,29 L73,37" fill="#334155"/>`;
-
-  // 6. 配件層
+  // 4. 配件層（對齊 Q 版插畫雙眼位置 y≈82）
   let accMarkup = "";
   if (acc === "acc_goggles") {
     accMarkup = `
-      <rect x="44" y="61" width="52" height="5" rx="2.5" fill="#0f172a"/>
-      <rect x="48" y="59" width="20" height="16" rx="6" fill="rgba(56,189,248,0.45)" stroke="#0284c7" stroke-width="2.5"/>
-      <rect x="72" y="59" width="20" height="16" rx="6" fill="rgba(56,189,248,0.45)" stroke="#0284c7" stroke-width="2.5"/>
-      <line x1="52" y1="63" x2="57" y2="69" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="76" y1="63" x2="81" y2="69" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`;
+      <rect x="47" y="76" width="46" height="4" rx="2" fill="#1e293b"/>
+      <rect x="49" y="74" width="18" height="14" rx="5.5" fill="rgba(56,189,248,0.38)" stroke="#0284c7" stroke-width="2.2"/>
+      <rect x="73" y="74" width="18" height="14" rx="5.5" fill="rgba(56,189,248,0.38)" stroke="#0284c7" stroke-width="2.2"/>
+      <line x1="53" y1="77" x2="57" y2="82" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="77" y1="77" x2="81" y2="82" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
   } else if (acc === "acc_star") {
     accMarkup = `
-      <line x1="42" y1="66" x2="98" y2="66" stroke="#b45309" stroke-width="2.5"/>
-      <polygon points="58,56 61,63 69,63 63,68 65,75 58,71 51,75 53,68 47,63 55,63" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
-      <polygon points="82,56 85,63 93,63 87,68 89,75 82,71 75,75 77,68 71,63 79,63" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`;
+      <line x1="45" y1="81" x2="95" y2="81" stroke="#b45309" stroke-width="2.2"/>
+      <polygon points="59,72 61.5,78 68,78 62.8,82 64.5,88 59,84.5 53.5,88 55.2,82 50,78 56.5,78" fill="#facc15" stroke="#b45309" stroke-width="1.4"/>
+      <polygon points="81,72 83.5,78 90,78 84.8,82 86.5,88 81,84.5 75.5,88 77.2,82 72,78 78.5,78" fill="#facc15" stroke="#b45309" stroke-width="1.4"/>`;
   }
 
-  // 7. 頭飾層
+  // 5. 頭飾層（放在預留的頭頂空白處 y≈10..42）
+  const hatY = base === "girl" ? 8 : 0;
   let hatMarkup = "";
   if (hat === "hat_grad") {
     hatMarkup = `
-      <rect x="52" y="34" width="36" height="12" rx="3" fill="#1e293b"/>
-      <polygon points="70,18 106,33 70,44 34,33" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-      <line x1="94" y1="36" x2="98" y2="54" stroke="#facc15" stroke-width="2.5"/>
-      <circle cx="98" cy="56" r="3.5" fill="#facc15"/>`;
+      <g transform="translate(0,${hatY})">
+        <rect x="52" y="34" width="36" height="11" rx="3" fill="#1e293b"/>
+        <polygon points="70,18 106,33 70,44 34,33" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+        <line x1="94" y1="36" x2="98" y2="54" stroke="#facc15" stroke-width="2.4"/>
+        <circle cx="98" cy="56" r="3.4" fill="#facc15"/>
+      </g>`;
   } else if (hat === "hat_wizard") {
     hatMarkup = `
-      <ellipse cx="70" cy="40" rx="36" ry="8" fill="#581c87" stroke="#3b0764" stroke-width="2"/>
-      <path d="M46,40 L68,8 L84,18 L94,40 Z" fill="#7e22ce" stroke="#3b0764" stroke-width="2"/>
-      <polygon points="68,21 70,26 75,26 71,29 72,34 68,31 64,34 65,29 61,26 66,26" fill="#fde047"/>`;
+      <g transform="translate(0,${hatY})">
+        <ellipse cx="70" cy="40" rx="35" ry="8" fill="#581c87" stroke="#3b0764" stroke-width="2"/>
+        <path d="M46,40 L68,9 L84,19 L94,40 Z" fill="#7e22ce" stroke="#3b0764" stroke-width="2"/>
+        <polygon points="68,22 70,26.5 75,26.5 71,29.5 72,34 68,31.2 64,34 65,29.5 61,26.5 66,26.5" fill="#fde047"/>
+      </g>`;
   } else if (hat === "hat_crown") {
     hatMarkup = `
-      <polygon points="46,43 50,22 61,32 70,16 79,32 90,22 94,43" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="70" cy="36" r="3.5" fill="#ef4444"/>
-      <circle cx="56" cy="37" r="2.6" fill="#38bdf8"/>
-      <circle cx="84" cy="37" r="2.6" fill="#22c55e"/>`;
+      <g transform="translate(0,${hatY})">
+        <polygon points="48,43 51,23 61,33 70,17 79,33 89,23 92,43" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="70" cy="36" r="3.3" fill="#ef4444"/>
+        <circle cx="57" cy="37" r="2.4" fill="#38bdf8"/>
+        <circle cx="83" cy="37" r="2.4" fill="#22c55e"/>
+      </g>`;
   }
 
-  // 8. 外框層
+  // 6. 可愛寵物插畫層（使用透明 WebP）
+  const petItem = pet ? ITEM_MAP[pet] : null;
+  let petMarkup = "";
+  if (petItem?.img) {
+    if (pet === "pet_robot") {
+      petMarkup = `
+        <g transform="translate(90, 44)">
+          <animateTransform attributeName="transform" type="translate" values="90,44;90,37;90,44" dur="2.6s" repeatCount="indefinite"/>
+          <image href="${petItem.img}" x="0" y="0" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>
+        </g>`;
+    } else {
+      petMarkup = `<image href="${petItem.img}" x="81" y="76" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+  } else if (pet) {
+    petMarkup = renderPetSVG(pet);
+  }
+
+  // 7. 外框層
   const frameMarkup = hasGoldFrame
     ? `<circle cx="70" cy="70" r="65.5" fill="none" stroke="url(#avGoldRing)" stroke-width="6">
          <animate attributeName="stroke-opacity" values="0.82;1;0.82" dur="2.4s" repeatCount="indefinite"/>
@@ -594,14 +595,12 @@ export function renderAvatarSVG(profile, size = 120) {
     ${bgMarkup}
     <g clip-path="url(#avClip)">
       <g transform="translate(${shiftX}, 0)">
-        ${hairBack}
+        <image href="${charImg}" x="3" y="4" width="134" height="134" preserveAspectRatio="xMidYMax meet"/>
         ${outfitMarkup}
-        ${faceMarkup}
-        ${hairFront}
         ${accMarkup}
         ${hatMarkup}
       </g>
-      ${renderPetSVG(pet)}
+      ${petMarkup}
     </g>
     ${frameMarkup}
   </svg>`;
