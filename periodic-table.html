@@ -177,6 +177,8 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
   <div class="wt-r">
     <span class="wt-pill wt-pts">🪙 <span id="wtPoints">0</span> 點</span>
     <span class="wt-pill wt-best">🏆 最高 <span id="wtBest">0</span></span>
+    <button id="wtBgmBtn" class="wt-btn" style="background:#eee8ff;color:#5f3fbf;border:1px solid #d6c8ff;" type="button">🎵 音樂</button>
+    <button id="wtSfxBtn" class="wt-btn" style="background:#eee8ff;color:#5f3fbf;border:1px solid #d6c8ff;" type="button">🔊 音效</button>
     <button id="wtLoginBtn" class="wt-btn gi-hidden" type="button">🔐 登入</button>
   </div>
 </div>
@@ -453,7 +455,7 @@ function startGame(customPool){
  G.meteors=[];G.parts=[];G.lasers=[];G.floats=[];G.lock=false;G.aim=-Math.PI/2;G.shake=0;G.slowRounds=0;G.doublePts=false;
  document.getElementById('gameSetup').style.display='none';document.getElementById('gameStage').style.display='block';
  document.getElementById('gOver').style.display='none';
- resize();newRound();if(window.WalletBridge)window.WalletBridge.refreshBar();G.last=performance.now();G.raf=requestAnimationFrame(loop);
+ resize();newRound();if(window.WalletBridge)window.WalletBridge.refreshBar();if(window.GameAudio)window.GameAudio.playBgm();G.last=performance.now();G.raf=requestAnimationFrame(loop);
 }
 function pickTarget(){ // weight wrong ones higher, avoid immediate repeat
  const arr=[];G.pool.forEach(z=>{const w=1+(G.weight[z]||0)*2;if(z!==G.prev)for(let i=0;i<w;i++)arr.push(z)});
@@ -490,6 +492,7 @@ function shoot(m){
  if(G.lock||!m.alive||G.paused||!G.running)return;
  const sx=W/2,sy=H-40;G.aim=Math.atan2(m.y-sy,m.x-sx);
  G.lasers.push({x1:sx,y1:sy,x2:m.x,y2:m.y,t:.18,ok:m.z===G.q.z});
+ if(window.GameAudio)window.GameAudio.sfx.laser();
  const q=G.q;
  if(m.z===q.z){
   G.lock=true;m.alive=false;boom(m.x,m.y,'#f59ec0',40);
@@ -497,6 +500,7 @@ function shoot(m){
   const fast=Math.max(0,Math.round(50-G.elapsed*10));
   const milestone=G.combo%5===0;
   const pts=100+(G.combo-1)*20+fast+(milestone?100:0);G.score+=pts;
+  if(window.GameAudio){if(milestone)window.GameAudio.sfx.milestone();else window.GameAudio.sfx.hit(G.combo);}
   if(milestone){
    ['#e98aac','#7fa9e3','#79c9a2','#e6bb4c'].forEach((c,i)=>boom(W*(i+1)/5,H*.46,c,20));
    G.floats.push({x:W/2,y:H*.48,txt:`${G.combo} 連擊！獎勵 +100`,c:'#654579',t:1,big:1});
@@ -511,6 +515,7 @@ function shoot(m){
 }
 function miss(txt,x,y){
  const q=G.q;G.lives--;G.combo=0;G.shake=.35;G.wrong[q.z]=(G.wrong[q.z]||0)+1;G.weight[q.z]=(G.weight[q.z]||0)+2;
+ if(window.GameAudio)window.GameAudio.sfx.wrong();
  G.floats.push({x,y,txt,c:'#e0607a',t:1.2});
  G.lock=true;const c=G.meteors.find(mm=>mm.z===q.z);if(c){c.hl=1;c.vy=0}
  G.floats.push({x:W/2,y:H/2,txt:`正確答案：${S(q.z)}　${NAME[q.z]}`,c:'#d8678f',t:1.8,big:1});
@@ -524,8 +529,8 @@ cv.addEventListener('pointerdown',e=>{if(!G.running)return;const r=cv.getBoundin
 cv.addEventListener('pointermove',e=>{if(!G.running)return;const r=cv.getBoundingClientRect();G.aim=Math.atan2(e.clientY-r.top-(H-40),e.clientX-r.left-W/2)});
 document.addEventListener('keydown',e=>{if(!G.running||e.repeat)return;const k=+e.key;if(k>=1&&k<=9){const m=G.meteors.find(m=>m.lane===k-1);if(m)shoot(m)}if(e.key==='p'||e.key===' ')togglePause()});
 function togglePause(){if(!G.running)return;G.paused=!G.paused;const o=document.getElementById('gOver');
- if(G.paused){o.style.display='flex';o.innerHTML=`<div class="big">⏸ 暫停</div><button class="btn y" onclick="togglePause()">繼續</button>`}else{o.style.display='none';G.last=performance.now()}}
-function quitGame(){G.running=false;cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
+ if(G.paused){if(window.GameAudio)window.GameAudio.pauseBgm();o.style.display='flex';o.innerHTML=`<div class="big">⏸ 暫停</div><button class="btn y" onclick="togglePause()">繼續</button>`}else{if(window.GameAudio)window.GameAudio.playBgm();o.style.display='none';G.last=performance.now()}}
+function quitGame(){G.running=false;if(window.GameAudio)window.GameAudio.pauseBgm();cancelAnimationFrame(G.raf);document.getElementById('gameStage').style.display='none';document.getElementById('gameSetup').style.display='block';showBest()}
 function loop(t){
  if(!G.running)return;const dt=Math.min(.05,(t-G.last)/1000);G.last=t;
  if(!G.paused)update(dt);if(G.running){draw();G.raf=requestAnimationFrame(loop)}}
@@ -581,7 +586,7 @@ function draw(){
  ctx.restore();
 }
 function endGame(){
- G.running=false;const acc=G.asked?Math.round(G.correct/G.asked*100):0;
+ G.running=false;if(window.GameAudio){window.GameAudio.pauseBgm();if(G.lives<=0)window.GameAudio.sfx.lose();else window.GameAudio.sfx.win();}const acc=G.asked?Math.round(G.correct/G.asked*100):0;
  const k=bestKey(),old=+(localStorage.getItem(k)||0),nb=G.score>old;if(nb)localStorage.setItem(k,G.score);
  const wz=Object.keys(G.wrong).map(Number);
  const o=document.getElementById('gOver');o.style.display='flex';
@@ -747,6 +752,9 @@ import {
   calcGameReward,
   renderAvatarSVG
 } from "./wallet.js";
+import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js";
+
+window.GameAudio = { playBgm, pauseBgm, sfx };
 
 const $ = (id) => document.getElementById(id);
 
@@ -804,6 +812,7 @@ window.WalletBridge = {
     const right = G.meteors.find((m) => m.alive && m.z === G.q.z);
     if (right) right.hl = 1;
     G.floats.push({ x: W / 2, y: H * 0.36, txt: "🔍 提示卡發動！已排除一半干擾並標示正解", c: "#0284c7", t: 1.5, big: 1 });
+    sfx.itemHint();
     refreshBar();
   },
   async useSlow() {
@@ -813,6 +822,7 @@ window.WalletBridge = {
     G.slowRounds = (G.slowRounds || 0) + 3;
     G.meteors.forEach((m) => { if (m.alive) m.vy *= 0.45; });
     G.floats.push({ x: W / 2, y: H * 0.36, txt: "❄️ 時間減速卡發動！隕石減速 55%", c: "#0284c7", t: 1.5, big: 1 });
+    sfx.itemSlow();
     refreshBar();
   },
   async useDouble() {
@@ -821,6 +831,7 @@ window.WalletBridge = {
     if (!res.ok) return;
     G.doublePts = true;
     G.floats.push({ x: W / 2, y: H * 0.36, txt: "⚡ 本局結算點數 ×2 已啟動！", c: "#d97706", t: 1.5, big: 1 });
+    sfx.itemDouble();
     refreshBar();
   },
   async useLife() {
@@ -834,6 +845,7 @@ window.WalletBridge = {
     G.lives = Math.min(5, G.lives + 2);
     renderGameStats();
     G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 回復愛心卡發動！+2 顆愛心", c: "#e11d48", t: 1.4, big: 1 });
+    sfx.itemLife();
     refreshBar();
   },
   async onGameEnd({ correct, total, maxCombo, score, doubleActive }) {
@@ -851,6 +863,17 @@ window.WalletBridge = {
 $("wtLoginBtn").onclick = async () => {
   try { await loginWithGoogle(); } catch (e) { console.error(e); }
 };
+initAudio({
+  bgmSrc: "./bgm-game.mp3",
+  volume: 0.24,
+  autoPlay: false,
+  onChange: ({ bgmOn, sfxOn }) => {
+    $("wtBgmBtn").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
+    $("wtSfxBtn").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
+  }
+});
+$("wtBgmBtn").onclick = () => toggleBgm();
+$("wtSfxBtn").onclick = () => toggleSfx();
 onWalletChange(refreshBar);
 initWallet();
 </script>

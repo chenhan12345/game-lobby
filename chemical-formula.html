@@ -610,6 +610,7 @@
       <span class="pill">🪙 <span id="ui-points">0</span> 點</span>
       <span class="pill">🏆 最高 <span id="ui-highscore">0</span></span>
       <button class="login-btn hidden" id="btn-login" type="button">🔐 登入</button>
+      <button class="sound-btn" id="btn-bgm" title="開關背景音樂">🎵 音樂</button>
       <button class="sound-btn" id="btn-sound" title="開關音效">🔊 音效</button>
     </div>
   </div>
@@ -838,6 +839,14 @@ import {
   calcGameReward,
   renderAvatarSVG
 } from "./wallet.js";
+import {
+  initAudio,
+  playBgm,
+  pauseBgm,
+  toggleBgm,
+  toggleSfx,
+  sfx
+} from "./audio.js";
 
 /* =========================================================================
    1. 六大類化學式資料庫（國中理化八下第 3 章）
@@ -918,28 +927,20 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const fmtSub = (s) => String(s).replace(/([₀-₉]+)/g, (m) => `<sub>${[...m].map((c) => c.charCodeAt(0) - 0x2080).join("")}</sub>`);
 
 /* =========================================================================
-   2. 簡易音效（Web Audio API，無外部音檔）
+   2. 背景音樂與即時音效引擎（audio.js）
    ========================================================================= */
-let soundOn = true;
-let audioCtx = null;
-function playTone(freq, dur = 0.08, type = "sine", vol = 0.12) {
-  if (!soundOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(vol, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch {}
+function syncAudioBtns({ bgmOn, sfxOn }) {
+  $("btn-bgm").textContent = bgmOn ? "🎵 音樂" : "🔕 音樂";
+  $("btn-sound").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
 }
-$("btn-sound").onclick = () => {
-  soundOn = !soundOn;
-  $("btn-sound").textContent = soundOn ? "🔊 音效" : "🔇 靜音";
-};
+initAudio({
+  bgmSrc: "./bgm-game.mp3",
+  volume: 0.24,
+  autoPlay: false,
+  onChange: syncAudioBtns
+});
+$("btn-bgm").onclick = () => toggleBgm();
+$("btn-sound").onclick = () => toggleSfx();
 
 /* =========================================================================
    3. 分頁切換
@@ -1098,6 +1099,7 @@ function startGame(customPool = null) {
   $("result-panel").style.display = "none";
   $("game-stage-wrap").style.display = "block";
   $("pause-overlay").classList.remove("show");
+  playBgm();
   nextRound();
   G.lastTs = performance.now();
   G.raf = requestAnimationFrame(loop);
@@ -1207,18 +1209,20 @@ function shootMeteor(m) {
   const aRect = $("arena").getBoundingClientRect();
   const cx = rect.left - aRect.left + rect.width / 2;
   const cy = rect.top - aRect.top + rect.height / 2;
+  sfx.laser();
   drawLaser(cx, cy, m.isCorrect);
 
   if (m.isCorrect) {
     G.locked = true;
     m.alive = false;
     m.el.classList.add("hit-correct");
-    playTone(660, 0.1, "triangle", 0.14);
     G.correct += 1;
     G.combo += 1;
     G.speedStep += 1;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
     const milestone = G.combo % 5 === 0;
+    if (milestone) sfx.milestone();
+    else sfx.hit(G.combo);
     const pts = 100 + (G.combo - 1) * 20 + (milestone ? 100 : 0);
     G.score += pts;
     spawnFloat(cx, cy, milestone ? `🔥 ${G.combo}連擊！+${pts}` : `+${pts}`, milestone ? "#fde047" : "#4ade80");
@@ -1235,7 +1239,7 @@ function shootMeteor(m) {
 function handleMiss(cx, cy, prefix) {
   if (G.locked) return;
   G.locked = true;
-  playTone(190, 0.22, "sawtooth", 0.14);
+  sfx.wrong();
   G.lives -= 1;
   G.combo = 0; // 速度不重置
   G.wrongMap.set(G.q.item.id, G.q.item);
@@ -1280,6 +1284,9 @@ window.addEventListener("keydown", (e) => {
 
 async function endGame() {
   G.running = false;
+  pauseBgm();
+  if (G.lives <= 0) sfx.lose();
+  else sfx.win();
   cancelAnimationFrame(G.raf);
   clearTimeout(G.nextTimer);
   clearMeteors();
@@ -1371,15 +1378,16 @@ $("btn-back-setup").onclick = () => {
   $("result-panel").style.display = "none";
   $("setup-panel").style.display = "block";
 };
-$("btn-pause").onclick = () => { G.paused = true; $("pause-overlay").classList.add("show"); };
-$("btn-resume").onclick = () => { G.paused = false; G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); };
-$("btn-quit").onclick = () => { G.running = false; cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-pause").onclick = () => { G.paused = true; pauseBgm(); $("pause-overlay").classList.add("show"); };
+$("btn-resume").onclick = () => { G.paused = false; playBgm(); G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); };
+$("btn-quit").onclick = () => { G.running = false; pauseBgm(); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
 $("btn-pause-quit").onclick = $("btn-quit").onclick;
 
 $("btn-item-hint").onclick = async () => {
   if (!G.running || G.paused || G.locked) return;
   const res = await useItem("hint_card");
   if (!res.ok) return;
+  sfx.itemHint();
   const wrongs = G.meteors.filter((m) => m.alive && !m.isCorrect);
   wrongs.slice(0, Math.max(1, Math.ceil(wrongs.length / 2))).forEach((m) => {
     m.alive = false;
@@ -1396,6 +1404,7 @@ $("btn-item-slow").onclick = async () => {
   if (!G.running || G.paused) return;
   const res = await useItem("chem_slow");
   if (!res.ok) return;
+  sfx.itemSlow();
   G.slowRounds += 3;
   G.meteors.forEach((m) => {
     if (m.alive) { m.vy *= 0.45; m.el.classList.add("frozen"); }
@@ -1408,6 +1417,7 @@ $("btn-item-double").onclick = async () => {
   if (!G.running || G.doubleActive) return;
   const res = await useItem("double_points");
   if (!res.ok) return;
+  sfx.itemDouble();
   G.doubleActive = true;
   $("prompt-hint").textContent = "⚡ 雙倍點數卡啟動！本局結算點數 ×2";
   updateHud();
@@ -1421,6 +1431,7 @@ $("btn-item-life").onclick = async () => {
   }
   const res = await useItem("chem_life");
   if (!res.ok) return;
+  sfx.itemLife();
   G.lives = Math.min(5, G.lives + 2);
   $("prompt-hint").textContent = "❤️ 護盾回血卡發動！+2 顆愛心";
   updateHud();

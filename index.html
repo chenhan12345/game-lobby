@@ -522,6 +522,8 @@
       </div>
       <div class="topbar-actions">
         <span id="pointsPill" class="points-pill hidden">🪙 <span id="topPoints">0</span> 點</span>
+        <button id="btnBgmToggle" class="btn btn-sm" type="button" title="開關大廳背景音樂">🎵 音樂</button>
+        <button id="btnSfxToggle" class="btn btn-sm" type="button" title="開關互動音效">🔊 音效</button>
         <a href="./guide.html" target="_blank" rel="noopener" class="btn btn-sm">📖 使用說明</a>
         <button id="btnAdminPanel" class="btn btn-sm btn-danger hidden" type="button">👩‍🏫 老師管理後台</button>
         <button id="btnLogin" class="btn btn-primary btn-sm hidden" type="button">🔐 Google 登入</button>
@@ -697,6 +699,7 @@
       adminDeleteUser,
       adminDeleteInactiveUsers
     } from "./wallet.js";
+    import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js";
 
     const $ = (id) => document.getElementById(id);
 
@@ -912,6 +915,7 @@
           btn.disabled = true;
           try {
             const res = await buyItem(btn.dataset.buy);
+            if (res.ok) sfx.buy();
             showToast(res.message || (res.ok ? "購買成功！" : "購買失敗"));
           } catch (e) {
             showToast(e.message || "購買失敗");
@@ -925,6 +929,7 @@
       $("shopGrid").querySelectorAll("[data-equip-slot]").forEach((btn) => {
         btn.onclick = async () => {
           const res = await equipAvatar(btn.dataset.equipSlot, btn.dataset.equipId);
+          if (res.ok) sfx.equip();
           showToast(res.message || "已更新裝扮");
         };
       });
@@ -1004,6 +1009,7 @@
       $("bagContainer").querySelectorAll("[data-bag-slot]").forEach((btn) => {
         btn.onclick = async () => {
           const res = await equipAvatar(btn.dataset.bagSlot, btn.dataset.bagId);
+          if (res.ok) sfx.equip();
           showToast(res.message || "已更新裝扮");
         };
       });
@@ -1069,10 +1075,12 @@
     };
     $("btnBaseBoy").onclick = async () => {
       const res = await setAvatarBase("boy");
+      if (res.ok) sfx.equip();
       if (res.message) showToast(res.message);
     };
     $("btnBaseGirl").onclick = async () => {
       const res = await setAvatarBase("girl");
+      if (res.ok) sfx.equip();
       if (res.message) showToast(res.message);
     };
     $("btnResetDemo").onclick = async () => {
@@ -1087,6 +1095,7 @@
       if (!pendingRedeemId) return;
       const res = await redeemReward(pendingRedeemId, $("redeemPinInput").value);
       if (res.ok) {
+        sfx.buy();
         $("redeemModal").classList.add("hidden");
         pendingRedeemId = null;
         showToast("已核銷並扣除 1 張！");
@@ -1178,6 +1187,19 @@
       showToast(res.message || "清理完成");
       await loadAdminPanel();
     };
+
+    // 大廳音樂與音效開關
+    initAudio({
+      bgmSrc: "./bgm-lobby.mp3",
+      volume: 0.26,
+      autoPlay: true,
+      onChange: ({ bgmOn, sfxOn }) => {
+        $("btnBgmToggle").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
+        $("btnSfxToggle").textContent = sfxOn ? "🔊 音效" : "🔇 音效";
+      }
+    });
+    $("btnBgmToggle").onclick = () => toggleBgm();
+    $("btnSfxToggle").onclick = () => toggleSfx();
 
     onWalletChange(renderAll);
     initWallet();
