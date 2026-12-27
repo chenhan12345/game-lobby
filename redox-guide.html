@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="peach">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 氧化還原大挑戰｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="peach"] {
+      --bg: #fff7f2; --surface: #ffffff; --surface-2: #fdf0f5; --border: #f2dbe5;
+      --text: #5b4760; --muted: #8a7290; --primary: #f59ec0; --primary-hover: #e2779f; --primary-soft: #fff0f5;
+      --shadow: 0 6px 24px rgba(226, 119, 159, 0.12);
+    }
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      border-radius: 10px; padding: 7px 13px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    .units { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .unit-box { border-radius: 14px; padding: 14px; border: 1.5px solid var(--border); }
+    .u1 { background: #fff0e3; border-color: #ffb27f; }
+    .u2 { background: #e6f0ff; border-color: #8db7f2; }
+    .u3 { background: #e3f7ee; border-color: #7fd4b0; }
+    .unit-box strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+    .hl-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .hl-box strong { display: block; color: var(--primary-hover); margin-bottom: 4px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .g-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .g-card img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 8px; }
+    .g-card strong { display: block; font-size: 0.96rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .callout {
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print { .topbar { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong style="font-size:1.05rem;">🔥 氧化還原大挑戰｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="themeSelect" aria-label="切換配色主題">
+        <option value="peach">🌸 馬卡龍粉</option>
+        <option value="purple">💜 馬卡龍紫</option>
+        <option value="blue">💙 晴空藍</option>
+        <option value="mint">💚 薄荷綠</option>
+        <option value="warm">🧡 奶油暖黃</option>
+      </select>
+      <button onclick="window.print()" type="button">🖨 列印／PDF</button>
+      <a href="./index.html">← 返回道具大廳</a>
+      <a class="btn-primary" href="./redox-challenge.html?v=20261227j">開始挑戰 ▶</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🔥 氧化還原大挑戰 — 完整圖文使用說明</h1>
+      <p>專為國中理化八下第 2 章設計！涵蓋 3 大單元完整 30 題，內建搶氧對決卡、+/- 實驗推理表、翻牌重點速查表、專屬遊戲音樂與 4 種課堂點數銀行實戰道具！</p>
+    </section>
+
+    <section class="card">
+      <h2>📚 一、三大單元題庫導覽（共 30 題）</h2>
+      <div class="units">
+        <div class="unit-box u1">
+          <strong>🔥 2-1 燃燒與氧化（10 題）</strong>
+          拉瓦節氧化理論、緩和 vs 劇烈氧化、火焰顏色、氧化物溶水酸鹼性、活性順序口訣與金屬發現史。
+        </div>
+        <div class="unit-box u2">
+          <strong>⚔️ 2-2 搶氧與煉鐵（12 題）</strong>
+          得氧被氧化／失氧被還原、搶氧對決題、+/- 實驗推理表、碳冶煉原則、灰石功用與生鐵／鋼／熟鐵比較。
+        </div>
+        <div class="unit-box u3">
+          <strong>🧴 2-3 生活氧化還原（8 題）</strong>
+          氯系／氧系漂白水差異、維生素 C/E、胡蘿蔔素、鐵粉脫氧劑與洋芋片填充氮氣原理。
+        </div>
+      </div>
+      <div class="callout">
+        <strong>💡 彈性排題：</strong>可自由複選單一或多個單元（至少保留 1 個），也能勾選 <code>🔀 隨機打散出題順序</code>；未勾選時會貼心依照 <code>2-1 → 2-2 → 2-3</code> 觀念由淺入深遞進！
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✨ 二、視覺化推理特色與翻牌速查表</h2>
+      <div class="highlights">
+        <div class="hl-box">
+          <strong>⚔️ 搶氧對決 VS 卡</strong>
+          遇到 <code>Mg vs CO₂</code>、<code>C vs CuO</code>、<code>Zn vs CuO</code> 等題型時自動秀出對決卡片，直覺判斷誰搶得贏氧！
+        </div>
+        <div class="hl-box">
+          <strong>📊 +/- 實驗推理表</strong>
+          內建彩色 <code>+</code>（有反應）／<code>-</code>（無反應）實驗結果表，讓學生直接對照直欄勝場與橫列安定性。
+        </div>
+        <div class="hl-box">
+          <strong>📖 點卡翻牌速查表</strong>
+          第二個分頁收錄 8 張單元核心重點卡，預設遮住重點文字，點一下就能翻開自我抽背，考前複習超順手！
+        </div>
+        <div class="hl-box">
+          <strong>🎯 錯題檢討與特訓</strong>
+          結算時完整列出每道錯題的正解與觀念解析，點 <code>🎯 針對錯題再練</code> 即可立即針對弱點重練。
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎒 三、4 種課堂點數銀行實戰道具</h2>
+      <p>在大廳商店購買後，進入挑戰時底部道具列會自動出現（數量歸零自動隱藏）：</p>
+      <div class="gallery">
+        <div class="g-card">
+          <img src="./img-item-hint.webp" alt="通用提示卡" />
+          <strong>🔍 通用提示卡</strong>
+          <div class="price">20 點（跨遊戲通用）</div>
+          <p>立即刪除 <strong>2 個錯誤選項</strong> 並在提示列顯示該題關鍵觀念提示！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-slow.webp" alt="氧化凍結卡" />
+          <strong>❄️ 氧化凍結卡</strong>
+          <div class="price">25 點（本遊戲專屬）</div>
+          <p>立即凍結本題倒數計時（冰藍進度條），安心看表推理不慌張！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-double.webp" alt="雙倍點數卡" />
+          <strong>⚡ 雙倍點數卡</strong>
+          <div class="price">30 點（跨遊戲通用）</div>
+          <p>本局結算獲得的銀行點數直接 <strong>×2</strong>（單局上限最高 <strong>60 點</strong>）！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-life.webp" alt="氧化護盾回血卡" />
+          <strong>❤️ 氧化護盾回血卡</strong>
+          <div class="price">35 點（本遊戲專屬）</div>
+          <p>血量緊張時發動，立即回復 <strong>+2 顆愛心</strong>（上限 <strong>5 顆</strong>）！</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🔊 四、背景音樂、音效、快捷鍵與結算規則</h2>
+      <table>
+        <thead><tr><th>項目</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🎵 遊戲音樂</strong></td><td>停留在設定頁或速查表時安靜不打擾，按下「開始挑戰」才播放專屬遊戲音樂（<code>volume 0.35</code>），暫停、結束或切換分頁即自動停播。</td></tr>
+          <tr><td><strong>🔊 清晰音效</strong></td><td>採用範本 16-bit PCM WAV 音效：連擊升調答對音、每 5 連擊慶祝和弦、答錯低沉提示音、4 種道具專屬音與勝負結算旋律。</td></tr>
+          <tr><td><strong>⌨️ 鍵盤快捷鍵</strong></td><td>挑戰中可直接按數字鍵 <code>1～4</code> 快速選擇選項。</td></tr>
+          <tr><td><strong>🪙 點數發放規則</strong></td><td>登入 Google 帳號後，單局答對 <strong>≥ 5 題且正確率 ≥ 60%</strong> 自動存入點數（單局上限 30 點，開雙倍卡 60 點），並同步更新歷史最高分。</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    由大墩國中 Hank 老師 設計製作｜
+    <a href="./index.html">返回課堂點數銀行與道具大廳</a>｜
+    <a href="./redox-challenge.html?v=20261227j">開啟《氧化還原大挑戰》</a>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("redox_guide_theme") || "peach";
+    document.documentElement.dataset.theme = saved;
+    sel.value = saved;
+    sel.onchange = () => {
+      document.documentElement.dataset.theme = sel.value;
+      try { localStorage.setItem("redox_guide_theme", sel.value); } catch {}
+    };
+  </script>
+</body>
+</html>

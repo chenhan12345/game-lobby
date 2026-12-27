@@ -49,6 +49,15 @@ export const GAMES_CATALOG = [
     url: "./mole-station.html?v=20261227e",
     badge: "已深度串接道具＆點數",
     accent: "#f59ec0"
+  },
+  {
+    id: "redox_challenge",
+    name: "氧化還原大挑戰",
+    icon: "🔥",
+    desc: "國中理化八下第 2 章（燃燒氧化、搶氧煉鐵、生活氧化還原）完整 30 題！含搶氧對決卡、+/- 推理表、翻牌速查表與 4 種實戰道具，結算自動賺點！",
+    url: "./redox-challenge.html?v=20261227j",
+    badge: "已深度串接道具＆點數",
+    accent: "#fb923c"
   }
 ];
 
@@ -87,7 +96,7 @@ export const SHOP_CATALOG = [
     price: 20,
     category: "universal",
     type: "consumable",
-    desc: "在《元素週期表練功坊》、《化學式射擊練功坊》與《莫耳黃金轉運站》皆可使用：排除干擾或高亮目前步驟正解並顯示關鍵提示！"
+    desc: "在《元素週期表練功坊》、《化學式射擊練功坊》、《莫耳黃金轉運站》與《氧化還原大挑戰》皆可使用：排除干擾或高亮目前步驟正解並顯示關鍵提示！"
   },
   {
     id: "double_points",
@@ -170,6 +179,30 @@ export const SHOP_CATALOG = [
     gameId: "mole_station",
     type: "consumable",
     desc: "換算挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），穩穩衝刺連擊！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：氧化還原大挑戰 ----
+  {
+    id: "redox_freeze",
+    name: "氧化凍結卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "redox_challenge",
+    type: "consumable",
+    desc: "答題中發動：立即凍結本題倒數計時（附冰藍進度條），從容推理搶氧與實驗表格！"
+  },
+  {
+    id: "redox_life",
+    name: "氧化護盾回血卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "redox_challenge",
+    type: "consumable",
+    desc: "挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），保住連擊衝高分！"
   },
 
   // ---- 👗 角色外觀與寵物：🐾 寵物夥伴 ----

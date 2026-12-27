@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔥 氧化還原大挑戰｜課堂點數銀行連動版</title>
+  <style>
+    :root {
+      /* 背景與容器 */
+      --bg: #fff7f2;          /* 暖奶油粉底色 */
+      --panel: #ffffff;       /* 卡片與面板純白 */
+      --panel2: #fdf0f5;      /* 淺草莓粉次要底色 */
+      --line: #f2dbe5;        /* 淡粉紫細邊框 1px */
+
+      /* 文字色 */
+      --txt: #5b4760;         /* 主文字：深梅紫灰 */
+      --mut: #a28aa8;         /* 副文字：淡薰衣草灰 */
+
+      /* 主色調與狀態色 */
+      --acc: #f59ec0;         /* 主強調色：櫻花粉 */
+      --acc-dark: #e2779f;    /* 強調文字/標題用 */
+      --acc2: #ffd97a;        /* 次強調色：奶油黃 */
+      --ok: #4fb98e;          /* 答對 / 成功：薄荷綠 */
+      --ok-bg: #dff6ea;
+      --bad: #ee7f93;         /* 答錯 / 危險：珊瑚粉紅 */
+      --bad-bg: #ffe1e7;
+
+      /* 五大分類馬卡龍色 */
+      --cat1: #8db7f2; --cat1-bg: #e6f0ff;   /* 晴空藍 */
+      --cat2: #ffb27f; --cat2-bg: #fff0e3;   /* 蜜桃橘 */
+      --cat3: #7fd4b0; --cat3-bg: #e3f7ee;   /* 薄荷綠 */
+      --cat4: #c7a3ef; --cat4-bg: #f3eaff;   /* 薰衣草紫 */
+      --cat5: #f59a9a; --cat5-bg: #ffe6e6;   /* 草莓紅 */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: #fff7f2;
+      background-image:
+        radial-gradient(circle at 10% 0%, #ffe3ee 0, transparent 35%),
+        radial-gradient(circle at 95% 10%, #e3f1ff 0, transparent 35%),
+        radial-gradient(circle at 50% 100%, #e6f9ef 0, transparent 40%);
+      background-attachment: fixed;
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .chem {
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .chem sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+    .chem sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+
+    .lbl-sm { display: none; }
+    .lbl-lg { display: inline; }
+    .hidden { display: none !important; }
+
+    /* ================= 頂部共用點數列 ================= */
+    .wallet-topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1.5px solid #e3dcfa;
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .back-link, .sound-btn {
+      border-radius: 999px;
+      background: #eee8ff;
+      color: #5f3fbf;
+      border: 1px solid #d6c8ff;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .back-link:hover, .sound-btn:hover { background: #e3d9ff; transform: translateY(-1px); }
+    .login-btn {
+      border-radius: 999px;
+      background: #7c5cd6;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--txt);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--acc-dark); }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill {
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .pill-user {
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+    }
+    .pill-points {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #78350f;
+      border: 1px solid #f59e0b;
+    }
+    .pill-highscore {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .nav-tabs {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border-radius: 999px;
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      padding: 6px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn:hover { border-color: var(--acc); }
+    .tab-btn.active {
+      background: var(--acc);
+      color: #fff;
+      border-color: var(--acc);
+      box-shadow: 0 3px 10px rgba(245, 158, 192, 0.35);
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 16px auto 36px;
+      padding: 0 16px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(162, 138, 168, 0.10);
+    }
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--acc-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sp-card {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+    }
+    .sp-card.s1 { background: var(--cat2-bg); border-color: var(--cat2); }
+    .sp-card.s2 { background: var(--cat1-bg); border-color: var(--cat1); }
+    .sp-card.s3 { background: var(--cat3-bg); border-color: var(--cat3); }
+    .sp-t { font-weight: 900; font-size: 0.95rem; margin-bottom: 3px; }
+    .sp-d { font-size: 0.8rem; color: var(--txt); }
+
+    .setting-group { margin-bottom: 14px; }
+    .setting-label {
+      font-size: 0.88rem;
+      color: var(--mut);
+      font-weight: 800;
+      margin-bottom: 7px;
+      display: block;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      color: var(--txt);
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--acc); }
+    .chip.selected {
+      background: var(--acc);
+      color: #fff;
+      border-color: var(--acc);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(245, 158, 192, 0.3);
+    }
+
+    .scope-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--acc-dark);
+    }
+    .shuffle-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--txt);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .shuffle-toggle input { accent-color: var(--acc); width: 16px; height: 16px; cursor: pointer; }
+
+    .btn {
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-start {
+      background: var(--acc2);
+      color: #6b4f00;
+      box-shadow: 0 3px 0 #e8bd4f;
+      padding: 12px 28px;
+      font-size: 1.04rem;
+    }
+    .btn-start:hover { filter: brightness(1.03); }
+    .btn-start:active { box-shadow: 0 1px 0 #e8bd4f; }
+    .btn-primary {
+      background: var(--acc);
+      color: #fff;
+      box-shadow: 0 3px 0 #e07fa5;
+    }
+    .btn-primary:active { box-shadow: 0 1px 0 #e07fa5; }
+    .btn-danger {
+      background: var(--bad);
+      color: #fff;
+      box-shadow: 0 3px 0 #d0607a;
+    }
+    .btn-danger:active { box-shadow: 0 1px 0 #d0607a; }
+    .btn-secondary {
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .btn-secondary:hover { border-color: var(--acc); }
+
+    .rules-note {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--txt);
+      background: var(--panel2);
+      border-left: 4px solid var(--acc);
+      padding: 10px 13px;
+      border-radius: 10px;
+      line-height: 1.65;
+    }
+
+    /* ================= 遊戲舞台 (.game-stage) ================= */
+    #game-wrap { display: none; }
+    .game-stage {
+      background: #f3ecff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(162, 138, 168, 0.12);
+    }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .hud-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .hearts { font-size: 1.05rem; letter-spacing: 1px; }
+    .hud-combo { color: #d97706; }
+    .hud-controls { display: flex; gap: 5px; flex-shrink: 0; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      color: var(--txt);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { border-color: var(--acc); color: var(--acc-dark); }
+
+    .timer-wrap {
+      height: 8px;
+      background: #e9dff7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #4fb98e, #7fd4b0);
+      border-radius: 999px;
+      transition: background 0.25s;
+    }
+    .timer-fill.warn { background: linear-gradient(90deg, #f59e0b, #ffd97a); }
+    .timer-fill.danger { background: linear-gradient(90deg, #ee7f93, #f59a9a); }
+    .timer-fill.frozen { background: linear-gradient(90deg, #38bdf8, #8db7f2); }
+    .timer-fill.unlimited { background: linear-gradient(90deg, #c7a3ef, #f59ec0); }
+
+    .q-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(162, 138, 168, 0.08);
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stage-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sb-21 { background: var(--cat2-bg); color: #c2410c; border: 1px solid var(--cat2); }
+    .sb-22 { background: var(--cat1-bg); color: #1d4ed8; border: 1px solid var(--cat1); }
+    .sb-23 { background: var(--cat3-bg); color: #15803d; border: 1px solid var(--cat3); }
+    .time-label { font-size: 0.84rem; font-weight: 800; color: var(--mut); white-space: nowrap; }
+    .q-text { font-size: 1.06rem; font-weight: 800; color: var(--txt); line-height: 1.55; }
+
+    .visual-aid { margin-top: 10px; }
+    .duel-box {
+      background: linear-gradient(135deg, #fff0f5, #eef6ff);
+      border: 1.5px solid #e2c8e8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .duel-tag { font-size: 0.76rem; font-weight: 900; color: #fff; background: var(--acc-dark); padding: 2px 9px; border-radius: 999px; }
+    .duel-side { background: #ffffff; border: 1.5px solid var(--line); border-radius: 12px; padding: 5px 14px; font-size: 1.1rem; font-weight: 900; color: var(--txt); box-shadow: 0 2px 6px rgba(162, 138, 168, 0.12); }
+    .duel-vs { font-size: 1rem; font-weight: 900; color: #d97706; background: #fff8e6; border: 1.5px solid #ffd97a; padding: 2px 9px; border-radius: 999px; }
+
+    .mini-table-wrap { overflow-x: auto; display: flex; justify-content: center; }
+    .mini-table { border-collapse: collapse; font-size: 0.86rem; font-weight: 800; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid #e2c8e8; min-width: 240px; }
+    .mini-table th, .mini-table td { border: 1px solid #f2dbe5; padding: 5px 12px; text-align: center; }
+    .mini-table th { background: #fdf0f5; color: var(--acc-dark); }
+    .mini-table .cell-plus { color: #15803d; background: #e3f7ee; }
+    .mini-table .cell-minus { color: #be123c; background: #ffe1e7; }
+
+    .feedback-bar {
+      min-height: 28px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fb-empty { background: transparent; color: transparent; }
+    .fb-ok { background: var(--ok-bg); color: #1f7a55; border: 1px solid var(--ok); }
+    .fb-err { background: var(--bad-bg); color: #b91c47; border: 1px solid var(--bad); }
+    .fb-hint { background: #fff8e6; color: #92400e; border: 1px solid #f59e0b; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .options-grid.single-col { grid-template-columns: 1fr; }
+    .opt-btn {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      color: var(--txt);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #e6ccda;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+    .opt-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--acc); background: #fffbfd; }
+    .opt-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #e6ccda; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      color: var(--acc-dark);
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.is-correct { background: var(--ok-bg); border-color: var(--ok); color: #14532d; box-shadow: 0 3px 0 #38946e; }
+    .opt-btn.is-correct .opt-key { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .opt-btn.is-wrong { background: var(--bad-bg); border-color: var(--bad); color: #9f1239; box-shadow: 0 3px 0 #d0607a; animation: shake 0.28s; }
+    .opt-btn.is-eliminated { opacity: 0.28; text-decoration: line-through; pointer-events: none; box-shadow: none; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    .item-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gi-btn {
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(55, 30, 95, 0.18);
+      transition: transform 0.12s, opacity 0.15s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+    }
+    .gi-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .gi-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+    .gi-hint   { background: linear-gradient(135deg, #f3eaff, #d8b4fe); border: 1.5px solid #a855f7; color: #5b21b6; }
+    .gi-slow   { background: linear-gradient(135deg, #e0f2fe, #7dd3fc); border: 1.5px solid #38bdf8; color: #0369a1; }
+    .gi-double { background: linear-gradient(135deg, #fef08a, #fbbf24); border: 1.5px solid #f59e0b; color: #78350f; }
+    .gi-heal   { background: linear-gradient(135deg, #ffe4e6, #fda4af); border: 1.5px solid #f43f5e; color: #9f1239; }
+    .buff-status { font-size: 0.82rem; font-weight: 800; color: #7e22ce; }
+
+    .pause-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 247, 242, 0.94);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .pause-overlay.show { display: flex; }
+
+    #result-panel { display: none; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-box { border-radius: 16px; border: 1px solid var(--line); padding: 12px; text-align: center; }
+    .stat-box:nth-child(4n+1) { background: #fff0f5; }
+    .stat-box:nth-child(4n+2) { background: #eef6ff; }
+    .stat-box:nth-child(4n+3) { background: #eefaf3; }
+    .stat-box:nth-child(4n+4) { background: #fff8e6; }
+    .stat-box .val { font-size: 1.5rem; font-weight: 900; color: var(--acc-dark); }
+    .stat-box .lbl { font-size: 0.8rem; color: var(--mut); font-weight: 700; }
+    .reward-box {
+      margin: 10px 0 16px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fef9c3, #fde68a);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .wrong-list { display: grid; gap: 10px; margin-top: 10px; }
+    .wrong-card { background: var(--bad-bg); border: 1px solid var(--bad); border-radius: 12px; padding: 12px 14px; }
+    .wrong-card .wc-q { font-size: 0.94rem; font-weight: 800; color: var(--txt); margin-bottom: 4px; }
+    .wrong-card .wc-ans { font-size: 0.88rem; color: #15803d; font-weight: 800; margin-bottom: 3px; }
+    .wrong-card .wc-exp { font-size: 0.84rem; color: #7f1d1d; }
+
+    .ref-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .ref-card {
+      border-radius: 18px; border: 1px solid var(--line); padding: 15px 16px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(162, 138, 168, 0.08);
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .ref-card:nth-child(4n+1) { background: #fff0f5; }
+    .ref-card:nth-child(4n+2) { background: #eef6ff; }
+    .ref-card:nth-child(4n+3) { background: #eefaf3; }
+    .ref-card:nth-child(4n+4) { background: #fff8e6; }
+    .ref-card:hover { transform: translateY(-3px); border-color: var(--acc); box-shadow: 0 10px 24px rgba(245, 158, 192, 0.3); }
+    .ref-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ref-title { font-size: 1.02rem; font-weight: 900; color: var(--txt); }
+    .ref-prompt { font-size: 0.86rem; color: var(--mut); font-weight: 700; }
+    .ref-answer { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; color: var(--txt); line-height: 1.55; }
+    .ref-answer.is-hidden { border: 1.5px dashed var(--acc); color: var(--acc-dark); font-weight: 800; text-align: center; padding: 14px 10px; }
+
+    footer {
+      text-align: center;
+      color: var(--mut);
+      font-size: 0.84rem;
+      padding: 16px 12px 28px;
+      line-height: 1.85;
+    }
+    footer a { color: var(--acc-dark); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .lbl-lg { display: none; }
+      .lbl-sm { display: inline; }
+      .wallet-topbar { position: static; }
+      .topbar-inner { padding: 7px 10px; gap: 6px; }
+      .brand-group { gap: 5px; }
+      .back-link { padding: 4px 8px; font-size: 0.76rem; }
+      .brand-title { font-size: 0.94rem; }
+      .status-pills { gap: 4px; }
+      .pill { padding: 3px 8px; font-size: 0.74rem; }
+      .sound-btn { padding: 4px 8px; font-size: 0.76rem; }
+      .nav-tabs { padding: 0 10px 8px; gap: 6px; }
+      .tab-btn { padding: 5px 12px; font-size: 0.82rem; }
+      body.in-game .nav-tabs { display: none; }
+      body.in-game .topbar-inner { padding: 5px 10px; }
+      body.in-game main { margin: 6px auto 12px; }
+      main { margin: 10px auto 24px; padding: 0 8px; }
+      .panel { padding: 14px; border-radius: 16px; }
+      .game-stage { padding: 10px 8px; border-radius: 16px; }
+      .hud-row { gap: 6px; margin-bottom: 8px; }
+      .hud-box { padding: 5px 9px; font-size: 0.78rem; gap: 7px; }
+      .hearts { font-size: 0.92rem; letter-spacing: 0; }
+      .icon-btn { width: 30px; height: 30px; font-size: 0.84rem; }
+      .timer-wrap { height: 7px; margin-bottom: 8px; }
+      .q-card { padding: 10px 11px; margin-bottom: 8px; }
+      .q-header { margin-bottom: 6px; }
+      .stage-badge { font-size: 0.72rem; padding: 2px 8px; }
+      .time-label { font-size: 0.76rem; }
+      .q-text { font-size: 0.96rem; line-height: 1.45; }
+      .duel-box { padding: 7px 8px; gap: 7px; }
+      .duel-side { padding: 4px 10px; font-size: 0.96rem; }
+      .mini-table { font-size: 0.78rem; }
+      .mini-table th, .mini-table td { padding: 4px 8px; }
+      .feedback-bar { min-height: 24px; font-size: 0.8rem; margin-bottom: 6px; padding: 3px 8px; }
+      .options-grid { grid-template-columns: 1fr; gap: 7px; margin-bottom: 8px; }
+      .opt-btn { padding: 10px 11px; font-size: 0.88rem; border-radius: 12px; gap: 8px; }
+      .opt-key { width: 22px; height: 22px; font-size: 0.72rem; }
+      .item-bar { flex-direction: column; align-items: stretch; gap: 5px; }
+      .item-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .gi-btn { padding: 6px 6px; font-size: 0.76rem; width: 100%; }
+      .buff-status { text-align: center; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="wallet-topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="back-link" href="./index.html">
+        <span class="lbl-lg">← 返回道具大廳</span>
+        <span class="lbl-sm">← 大廳</span>
+      </a>
+      <a class="back-link" href="./redox-guide.html" target="_blank" rel="noopener">
+        <span class="lbl-lg">📖 使用說明</span>
+        <span class="lbl-sm">📖 說明</span>
+      </a>
+      <div class="brand-title">
+        🔥 <span class="lbl-lg">氧化還原<span>大挑戰</span></span>
+        <span class="lbl-sm">氧化還原<span>挑戰</span></span>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span id="ui-avatar" style="display:inline-flex;align-items:center;"></span>
+      <span class="pill pill-user" id="ui-name">載入中...</span>
+      <span class="pill pill-points">🪙<span id="ui-points">0</span><span class="lbl-lg"> 點</span></span>
+      <span class="pill pill-highscore">🏆<span class="lbl-lg">最高 </span><span id="ui-highscore">0</span></span>
+      <button class="login-btn hidden" id="btn-login" type="button">🔐 登入</button>
+      <button class="sound-btn" id="btn-bgm" type="button" title="開關背景音樂">🎵<span class="lbl-lg"> 音樂</span></button>
+      <button class="sound-btn" id="btn-sound" type="button" title="開關音效">🔊<span class="lbl-lg"> 音效</span></button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="challenge">🔥 單元挑戰</button>
+    <button class="tab-btn" data-tab="reference">📖 重點速查表</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== 分頁 1：單元挑戰 ==================== -->
+  <section id="view-challenge" class="view active">
+    <div id="setup-panel" class="panel">
+      <div class="section-title">🔥 氧化還原大挑戰（八下第 2 章）</div>
+
+      <div class="stage-preview-grid">
+        <div class="sp-card s1">
+          <div class="sp-t" style="color:#c2410c;">🔥 2-1 燃燒與氧化 (10題)</div>
+          <div class="sp-d">拉瓦節氧化理論、火焰顏色、氧化物酸鹼性、活性順序與發現史</div>
+        </div>
+        <div class="sp-card s2">
+          <div class="sp-t" style="color:#1d4ed8;">⚔️ 2-2 搶氧與煉鐵 (12題)</div>
+          <div class="sp-d">得氧被氧化／失氧被還原、搶氧對決、+/- 推理表與高爐煉鐵</div>
+        </div>
+        <div class="sp-card s3">
+          <div class="sp-t" style="color:#15803d;">🧴 2-3 生活氧化還原 (8題)</div>
+          <div class="sp-d">氯系／氧系漂白水、維生素 E、鐵粉脫氧劑與洋芋片氮氣原理</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">1. 練習範圍（可全選或分開複選，至少保留 1 個單元）</span>
+        <div class="chip-row" id="scope-chips">
+          <div class="chip selected" data-scope="all">🌟 全選（整章 30 題）</div>
+          <div class="chip selected" data-scope="2-1">🔥 2-1 燃燒與氧化 (10)</div>
+          <div class="chip selected" data-scope="2-2">⚔️ 2-2 搶氧與煉鐵 (12)</div>
+          <div class="chip selected" data-scope="2-3">🧴 2-3 生活氧化還原 (8)</div>
+        </div>
+        <div class="scope-meta-row">
+          <span id="scope-count-hint">📦 目前選中題庫：共 30 題</span>
+          <label class="shuffle-toggle">
+            <input type="checkbox" id="chk-shuffle" />
+            <span>🔀 隨機打散出題順序（未勾選則依 2-1 → 2-2 → 2-3 遞進）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">2. 挑戰題數</span>
+        <div class="chip-row" id="count-chips">
+          <div class="chip selected" data-val="10">10 題</div>
+          <div class="chip" data-val="15">15 題</div>
+          <div class="chip" data-val="all">全部題目</div>
+          <div class="chip" data-val="9999">♾️ 無限生存</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">3. 每題作答限時</span>
+        <div class="chip-row" id="time-chips">
+          <div class="chip" data-val="0">♾️ 不限時</div>
+          <div class="chip" data-val="35">Lv.1 暖身 (35s)</div>
+          <div class="chip selected" data-val="25">Lv.2 標準 (25s)</div>
+          <div class="chip" data-val="18">Lv.3 高速 (18s)</div>
+          <div class="chip" data-val="12">Lv.4 閃電 (12s)</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+        <button class="btn btn-start" id="btn-start" type="button">開始挑戰 ▶</button>
+        <span style="font-size:0.84rem;color:var(--mut);font-weight:700;">💡 按下開始後即播放專屬遊戲背景音樂</span>
+      </div>
+
+      <div class="rules-note">
+        🎮 <strong>規則說明：</strong>生命 <b>❤❤❤</b>（可用回血卡補至 5 顆）；每連對 5 題額外獲得 <b>+100 分</b> 獎勵；答錯或超時扣 1 血並中斷連擊。支援鍵盤數字鍵 <code>1~4</code> 快速作答！<br />
+        🪙 <strong>點數銀行規則：</strong>單局答對 ≥5 題且正確率 ≥60% 自動存入點數（上限 30 點，開啟雙倍點數卡上限 60 點）。
+      </div>
+    </div>
+
+    <div id="game-wrap">
+      <div class="game-stage">
+        <div class="hud-row">
+          <div class="hud-box">
+            <span class="hearts" id="hud-hearts">❤❤❤</span>
+            <span><b id="hud-progress">1/10</b></span>
+            <span><b id="hud-score">0</b>分</span>
+            <span class="hud-combo">🔥<b id="hud-combo">0</b></span>
+          </div>
+          <div class="hud-controls">
+            <button class="icon-btn" id="btn-pause" type="button" title="暫停">⏸</button>
+            <button class="icon-btn" id="btn-quit" type="button" title="結束返回">✕</button>
+          </div>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header">
+            <span class="stage-badge sb-21" id="q-badge">2-1 燃燒與氧化</span>
+            <span class="time-label" id="time-label">⏱ <b>25.0</b>s</span>
+          </div>
+          <div class="q-text" id="q-text">載入中...</div>
+          <div class="visual-aid" id="visual-aid"></div>
+        </div>
+
+        <div class="feedback-bar fb-empty" id="feedback-bar">.</div>
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="item-bar">
+          <div class="item-btns">
+            <button class="gi-btn gi-hint hidden" id="item-hint" type="button">🔍<span class="lbl-lg"> 提示卡</span>×<span id="cnt-hint">0</span></button>
+            <button class="gi-btn gi-slow hidden" id="item-slow" type="button">❄️<span class="lbl-lg"> 凍結</span>×<span id="cnt-slow">0</span></button>
+            <button class="gi-btn gi-double hidden" id="item-double" type="button">⚡<span class="lbl-lg"> 雙倍點數</span>×<span id="cnt-double">0</span></button>
+            <button class="gi-btn gi-heal hidden" id="item-heal" type="button">❤️<span class="lbl-lg"> 回血+2</span>×<span id="cnt-heal">0</span></button>
+            <span id="no-item-note" style="font-size:0.82rem;color:var(--mut);font-weight:700;">可回道具大廳購買實戰道具帶進挑戰！</span>
+          </div>
+          <div class="buff-status" id="buff-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-panel" class="panel">
+      <div class="section-title" id="res-title">🏁 挑戰結算</div>
+      <div class="result-grid">
+        <div class="stat-box"><div class="val" id="res-score">0</div><div class="lbl">本局得分</div></div>
+        <div class="stat-box"><div class="val" id="res-acc">0%</div><div class="lbl">答對率</div></div>
+        <div class="stat-box"><div class="val" id="res-combo">0</div><div class="lbl">最高連擊</div></div>
+        <div class="stat-box"><div class="val" id="res-points">+0</div><div class="lbl">獲得點數 🪙</div></div>
+      </div>
+      <div class="reward-box" id="res-reward">結算計算中...</div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <button class="btn btn-primary" id="btn-retry-wrong" type="button" style="display:none;">🎯 針對錯題再練</button>
+        <button class="btn btn-start" id="btn-play-again" type="button">🔄 再玩一局</button>
+        <button class="btn btn-secondary" id="btn-back-setup" type="button">⚙️ 返回設定</button>
+        <a class="btn btn-primary" href="./index.html">🛒 回大廳買道具</a>
+      </div>
+
+      <div>
+        <div style="font-weight:900; font-size:1rem; margin-bottom:6px; color:var(--txt);">📋 錯題觀念檢討卡</div>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 分頁 2：重點速查表 ==================== -->
+  <section id="view-reference" class="view">
+    <div class="panel">
+      <div class="section-title">📖 第 2 章重點速查表（點擊卡片翻開／收合重點）</div>
+      <div class="ref-toolbar">
+        <div class="chip-row" id="ref-stage-chips">
+          <div class="chip selected" data-stage="all">全部</div>
+          <div class="chip" data-stage="2-1">🔥 2-1 燃燒與氧化</div>
+          <div class="chip" data-stage="2-2">⚔️ 2-2 搶氧與煉鐵</div>
+          <div class="chip" data-stage="2-3">🧴 2-3 生活氧化還原</div>
+        </div>
+        <div class="chip-row" id="ref-mask-chips">
+          <div class="chip selected" data-mask="hide">遮住重點（點卡翻牌）</div>
+          <div class="chip" data-mask="show">全部展開</div>
+        </div>
+      </div>
+      <div class="ref-grid" id="ref-grid"></div>
+    </div>
+  </section>
+</main>
+
+<div class="pause-overlay" id="pause-overlay">
+  <div style="font-size:1.6rem; font-weight:900; color:var(--acc-dark);">⏸ 遊戲暫停</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn btn-start" id="btn-resume" type="button">繼續挑戰 ▶</button>
+    <button class="btn btn-secondary" id="btn-pause-quit" type="button">回設定頁</button>
+  </div>
+</div>
+
+<footer>
+  由大墩國中 Hank 老師 設計製作｜
+  <a href="./index.html">返回課堂點數銀行與道具大廳</a>｜
+  <a href="./redox-guide.html" target="_blank" rel="noopener">圖文使用說明書</a>
+</footer>
+
+<script type="module">
+import {
+  initWallet,
+  onWalletChange,
+  loginWithGoogle,
+  getCurrentState,
+  getItemCount,
+  useItem,
+  addPoints,
+  updateHighScore,
+  calcGameReward,
+  renderAvatarSVG
+} from "./wallet.js?v=20261227j";
+import {
+  initAudio,
+  playBgm,
+  pauseBgm,
+  toggleBgm,
+  toggleSfx,
+  sfx
+} from "./audio.js?v=20261227d";
+
+/* ==========================================================================
+   1. 完整 30 題題庫
+   ========================================================================== */
+const START_HP = 3;
+const MAX_HP_CAP = 5;
+const STAGE_META = {
+  "2-1": { label: "🔥 2-1 燃燒與氧化", cls: "sb-21" },
+  "2-2": { label: "⚔️ 2-2 搶氧與煉鐵", cls: "sb-22" },
+  "2-3": { label: "🧴 2-3 生活氧化還原", cls: "sb-23" }
+};
+
+const TABLE_Q17_HTML = `
+  <div class="mini-table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>物質</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr></thead>
+      <tbody>
+        <tr><th>WO</th><td>＼</td><td class="cell-minus">-</td><td class="cell-plus">+</td><td class="cell-minus">-</td></tr>
+        <tr><th>XO</th><td class="cell-plus">+</td><td>＼</td><td class="cell-plus">+</td><td class="cell-minus">-</td></tr>
+        <tr><th>YO</th><td class="cell-minus">-</td><td class="cell-minus">-</td><td>＼</td><td class="cell-minus">-</td></tr>
+        <tr><th>ZO</th><td class="cell-plus">+</td><td class="cell-plus">+</td><td class="cell-plus">+</td><td>＼</td></tr>
+      </tbody>
+    </table>
+  </div>
+`;
+
+const TABLE_Q19_HTML = `
+  <div class="mini-table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>反應組合</th><th>AO<sub>2</sub></th><th>BO</th><th>CO</th><th>D<sub>2</sub>O</th></tr></thead>
+      <tbody>
+        <tr><th>A</th><td>＼</td><td></td><td class="cell-minus">-</td><td></td></tr>
+        <tr><th>B</th><td></td><td>＼</td><td></td><td></td></tr>
+        <tr><th>C</th><td></td><td class="cell-minus">-</td><td>＼</td><td></td></tr>
+        <tr><th>D</th><td class="cell-minus">-</td><td></td><td></td><td>＼</td></tr>
+      </tbody>
+    </table>
+  </div>
+`;
+
+const QUESTIONS = [
+  { id: "q1", stage: "2-1", text: "18 世紀末提出「燃燒是物質與空氣中氧劇烈結合」取代燃素說的科學家是？", choices: ["拉瓦節", "道耳頓", "阿瑞尼斯", "牛頓"], ans: 0, hint: "法國現代化學之父，同時也提出了質量守恆定律。", explain: "18 世紀末拉瓦節提出氧化理論，推翻了 17 世紀的燃素說。" },
+  { id: "q2", stage: "2-1", text: "下列哪一種氧化反應屬於「緩和氧化」，不易察覺發光或明顯升溫？", choices: ["鐵生鏽", "鎂帶燃燒", "硫粉燃燒", "紅磷燃燒"], ans: 0, hint: "劇烈氧化會發光放熱（燃燒）；緩和氧化進行得很慢。", explain: "鐵生鏽屬於緩和氧化，反應緩慢且不易察覺發光或明顯升溫。" },
+  { id: "q3", stage: "2-1", text: "鎂帶在空氣中燃燒會發出強烈白光生成氧化鎂 (<span class='chem'>MgO</span>)，將氧化鎂溶於水後，水溶液呈何種性質？", choices: ["鹼性", "酸性", "中性", "無法判斷"], ans: 0, hint: "大部分可溶於水的金屬氧化物，溶於水會形成氫氧化金屬。", explain: "MgO + H₂O → Mg(OH)₂（氫氧化鎂），水溶液呈鹼性。" },
+  { id: "q4", stage: "2-1", text: "鋅粉加熱燃燒呈黃綠色火焰，移開火源即停止，用探針挑開表層又再度燃燒，主要原因為何？", choices: ["表面氧化鋅緻密，隔絕內部與氧接觸", "鋅粉的燃點極低，吹風就會自燃", "探針金屬具有助燃作用", "氧化鋅會吸收大量水氣導致熄滅"], ans: 0, hint: "鋅和鋁都有類似的保護層特性。", explain: "鋅與鋁表面生成的氧化物（ZnO、Al₂O₃）質地緻密，能隔絕氧氣防止內部繼續氧化。" },
+  { id: "q5", stage: "2-1", text: "銅 (<span class='chem'>Cu</span>) 加熱表面會生成氧化銅 (<span class='chem'>CuO</span>)，關於銅、氧化銅的顏色與氧化銅溶於水的酸鹼性，何者正確？", choices: ["銅紅棕色、氧化銅黑色；難溶於水呈中性", "銅銀白色、氧化銅紅色；溶於水呈鹼性", "銅紅棕色、氧化銅白色；溶於水呈酸性", "銅黑色、氧化銅紅棕色；難溶於水呈鹼性"], ans: 0, hint: "銅線是紅棕色的，加熱變黑；銅、鐵、鋁的氧化物都難溶於水。", explain: "Cu 為紅棕色、CuO 為黑色，且 CuO 難溶於水，故水溶液測不到酸鹼性（呈中性）。" },
+  { id: "q6", stage: "2-1", text: "硫粉 (<span class='chem'>S</span>) 在空氣中燃燒呈藍紫色火焰，產生的氣體溶於水後形成何種溶液？", choices: ["亞硫酸 (<span class='chem'>H<sub>2</sub>SO<sub>3</sub></span>)，呈酸性", "硫酸 (<span class='chem'>H<sub>2</sub>SO<sub>4</sub></span>)，呈鹼性", "碳酸 (<span class='chem'>H<sub>2</sub>CO<sub>3</sub></span>)，呈酸性", "不溶於水，呈中性"], ans: 0, hint: "硫燃燒生成二氧化硫 (SO₂)，SO₂ + H₂O 會形成哪種酸？", explain: "S + O₂ → SO₂，SO₂ + H₂O → H₂SO₃（亞硫酸），非金屬氧化物溶於水呈酸性。" },
+  { id: "q7", stage: "2-1", text: "碳 (<span class='chem'>C</span>) 不完全燃燒產生的一氧化碳 (<span class='chem'>CO</span>)，以及金屬氧化物氧化銅 (<span class='chem'>CuO</span>)，兩者加入水中測酸鹼性結果為？", choices: ["兩者皆難溶於水，呈中性", "CO 呈酸性，CuO 呈鹼性", "CO 呈鹼性，CuO 呈中性", "兩者皆呈酸性"], ans: 0, hint: "注意特例！CO 雖然是非金屬氧化物，但它難溶於水。", explain: "CO 不溶於水、CuO 也難溶於水，因此加入水中皆測得中性。" },
+  { id: "q8", stage: "2-1", text: "紅磷 (<span class='chem'>P</span>) 燃燒時會產生黃白色火焰並冒大量白煙 (<span class='chem'>P<sub>2</sub>O<sub>5</sub></span>)，此白煙溶於水後呈何種性質？", choices: ["酸性（形成磷酸）", "鹼性（形成氫氧化磷）", "中性（難溶於水）", "強鹼性"], ans: 0, hint: "磷屬於非金屬元素，其氧化物 P₂O₅ 溶於水會形成酸。", explain: "P₂O₅ + 3H₂O → 2H₃PO₄（磷酸），非金屬氧化物溶於水呈酸性。" },
+  { id: "q9", stage: "2-1", text: "依金屬對氧活性口訣「嫁那該美女探親貼心錢請同共飲白金」，下列活性由大到小排列何者正確？", choices: ["<span class='chem'>Mg > Al > Zn > Fe</span>", "<span class='chem'>Al > Mg > Fe > Zn</span>", "<span class='chem'>Zn > Fe > Mg > Al</span>", "<span class='chem'>Fe > Zn > Al > Mg</span>"], ans: 0, hint: "美(鎂)女(鋁)探(碳)親(鋅)貼(鐵)...", explain: "口訣順序為：鉀鈉鈣鎂鋁碳鋅鐵錫鉛氫銅汞銀鉑金，故 Mg > Al > Zn > Fe。" },
+  { id: "q10", stage: "2-1", text: "人類歷史上使用金屬的先後順序為「銅 → 鐵 → 鋅 → 鎂」，這與金屬對氧活性的關係為何？", choices: ["活性越小的金屬，越容易以元素態存在或提煉，故越早被使用", "活性越大的金屬，越容易提煉，故越早被使用", "金屬使用先後與活性無關，只看地殼含量", "活性越小的金屬越容易生鏽，故越早被發現"], ans: 0, hint: "活性小＝不容易跟氧結合，比較容易還原成純金屬。", explain: "對氧活性：銅 < 鐵 < 鋅 < 鎂，活性越小越容易提煉成純金屬，因此越早被人類使用。" },
+
+  { id: "q11", stage: "2-2", duel: { left: "Mg", right: "CO<sub>2</sub>" }, text: "點燃的鎂帶放入二氧化碳 (<span class='chem'>CO<sub>2</sub></span>) 瓶中會繼續燃燒：<span class='chem'>2Mg + CO<sub>2</sub> → C + 2MgO</span>。在此反應中，何者「得到氧」發生氧化作用？", choices: ["<span class='chem'>Mg</span>", "<span class='chem'>CO<sub>2</sub></span>", "<span class='chem'>C</span>", "<span class='chem'>MgO</span>"], ans: 0, hint: "看反應物中，誰原本沒有氧，反應後黏上了氧？", explain: "Mg 搶走 CO₂ 中的氧變成 MgO，本身「得到氧」，故 Mg 發生氧化作用。" },
+  { id: "q12", stage: "2-2", duel: { left: "Mg", right: "CO<sub>2</sub>" }, text: "承反應 <span class='chem'>2Mg + CO<sub>2</sub> → C + 2MgO</span>，關於對氧活性大小與氧化物安定性的比較，何者正確？", choices: ["活性 <span class='chem'>Mg > C</span>；氧化物 <span class='chem'>MgO</span> 較安定", "活性 <span class='chem'>C > Mg</span>；氧化物 <span class='chem'>CO<sub>2</sub></span> 較安定", "活性 <span class='chem'>Mg > C</span>；氧化物 <span class='chem'>CO<sub>2</sub></span> 較安定", "活性 <span class='chem'>C > Mg</span>；氧化物 <span class='chem'>MgO</span> 較安定"], ans: 0, hint: "活性大的元素搶氧能力強，它形成的氧化物也就越安定、越不易失氧！", explain: "Mg 能搶走 CO₂ 的氧，代表活性 Mg > C；活性大的元素其氧化物較安定，故 MgO 較安定。" },
+  { id: "q13", stage: "2-2", duel: { left: "C", right: "CuO" }, text: "碳粉與黑色氧化銅共熱 (<span class='chem'>C + 2CuO → 2Cu + CO<sub>2</sub></span>)，試管內固體顏色變化與檢驗氣體的現象為何？", choices: ["黑色變紅棕色，且使澄清石灰水變混濁", "紅棕色變黑色，且使火柴燃燒更旺", "黑色變白色，且使石蕊試紙變藍", "完全沒有顏色變化，也不產生氣體"], ans: 0, hint: "氧化銅(CuO)是黑色，還原出來的銅(Cu)是紅棕色；生成的 CO₂ 用澄清石灰水檢驗。", explain: "CuO(黑)失氧變為 Cu(紅棕)，且產生的 CO₂ 會使澄清石灰水變混濁。" },
+  { id: "q14", stage: "2-2", duel: { left: "Zn", right: "CuO" }, text: "將鋅粉 (<span class='chem'>Zn</span>) 與氧化銅 (<span class='chem'>CuO</span>) 混合加熱，請問會發生搶氧反應嗎？產物為何？", choices: ["會反應，生成 <span class='chem'>Cu</span> 與 <span class='chem'>ZnO</span>", "不會反應，因為銅的活性大於鋅", "會反應，生成 <span class='chem'>ZnCu</span> 與 <span class='chem'>O<sub>2</sub></span>", "只會熔化，不會發生化學變化"], ans: 0, hint: "比比看活性順序：親(鋅) vs 同(銅)，誰比較大？", explain: "活性 Zn > Cu，鋅能成功搶走氧化銅的氧：Zn + CuO → Cu + ZnO。" },
+  { id: "q15", stage: "2-2", duel: { left: "Cu", right: "MgO" }, text: "將銅粉 (<span class='chem'>Cu</span>) 與氧化鎂 (<span class='chem'>MgO</span>) 混合加熱，請問結果為何？", choices: ["不會反應，因為銅的活性小於鎂，搶不贏氧", "會反應，生成 <span class='chem'>Mg</span> 與 <span class='chem'>CuO</span>", "會劇烈爆炸並發出強烈白光", "會生成氫氧化鎂與銅"], ans: 0, hint: "美(鎂)在口訣很前面，同(銅)在後面，銅搶得贏鎂的氧嗎？", explain: "活性 Cu < Mg，銅搶不贏氧化鎂中的氧，因此不會發生反應。" },
+  { id: "q16", stage: "2-2", text: "在氧化還原反應中，下列關於「氧化作用」與「還原作用」的敘述，何者正確？", choices: ["得氧為氧化作用、失氧為還原作用，兩者必然同時發生", "氧化作用可以單獨發生，不一定伴隨還原作用", "失氧為氧化作用、得氧為還原作用", "只有金屬才能發生氧化還原反應"], ans: 0, hint: "有人搶到氧，就一定有人失去氧。", explain: "物質得氧稱為氧化作用，失氧稱為還原作用，且氧化與還原必定同時發生。" },
+  { id: "q17", stage: "2-2", tableHtml: TABLE_Q17_HTML, text: "根據下表實驗結果（<b>+</b> 代表有反應，<b>-</b> 代表無反應），四種金屬對氧活性由大到小為何？", choices: ["<span class='chem'>Y > W > X > Z</span>", "<span class='chem'>Z > X > W > Y</span>", "<span class='chem'>W > Y > X > Z</span>", "<span class='chem'>Y > X > W > Z</span>"], ans: 0, hint: "數數看直欄中哪個金屬拿到的「+」最多，搶氧勝場越多活性越大！", explain: "Y 贏了 3 場(3+)、W 贏 2 場(2+)、X 贏 1 場(1+)、Z 贏 0 場(0+)，故活性 Y > W > X > Z。" },
+  { id: "q18", stage: "2-2", tableHtml: TABLE_Q17_HTML, text: "承上表（已知活性 <span class='chem'>Y > W > X > Z</span>），四種金屬氧化物中，何者性質最安定、最不容易失去氧？", choices: ["<span class='chem'>YO</span>", "<span class='chem'>ZO</span>", "<span class='chem'>WO</span>", "<span class='chem'>XO</span>"], ans: 0, hint: "看橫列中哪個氧化物全部都是「-」（誰都搶不走它的氧）。", explain: "活性最大的金屬 Y 所形成的氧化物 YO 最安定，其他金屬皆無法搶走它的氧。" },
+  { id: "q19", stage: "2-2", tableHtml: TABLE_Q19_HTML, text: "下表為三組「皆無反應 (<b>-</b>)」的實驗結果，推論 A、B、C、D 對氧活性由大到小順序為何？", choices: ["<span class='chem'>B > C > A > D</span>", "<span class='chem'>B > A > C > D</span>", "<span class='chem'>D > A > C > B</span>", "<span class='chem'>C > B > A > D</span>"], ans: 0, hint: "無反應代表「單質活性 < 氧化物中的元素」：A < C、C < B、D < A。", explain: "由三組無反應得 A < C、C < B、D < A，串起來即為 B > C > A > D。" },
+  { id: "q20", stage: "2-2", text: "高爐煉鐵時，必須投入「鐵礦 (<span class='chem'>Fe<sub>2</sub>O<sub>3</sub></span>)、焦煤 (<span class='chem'>C</span>) 與灰石 (<span class='chem'>CaCO<sub>3</sub></span>)」。請問「灰石」受熱分解成 <span class='chem'>CaO</span> 後的主要功用為何？", choices: ["與泥沙結合成熔渣，浮於鐵水上層防止生鐵再度氧化", "直接把氧化鐵還原成純鐵", "作為主要燃料提高高爐溫度", "讓生鐵冷卻變成不鏽鋼"], ans: 0, hint: "熔渣密度比鐵水小，會浮在最上面當保護層。", explain: "灰石分解出 CaO 與泥沙結合成熔渣，浮於上層可隔絕空氣防止生鐵再度氧化，並可當水泥原料。" },
+  { id: "q21", stage: "2-2", text: "冶煉金屬時，利用碳 (<span class='chem'>C</span>) 與金屬氧化物共熱來提煉純金屬，下列哪一種金屬「無法」用碳直接提煉？", choices: ["鎂（<span class='chem'>Mg</span> 活性大於碳）", "鐵（<span class='chem'>Fe</span> 活性小於碳）", "銅（<span class='chem'>Cu</span> 活性小於碳）", "鋅（<span class='chem'>Zn</span> 活性小於碳）"], ans: 0, hint: "只有活性比碳(C)小的金屬，才能被碳搶走氧而提煉出來。", explain: "口訣「鉀鈉鈣鎂鋁『碳』鋅鐵...」，鎂的活性大於碳，碳搶不贏氧化鎂中的氧。" },
+  { id: "q22", stage: "2-2", text: "關於生鐵、鋼與熟鐵的特性比較，下列何者正確？", choices: ["生鐵含碳高只宜鑄造；熟鐵純度高只宜鍛接；鋼兩者皆宜", "生鐵純度最高，適合用來鍛接打鐵", "熟鐵含碳量最高，質地最硬且脆", "不鏽鋼是由純鐵與碳直接混合而成，不含其他金屬"], ans: 0, hint: "生鐵脆(鑄造)、熟鐵軟(鍛接)、鋼剛剛好(兩者皆宜)。", explain: "生鐵含雜質多只適合鑄造；熟鐵接近純鐵只適合鍛接；鋼含碳量適中，鑄造與鍛接皆宜。" },
+
+  { id: "q23", stage: "2-3", text: "媽媽打掃浴室時，若誤將「氯系漂白水 (<span class='chem'>NaClO</span>)」與「鹽酸 (<span class='chem'>HCl</span>)」混合，會產生何種刺鼻有毒氣體？", choices: ["氯氣 (<span class='chem'>Cl<sub>2</sub></span>)", "氫氣 (<span class='chem'>H<sub>2</sub></span>)", "二氧化硫 (<span class='chem'>SO<sub>2</sub></span>)", "一氧化碳 (<span class='chem'>CO</span>)"], ans: 0, hint: "「氯」系漂白水遇到鹽酸會釋放出劇毒的黃綠色氣體。", explain: "次氯酸鈉 (NaClO) 絕對不可與鹽酸混合，否則會反應產生劇毒的氯氣 (Cl₂)。" },
+  { id: "q24", stage: "2-3", text: "關於「氧系漂白劑（過氧化氫 <span class='chem'>H<sub>2</sub>O<sub>2</sub></span>）」與「氯系漂白劑（次氯酸鈉 <span class='chem'>NaClO</span>）」的比較，何者正確？", choices: ["氧系漂白劑反應後變成水與氧氣，較不危害人體", "氯系漂白劑呈弱酸性，可安心與鹽酸混用", "氧系漂白劑反應後會產生有毒氯氣", "兩者皆不能用於消毒或漂白"], ans: 0, hint: "雙氧水 (H₂O₂) 分解後的產物是生活最常見的無害物質。", explain: "過氧化氫 (H₂O₂) 反應後生成水與氧氣，不殘留有毒物質，對環境與人體較友善。" },
+  { id: "q25", stage: "2-3", text: "泡麵調味包常添加「維生素 E」作為抗氧化劑，其保護油脂不被氧化的原理為何？", choices: ["維生素 E 比油脂更容易與氧反應（自身先被氧化），藉此消耗氧氣", "維生素 E 性質極度安定，不會與氧氣反應", "維生素 E 會吸收水分使油脂乾燥", "維生素 E 會釋放氧氣讓油脂保持新鮮"], ans: 0, hint: "食品抗氧化劑是「捨己為人」，搶先幫食品消耗氧氣！", explain: "維生素 E、維生素 C、胡蘿蔔素對氧活性大於食品油脂，會自身先被氧化以消耗氧氣。" },
+  { id: "q26", stage: "2-3", text: "洋芋片包裝內常填充「氮氣 (<span class='chem'>N<sub>2</sub></span>)」以延長保存期限，其主要原理為何？", choices: ["氮氣化學性質安定，用來隔絕氧氣接觸食品", "氮氣活性很大，會搶先與氧氣劇烈反應", "氮氣會與油脂結合形成保護膜", "氮氣具有強烈殺菌與漂白作用"], ans: 0, hint: "空氣中有 78% 是氮氣，它是非常安定的氣體。", explain: "氮氣性質安定、不易參與反應，填充氮氣是為了降低氧氣濃度、隔絕氧氣，避免食品氧化。" },
+  { id: "q27", stage: "2-3", text: "藥包或月餅包裝內常見的「脫氧劑（內含鐵粉）」能防止食品變質，是因為鐵粉具有何種作用？", choices: ["鐵粉會吸收包裝內的氧氣發生氧化，避免食品氧化", "鐵粉性質安定，能隔絕氧氣", "鐵粉會釋放出氮氣充滿包裝", "鐵粉能中和食品中的酸性物質"], ans: 0, hint: "把脫氧劑剪開會發現裡面的鐵粉生鏽變紅褐色了。", explain: "脫氧劑中的鐵粉會搶先與包裝內殘留的氧氣結合（氧化生鏽），藉此保護食品。" },
+  { id: "q28", stage: "2-3", text: "下列關於「二氧化硫 (<span class='chem'>SO<sub>2</sub></span>)」在生活中應用的敘述，何者正確？", choices: ["可用於漂白羽毛或免洗餐具，但食品殘留過量可能引發過敏或氣喘", "對人體完全無害，可大量添加在蔬果中保鮮", "與水混合後呈強鹼性，常用來製作肥皂", "性質極度安定，常用來填充洋芋片包裝"], ans: 0, hint: "SO₂ 具漂白作用，但法規對食品殘留有嚴格限量。", explain: "二氧化硫常用於漂白動物織品、羽毛與免洗餐具，但食品中殘留過量易引發過敏或氣喘。" },
+  { id: "q29", stage: "2-3", text: "下列生活中常見的物質，何者「不是」靠自身先被氧化來保護食品的抗氧化劑？", choices: ["氮氣 <span class='chem'>N<sub>2</sub></span>（僅靠性質安定隔絕氧氣）", "維生素 C", "維生素 E", "胡蘿蔔素"], ans: 0, hint: "找出哪一個是靠「性質安定、隔絕氧氣」而非「自身氧化」的！", explain: "維生素 C、維生素 E、胡蘿蔔素皆是靠自身先被氧化來消耗氧氣；氮氣則是靠性質安定隔絕氧氣。" },
+  { id: "q30", stage: "2-3", text: "下列哪一組自然界或生活中的現象，兩者「皆屬於」氧化還原反應？", choices: ["呼吸作用與光合作用", "冰塊熔化與水蒸發", "食鹽溶於水與蔗糖溶於水", "酒精揮發與乾冰昇華"], ans: 0, hint: "先排除物理變化（狀態改變、溶解），找出涉及氧氣變化的化學反應！", explain: "呼吸作用與光合作用皆涉及氧氣與葡萄糖的化學轉換，兩者均屬於氧化還原反應。" }
+];
+
+const REF_CARDS = [
+  { stage: "2-1", title: "🔥 燃燒理論與氧化類型", prompt: "拉瓦節理論 vs 劇烈／緩和氧化", body: "<b>拉瓦節</b>提出燃燒是物質與氧劇烈結合（推翻燃素說）。<br>• <b>劇烈氧化</b>：燃燒（發光、放熱）。<br>• <b>緩和氧化</b>：鐵生鏽（反應慢，不易察覺發光升溫）。" },
+  { stage: "2-1", title: "🌈 金屬與非金屬燃燒現象", prompt: "火焰顏色與緻密保護層", body: "• <b>鈉</b>：黃火；<b>鎂</b>：強烈白光；<b>鋅</b>：黃綠火（<span class='chem'>ZnO</span>、<span class='chem'>Al<sub>2</sub>O<sub>3</sub></span> 緻密可防內部氧化）；<b>銅</b>：紅棕→黑 (<span class='chem'>CuO</span>)。<br>• <b>硫</b>：藍紫火 (<span class='chem'>SO<sub>2</sub></span>)；<b>紅磷</b>：黃白火＋白煙 (<span class='chem'>P<sub>2</sub>O<sub>5</sub></span>)；<b>碳</b>：金黃白火。" },
+  { stage: "2-1", title: "🧪 氧化物溶於水酸鹼性", prompt: "酸、鹼、中性（難溶特例）", body: "• <b>鹼性</b>：可溶金屬氧化物（如 <span class='chem'>Na<sub>2</sub>O</span>、<span class='chem'>MgO</span>）。<br>• <b>酸性</b>：可溶非金屬氧化物（<span class='chem'>SO<sub>2</sub></span>→亞硫酸、<span class='chem'>CO<sub>2</sub></span>→碳酸、<span class='chem'>P<sub>2</sub>O<sub>5</sub></span>→磷酸）。<br>• <b>中性（難溶特例）</b>：<span class='chem'>CO</span>、<span class='chem'>CuO</span>、<span class='chem'>Fe<sub>2</sub>O<sub>3</sub></span>、<span class='chem'>Al<sub>2</sub>O<sub>3</sub></span>。" },
+  { stage: "2-1", title: "🏆 活性順序口訣與發現史", prompt: "嫁那該美女 探親貼心錢 請同共飲白金", body: "<b>活性大 → 小</b>：鉀鈉鈣鎂鋁<b>碳</b>鋅鐵錫鉛氫銅汞銀鉑金。<br>• <b>使用先後</b>：銅 → 鐵 → 鋅 → 鎂（<b>活性越小越容易提煉，越早被使用</b>）。" },
+  { stage: "2-2", title: "⚔️ 得失氧與搶氧黃金口訣", prompt: "誰被氧化？誰的氧化物最安定？", body: "• <b>得氧＝氧化作用</b>、<b>失氧＝還原作用</b>（兩者必定同時發生）。<br>• <b>口訣</b>：對氧活性越大，搶氧能力越強，越容易得氧；其<b>氧化物越安定</b>、越不易失氧。" },
+  { stage: "2-2", title: "📊 +/- 實驗表解題秘訣", prompt: "如何秒判活性與氧化物安定性？", body: "• <b>看直欄「+」數量</b>：搶氧勝場越多，金屬活性越大。<br>• <b>看無反應「-」</b>：單質活性 ＜ 氧化物中元素。<br>• <b>最安定氧化物</b>：橫列全為「-」（誰都搶不走它的氧）。" },
+  { stage: "2-2", title: "🏭 高爐煉鐵與鐵的種類", prompt: "灰石功用與生鐵／鋼／熟鐵", body: "• <b>碳冶煉原則</b>：活性小於碳的金屬（鋅、鐵、銅等）才可用碳提煉。<br>• <b>灰石 (<span class='chem'>CaCO<sub>3</sub></span>)</b>：分解成 <span class='chem'>CaO</span> 與泥沙成<b>熔渣</b>，浮於上層防生鐵再氧化。<br>• <b>生鐵</b>(鑄造)／<b>鋼</b>(鑄造+鍛接)／<b>熟鐵</b>(鍛接)。" },
+  { stage: "2-3", title: "🧴 漂白水與生活防氧化", prompt: "氯系 vs 氧系、抗氧化劑 vs 氮氣", body: "• <b>氯系 (<span class='chem'>NaClO</span>)</b> 不可混鹽酸（生有毒 <b><span class='chem'>Cl<sub>2</sub></span></b>）；<b>氧系 (<span class='chem'>H<sub>2</sub>O<sub>2</sub></span>)</b> 變水與氧較安全。<br>• <b>自身先氧化保護食品</b>：維生素 C/E、胡蘿蔔素、鐵粉脫氧劑。<br>• <b>必考陷阱</b>：<b>氮氣 (<span class='chem'>N<sub>2</sub></span>)</b> 是靠性質安定隔絕氧氣！" }
+];
+
+const $ = (id) => document.getElementById(id);
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ==========================================================================
+   2. 背景音樂與即時音效引擎（Golden Master：audio.js）
+   ========================================================================== */
+initAudio({
+  bgmSrc: "./bgm-game.mp3",
+  volume: 0.35,
+  autoPlay: false,
+  onChange: ({ bgmOn, sfxOn }) => {
+    $("btn-bgm").innerHTML = `${bgmOn ? "🎵" : "🔇"}<span class="lbl-lg"> 音樂</span>`;
+    $("btn-sound").innerHTML = `${sfxOn ? "🔊" : "🔇"}<span class="lbl-lg"> 音效</span>`;
+  }
+});
+$("btn-bgm").onclick = () => toggleBgm();
+$("btn-sound").onclick = () => toggleSfx();
+
+/* ==========================================================================
+   3. 錢包與四道具連動（wallet.js）
+   ========================================================================== */
+function refreshWalletBar() {
+  const snap = getCurrentState();
+  const p = snap?.profile;
+  if (!p) {
+    $("ui-name").textContent = "未登入";
+    $("ui-avatar").innerHTML = "";
+    $("btn-login").classList.remove("hidden");
+  } else {
+    $("btn-login").classList.add("hidden");
+    $("ui-avatar").innerHTML = renderAvatarSVG(p, 30);
+    $("ui-name").textContent = p.name || "同學";
+    $("ui-points").textContent = p.points;
+    $("ui-highscore").textContent = Number(p.games?.redox_challenge?.high_score) || 0;
+  }
+
+  const cHint = p ? getItemCount("hint_card") : 0;
+  const cSlow = p ? getItemCount("redox_freeze") : 0;
+  const cDouble = p ? getItemCount("double_points") : 0;
+  const cHeal = p ? getItemCount("redox_life") : 0;
+
+  $("cnt-hint").textContent = cHint;
+  $("cnt-slow").textContent = cSlow;
+  $("cnt-double").textContent = cDouble;
+  $("cnt-heal").textContent = cHeal;
+
+  $("item-hint").classList.toggle("hidden", cHint <= 0);
+  $("item-slow").classList.toggle("hidden", cSlow <= 0);
+  $("item-double").classList.toggle("hidden", cDouble <= 0);
+  $("item-heal").classList.toggle("hidden", cHeal <= 0);
+  $("no-item-note").classList.toggle("hidden", cHint + cSlow + cDouble + cHeal > 0);
+
+  $("item-hint").disabled = cHint <= 0 || game.hintUsedThisQ || game.locked || !game.running;
+  $("item-slow").disabled = cSlow <= 0 || config.timeLimit === 0 || game.frozenThisQ || game.locked || !game.running;
+  $("item-double").disabled = cDouble <= 0 || game.doubleActive || !game.running;
+  $("item-heal").disabled = cHeal <= 0 || game.hp >= MAX_HP_CAP || !game.running;
+}
+onWalletChange(refreshWalletBar);
+$("btn-login").onclick = async () => { try { await loginWithGoogle(); } catch {} };
+
+/* ==========================================================================
+   4. 設定與題目排程器
+   ========================================================================== */
+const config = {
+  stages: new Set(["2-1", "2-2", "2-3"]),
+  shuffleOrder: false,
+  count: "10",
+  timeLimit: 25
+};
+function getSelectedPool() {
+  return QUESTIONS.filter(q => config.stages.has(q.stage));
+}
+function buildQuestionQueue(countVal, retryWrongs) {
+  if (retryWrongs && retryWrongs.length > 0) return shuffle(retryWrongs);
+  let pool = [];
+  if (config.shuffleOrder) {
+    pool = shuffle(getSelectedPool());
+  } else {
+    ["2-1", "2-2", "2-3"].forEach(st => {
+      if (config.stages.has(st)) pool = pool.concat(shuffle(QUESTIONS.filter(q => q.stage === st)));
+    });
+  }
+  if (countVal === "all" || countVal === "9999") return pool;
+  const targetNum = Math.min(Number(countVal), pool.length);
+  if (config.shuffleOrder || config.stages.size === 1) return pool.slice(0, targetNum);
+  const selectedStages = ["2-1", "2-2", "2-3"].filter(st => config.stages.has(st));
+  const totalAvail = pool.length;
+  let result = [], rem = targetNum;
+  selectedStages.forEach((st, idx) => {
+    const stList = shuffle(QUESTIONS.filter(q => q.stage === st));
+    let take = idx === selectedStages.length - 1 ? rem : Math.max(1, Math.round((stList.length / totalAvail) * targetNum));
+    take = Math.min(take, stList.length, rem);
+    result = result.concat(stList.slice(0, take));
+    rem -= take;
+  });
+  return result;
+}
+
+/* ==========================================================================
+   5. 遊戲主狀態與核心邏輯
+   ========================================================================== */
+const game = {
+  running: false, paused: false, locked: false,
+  queue: [], qIdx: 0, totalQ: 10,
+  hp: START_HP, score: 0, combo: 0, maxCombo: 0,
+  correctCount: 0, answeredCount: 0,
+  doubleActive: false, frozenThisQ: false, hintUsedThisQ: false,
+  timeLimit: 25, timeLeft: 25, lastTick: 0, rafId: null,
+  wrongs: [], currentChoices: []
+};
+
+function startGame(retryWrongs) {
+  game.running = true;
+  game.paused = false;
+  game.locked = false;
+  game.queue = buildQuestionQueue(config.count, retryWrongs);
+  game.qIdx = 0;
+  game.totalQ = (retryWrongs && retryWrongs.length)
+    ? retryWrongs.length
+    : (config.count === "9999" ? 9999 : game.queue.length);
+  game.hp = START_HP;
+  game.score = 0;
+  game.combo = 0;
+  game.maxCombo = 0;
+  game.correctCount = 0;
+  game.answeredCount = 0;
+  game.doubleActive = false;
+  game.wrongs = [];
+
+  document.body.classList.add("in-game");
+  $("setup-panel").style.display = "none";
+  $("result-panel").style.display = "none";
+  $("game-wrap").style.display = "block";
+  $("pause-overlay").classList.remove("show");
+
+  playBgm();
+  loadCurrentQuestion();
+  game.lastTick = performance.now();
+  game.rafId = requestAnimationFrame(timerLoop);
+}
+
+function getCurrentQuestion() {
+  if (game.qIdx >= game.queue.length) game.queue = game.queue.concat(shuffle(getSelectedPool()));
+  return game.queue[game.qIdx];
+}
+
+function loadCurrentQuestion() {
+  if (game.hp <= 0 || (game.totalQ < 9999 && game.qIdx >= game.totalQ)) {
+    endGame();
+    return;
+  }
+  game.locked = false;
+  game.frozenThisQ = false;
+  game.hintUsedThisQ = false;
+
+  const q = getCurrentQuestion();
+  const meta = STAGE_META[q.stage];
+  const badge = $("q-badge");
+  badge.textContent = meta.label;
+  badge.className = "stage-badge " + meta.cls;
+  $("q-text").innerHTML = q.text;
+
+  const aid = $("visual-aid");
+  aid.innerHTML = "";
+  if (q.duel) {
+    aid.innerHTML = `
+      <div class="duel-box">
+        <span class="duel-tag">⚔️ 搶氧對決</span>
+        <span class="duel-side chem">${q.duel.left}</span>
+        <span class="duel-vs">VS</span>
+        <span class="duel-side chem">${q.duel.right}</span>
+      </div>`;
+  } else if (q.tableHtml) {
+    aid.innerHTML = q.tableHtml;
+  }
+
+  game.currentChoices = shuffle(q.choices.map((html, idx) => ({ html, isCorrect: idx === q.ans })));
+  const maxLen = Math.max(...q.choices.map(c => c.replace(/<[^>]*>/g, "").length));
+  const grid = $("options-grid");
+  grid.className = "options-grid" + (maxLen > 14 ? " single-col" : "");
+  grid.innerHTML = "";
+  game.currentChoices.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.dataset.idx = i;
+    btn.dataset.correct = opt.isCorrect ? "1" : "0";
+    btn.innerHTML = `<span class="opt-key">${i + 1}</span><span>${opt.html}</span>`;
+    btn.addEventListener("click", () => handleChoice(i, btn));
+    grid.appendChild(btn);
+  });
+
+  setFeedback("", "fb-empty");
+  game.timeLimit = config.timeLimit;
+  game.timeLeft = config.timeLimit;
+  updateTimerUI();
+  updateHUD();
+}
+
+function handleChoice(idx, btn) {
+  if (!game.running || game.paused || game.locked) return;
+  game.locked = true;
+  game.answeredCount++;
+
+  const q = getCurrentQuestion();
+  const chosen = game.currentChoices[idx];
+  const allBtns = document.querySelectorAll("#options-grid .opt-btn");
+  allBtns.forEach(b => b.disabled = true);
+
+  if (chosen.isCorrect) {
+    btn.classList.add("is-correct");
+    game.correctCount++;
+    game.combo++;
+    if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+
+    let gain = 100 + Math.min(game.combo * 10, 80);
+    if (game.combo % 5 === 0) {
+      gain += 100;
+      sfx.milestone();
+      setFeedback(`🔥 ${game.combo} 連擊獎勵！+${gain} 分`, "fb-hint");
+    } else {
+      sfx.hit(game.combo);
+      setFeedback(`✔ 答對了！+${gain} 分`, "fb-ok");
+    }
+    game.score += gain;
+    game.qIdx++;
+    updateHUD();
+    setTimeout(() => { if (game.running) loadCurrentQuestion(); }, 620);
+  } else {
+    sfx.wrong();
+    btn.classList.add("is-wrong");
+    allBtns.forEach(b => { if (b.dataset.correct === "1") b.classList.add("is-correct"); });
+    game.hp--;
+    game.combo = 0;
+    recordWrong(q);
+    setFeedback(`✘ ${q.explain}`, "fb-err");
+    updateHUD();
+    if (game.hp <= 0) setTimeout(endGame, 1100);
+    else { game.qIdx++; setTimeout(() => { if (game.running) loadCurrentQuestion(); }, 1350); }
+  }
+}
+
+function handleTimeout() {
+  if (game.locked) return;
+  game.locked = true;
+  game.answeredCount++;
+  sfx.wrong();
+
+  const q = getCurrentQuestion();
+  document.querySelectorAll("#options-grid .opt-btn").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === "1") b.classList.add("is-correct");
+  });
+
+  game.hp--;
+  game.combo = 0;
+  recordWrong(q);
+  setFeedback(`⏱ 時間到！${q.explain}`, "fb-err");
+  updateHUD();
+  if (game.hp <= 0) setTimeout(endGame, 1100);
+  else { game.qIdx++; setTimeout(() => { if (game.running) loadCurrentQuestion(); }, 1350); }
+}
+
+function recordWrong(q) {
+  if (!game.wrongs.some(w => w.id === q.id)) game.wrongs.push(q);
+}
+
+function timerLoop(now) {
+  if (!game.running) return;
+  const dt = Math.min(0.1, (now - game.lastTick) / 1000);
+  game.lastTick = now;
+  if (!game.paused && !game.locked && config.timeLimit > 0 && !game.frozenThisQ) {
+    game.timeLeft -= dt;
+    if (game.timeLeft <= 0) {
+      game.timeLeft = 0;
+      handleTimeout();
+    }
+    updateTimerUI();
+  }
+  game.rafId = requestAnimationFrame(timerLoop);
+}
+
+function updateTimerUI() {
+  const fill = $("timer-fill");
+  const label = $("time-label");
+  if (config.timeLimit === 0) {
+    fill.style.width = "100%";
+    fill.className = "timer-fill unlimited";
+    label.innerHTML = `♾️ <b>不限時</b>`;
+    return;
+  }
+  if (game.frozenThisQ) {
+    fill.style.width = "100%";
+    fill.className = "timer-fill frozen";
+    label.innerHTML = `❄️ <b>本題凍結</b>`;
+    return;
+  }
+  const pct = Math.max(0, Math.min(100, (game.timeLeft / game.timeLimit) * 100));
+  fill.style.width = pct + "%";
+  fill.className = "timer-fill" + (pct < 25 ? " danger" : pct < 50 ? " warn" : "");
+  label.innerHTML = `⏱ <b>${game.timeLeft.toFixed(1)}</b>s`;
+}
+
+function setFeedback(text, cls) {
+  const el = $("feedback-bar");
+  el.className = "feedback-bar " + cls;
+  el.innerHTML = text || ".";
+}
+
+function updateHUD() {
+  $("hud-hearts").textContent = "❤".repeat(Math.max(0, game.hp)) + "🤍".repeat(Math.max(0, START_HP - Math.min(START_HP, game.hp)));
+  $("hud-progress").textContent = game.totalQ >= 9999 ? `第${game.qIdx + 1}題` : `${Math.min(game.qIdx + 1, game.totalQ)}/${game.totalQ}`;
+  $("hud-score").textContent = game.score;
+  $("hud-combo").textContent = game.combo;
+
+  const buffs = [];
+  if (game.doubleActive) buffs.push("⚡ 雙倍點數生效中");
+  if (game.frozenThisQ) buffs.push("❄️ 本題計時凍結");
+  $("buff-status").textContent = buffs.join(" ｜ ");
+  refreshWalletBar();
+}
+
+async function useHintItem() {
+  if (!game.running || game.paused || game.locked || game.hintUsedThisQ) return;
+  const res = await useItem("hint_card");
+  if (!res.ok) return;
+  game.hintUsedThisQ = true;
+  sfx.itemHint();
+  const q = getCurrentQuestion();
+  setFeedback(`💡 提示：${q.hint}`, "fb-hint");
+  shuffle([...document.querySelectorAll('#options-grid .opt-btn[data-correct="0"]')]).slice(0, 2).forEach(b => {
+    b.classList.add("is-eliminated");
+    b.disabled = true;
+  });
+  updateHUD();
+}
+async function useSlowItem() {
+  if (!game.running || game.paused || game.locked || config.timeLimit === 0 || game.frozenThisQ) return;
+  const res = await useItem("redox_freeze");
+  if (!res.ok) return;
+  game.frozenThisQ = true;
+  sfx.itemSlow();
+  setFeedback("❄️ 本題倒數已凍結，安心思考作答！", "fb-hint");
+  updateTimerUI();
+  updateHUD();
+}
+async function useDoubleItem() {
+  if (!game.running || game.paused || game.doubleActive) return;
+  const res = await useItem("double_points");
+  if (!res.ok) return;
+  game.doubleActive = true;
+  sfx.itemDouble();
+  setFeedback("⚡ 雙倍點數已啟動！本局結算點數 ×2", "fb-hint");
+  updateHUD();
+}
+async function useHealItem() {
+  if (!game.running || game.paused || game.hp >= MAX_HP_CAP) return;
+  const res = await useItem("redox_life");
+  if (!res.ok) return;
+  game.hp = Math.min(MAX_HP_CAP, game.hp + 2);
+  sfx.itemLife();
+  setFeedback("❤️ 生命已回復 +2！", "fb-ok");
+  updateHUD();
+}
+
+function togglePause() {
+  if (!game.running) return;
+  game.paused = !game.paused;
+  if (game.paused) pauseBgm();
+  else { game.lastTick = performance.now(); playBgm(); }
+  $("pause-overlay").classList.toggle("show", game.paused);
+}
+
+function stopGame(returnSetup) {
+  game.running = false;
+  pauseBgm();
+  cancelAnimationFrame(game.rafId);
+  document.body.classList.remove("in-game");
+  $("game-wrap").style.display = "none";
+  $("pause-overlay").classList.remove("show");
+  if (returnSetup) $("setup-panel").style.display = "block";
+}
+
+async function endGame() {
+  stopGame(false);
+  if (game.hp > 0) sfx.win();
+  else sfx.lose();
+
+  const acc = game.answeredCount ? Math.round((game.correctCount / game.answeredCount) * 100) : 0;
+  $("res-title").textContent = game.hp > 0 ? "🎉 挑戰完成！" : "💥 生命歸零！";
+  $("res-score").textContent = game.score;
+  $("res-acc").textContent = acc + "%";
+  $("res-combo").textContent = game.maxCombo;
+  $("res-points").textContent = "計算中";
+
+  const list = $("wrong-list");
+  list.innerHTML = "";
+  const retryBtn = $("btn-retry-wrong");
+  if (game.wrongs.length === 0) {
+    retryBtn.style.display = "none";
+    list.innerHTML = `<div style="background:var(--ok-bg); color:#1f7a55; padding:12px 14px; border-radius:12px; font-weight:800;">🌟 太強了！本局完全無錯題，氧化還原觀念滿分！</div>`;
+  } else {
+    retryBtn.style.display = "inline-flex";
+    game.wrongs.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "wrong-card";
+      card.innerHTML = `
+        <div class="wc-q">【${w.stage}】${w.text}</div>
+        <div class="wc-ans">✔ 正確答案：${w.choices[w.ans]}</div>
+        <div class="wc-exp">解析：${w.explain}</div>`;
+      list.appendChild(card);
+    });
+  }
+  $("result-panel").style.display = "block";
+
+  const snap = getCurrentState();
+  if (!snap?.loggedIn) {
+    $("res-points").textContent = "未登入";
+    $("res-reward").textContent = "💡 請先回道具大廳登入 Google 帳號，才能儲存點數與最高分！";
+    return;
+  }
+  const reward = calcGameReward({
+    correct: game.correctCount,
+    total: game.answeredCount,
+    maxCombo: game.maxCombo,
+    doubleActive: game.doubleActive
+  });
+  if (reward.points > 0) await addPoints(reward.points, "redox_challenge");
+  const hs = await updateHighScore("redox_challenge", game.score, { max_combo: game.maxCombo });
+  refreshWalletBar();
+  $("res-points").textContent = "+" + reward.points;
+  $("res-reward").textContent = reward.points <= 0
+    ? `💡 ${reward.reason}（再挑戰一次吧！）`
+    : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${game.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+}
+
+/* ==========================================================================
+   6. 分頁 2：重點速查表（點卡翻牌）
+   ========================================================================== */
+let refStageFilter = "all";
+let refHideMode = true;
+function renderReferenceCards() {
+  const grid = $("ref-grid");
+  grid.innerHTML = "";
+  REF_CARDS.filter(c => refStageFilter === "all" || c.stage === refStageFilter).forEach(item => {
+    const card = document.createElement("div");
+    card.className = "ref-card";
+    let revealed = !refHideMode;
+    function draw() {
+      const meta = STAGE_META[item.stage];
+      card.innerHTML = `
+        <div class="ref-top">
+          <span class="ref-title">${item.title}</span>
+          <span class="stage-badge ${meta.cls}">${item.stage}</span>
+        </div>
+        <div class="ref-prompt">${item.prompt}</div>
+        <div class="ref-answer ${revealed ? "" : "is-hidden"}">
+          ${revealed ? item.body : "👆 點擊卡片翻開重點整理"}
+        </div>`;
+    }
+    card.addEventListener("click", () => { revealed = !revealed; draw(); });
+    draw();
+    grid.appendChild(card);
+  });
+}
+
+/* ==========================================================================
+   7. 事件綁定與初始化
+   ========================================================================== */
+renderReferenceCards();
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (game.running) stopGame(true);
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    $("view-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+const scopeBox = $("scope-chips");
+const allChip = scopeBox.querySelector('[data-scope="all"]');
+const unitChips = [...scopeBox.querySelectorAll('[data-scope]:not([data-scope="all"])')];
+function syncScopeUI() {
+  allChip.classList.toggle("selected", config.stages.size === 3);
+  unitChips.forEach(ch => ch.classList.toggle("selected", config.stages.has(ch.dataset.scope)));
+  $("scope-count-hint").textContent = `📦 目前選中題庫：共 ${getSelectedPool().length} 題`;
+}
+allChip.addEventListener("click", () => { ["2-1", "2-2", "2-3"].forEach(s => config.stages.add(s)); syncScopeUI(); });
+unitChips.forEach(ch => {
+  ch.addEventListener("click", () => {
+    const st = ch.dataset.scope;
+    if (config.stages.has(st)) { if (config.stages.size > 1) config.stages.delete(st); }
+    else config.stages.add(st);
+    syncScopeUI();
+  });
+});
+syncScopeUI();
+
+$("chk-shuffle").addEventListener("change", e => { config.shuffleOrder = e.target.checked; });
+document.querySelectorAll("#count-chips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#count-chips .chip").forEach(x => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    config.count = ch.dataset.val;
+  });
+});
+document.querySelectorAll("#time-chips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#time-chips .chip").forEach(x => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    config.timeLimit = Number(ch.dataset.val);
+  });
+});
+document.querySelectorAll("#ref-stage-chips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#ref-stage-chips .chip").forEach(x => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    refStageFilter = ch.dataset.stage;
+    renderReferenceCards();
+  });
+});
+document.querySelectorAll("#ref-mask-chips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#ref-mask-chips .chip").forEach(x => x.classList.remove("selected"));
+    ch.classList.add("selected");
+    refHideMode = ch.dataset.mask === "hide";
+    renderReferenceCards();
+  });
+});
+
+$("btn-start").addEventListener("click", () => startGame(null));
+$("btn-play-again").addEventListener("click", () => startGame(null));
+$("btn-retry-wrong").addEventListener("click", () => startGame(game.wrongs.slice()));
+$("btn-back-setup").addEventListener("click", () => {
+  $("result-panel").style.display = "none";
+  $("setup-panel").style.display = "block";
+});
+$("btn-pause").addEventListener("click", togglePause);
+$("btn-resume").addEventListener("click", togglePause);
+$("btn-quit").addEventListener("click", () => stopGame(true));
+$("btn-pause-quit").addEventListener("click", () => stopGame(true));
+
+$("item-hint").addEventListener("click", useHintItem);
+$("item-slow").addEventListener("click", useSlowItem);
+$("item-double").addEventListener("click", useDoubleItem);
+$("item-heal").addEventListener("click", useHealItem);
+
+window.addEventListener("keydown", e => {
+  if (!game.running || game.paused || game.locked) return;
+  if (e.key >= "1" && e.key <= "4") {
+    const idx = Number(e.key) - 1;
+    const btn = document.querySelector(`#options-grid .opt-btn[data-idx="${idx}"]`);
+    if (btn && !btn.disabled) btn.click();
+  }
+});
+
+refreshWalletBar();
+initWallet();
+</script>
+</body>
+</html>
