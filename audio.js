@@ -221,7 +221,7 @@ function unlockHandler() {
   }
 }
 
-export function initAudio({ bgmSrc = "", volume = 0.2, autoPlay = true, onChange = null } = {}) {
+export function initAudio({ bgmSrc = "", volume = 0.35, autoPlay = true, onChange = null } = {}) {
   autoPlayMode = autoPlay;
   onStateChangeCb = onChange;
 

@@ -838,7 +838,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227c";
+} from "./wallet.js?v=20261227d";
 import {
   initAudio,
   playBgm,
@@ -846,7 +846,7 @@ import {
   toggleBgm,
   toggleSfx,
   sfx
-} from "./audio.js?v=20261227c";
+} from "./audio.js?v=20261227d";
 
 /* =========================================================================
    1. 六大類化學式資料庫（國中理化八下第 3 章）
@@ -935,7 +935,7 @@ function syncAudioBtns({ bgmOn, sfxOn }) {
 }
 initAudio({
   bgmSrc: "./bgm-game.mp3",
-  volume: 0.15,
+  volume: 0.35,
   autoPlay: false,
   onChange: syncAudioBtns
 });

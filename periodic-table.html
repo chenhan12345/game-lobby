@@ -751,8 +751,8 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227c";
-import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227c";
+} from "./wallet.js?v=20261227d";
+import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };
 
@@ -865,7 +865,7 @@ $("wtLoginBtn").onclick = async () => {
 };
 initAudio({
   bgmSrc: "./bgm-game.mp3",
-  volume: 0.15,
+  volume: 0.35,
   autoPlay: false,
   onChange: ({ bgmOn, sfxOn }) => {
     $("wtBgmBtn").textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
