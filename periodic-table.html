@@ -243,15 +243,15 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
    <div class="row"><span class="lbl">起始難度</span><div class="chips single" id="gSpeed">
     <button class="chip" data-v="0.75">Lv.1 暖身</button><button class="chip on" data-v="1">Lv.2 標準</button><button class="chip" data-v="1.35">Lv.3 高速</button><button class="chip" data-v="1.7">Lv.4 極速</button><button class="chip" data-v="2.1">Lv.5 閃電</button></div></div>
    <div class="row"><button class="btn y" onclick="startGame()">開始遊戲 ▶</button>
-   <span class="note">操作：滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵（目標 9 個以內）。干擾選項會優先挑同一段、字首相同或同為金屬／非金屬的元素，比較容易混淆。生命 ❤×5，正確答案掉到警戒線也會扣血。</span></div>
-   <div class="note">⚡ 每連對一題，下一題就加速，直到達到速度上限；每 5 連擊加 100 分。答錯或漏答，回到所選難度的起始速度。</div>
+   <span class="note">操作：滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵（目標 9 個以內）。干擾選項會優先挑同一段、字首相同或同為金屬／非金屬的元素，比較容易混淆。生命 ❤×3，正確答案掉到警戒線也會扣血。</span></div>
+   <div class="note">⚡ 每答對一題就會加速，直到達到速度上限；每 5 連擊加 100 分。答錯或漏答連擊歸零，但不會降速（維持目前速度）。</div>
    <div class="note" id="bestNote"></div>
   </div>
  </div>
  <div id="gameStage">
   <canvas id="cv"></canvas>
   <div class="hud">
-   <div class="box" id="hudL"><span id="hudStats">❤❤❤❤❤</span><span id="hudSpeed"></span></div>
+   <div class="box" id="hudL"><span id="hudStats">❤❤❤</span><span id="hudSpeed"></span></div>
    <div class="box q"><div class="t" id="hudT"></div><div class="p" id="hudP"></div></div>
    <div class="r"><button onclick="togglePause()">⏸</button><button onclick="quitGame()">✕</button></div>
   </div>
@@ -449,7 +449,7 @@ function startGame(customPool){
  cancelAnimationFrame(G.raf);
  const types=vals('gType','t');
  G.pool=customPool||poolOf('rp-game');G.types=types;G.total=+val('gCount');G.speedMul=+val('gSpeed');G.numSet=val('gNum');
- G.lives=5;G.score=0;G.combo=0;G.maxCombo=0;G.asked=0;G.correct=0;G.wrong={};G.weight={};G.running=true;G.paused=false;G.prev=null;G.maxPace=0;
+ G.lives=3;G.score=0;G.combo=0;G.maxCombo=0;G.speedStep=0;G.asked=0;G.correct=0;G.wrong={};G.weight={};G.running=true;G.paused=false;G.prev=null;G.maxPace=0;
  G.meteors=[];G.parts=[];G.lasers=[];G.floats=[];G.lock=false;G.aim=-Math.PI/2;G.shake=0;G.slowRounds=0;G.doublePts=false;
  document.getElementById('gameSetup').style.display='none';document.getElementById('gameStage').style.display='block';
  document.getElementById('gOver').style.display='none';
@@ -477,7 +477,7 @@ function newRound(){
  const n=G.numSet==='auto'?Math.min(12,4+Math.floor(G.combo/2)):+G.numSet;G.n=n;
  const opts=shuffle([z,...hardDistractors(z,n-1)]);
  const cols=Math.min(n,W<600?4:6),rows=Math.ceil(n/cols),lane=W/cols,r=Math.min(46,lane*.36);
- G.pace=Math.min(3.5,G.speedMul*(1+G.combo*.12));G.maxPace=Math.max(G.maxPace,G.pace);
+ G.pace=Math.min(3.5,G.speedMul*(1+(G.speedStep||0)*.12));G.maxPace=Math.max(G.maxPace,G.pace);
  document.getElementById('hudSpeed').textContent=`⚡ ${G.pace.toFixed(2)}×${G.pace>=3.5?'・極限':''}`;
  renderGameStats();
  const hud=document.querySelector('.hud').getBoundingClientRect(), top=cv.getBoundingClientRect().top;
@@ -493,7 +493,7 @@ function shoot(m){
  const q=G.q;
  if(m.z===q.z){
   G.lock=true;m.alive=false;boom(m.x,m.y,'#f59ec0',40);
-  G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;
+  G.combo++;G.speedStep=(G.speedStep||0)+1;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;
   const fast=Math.max(0,Math.round(50-G.elapsed*10));
   const milestone=G.combo%5===0;
   const pts=100+(G.combo-1)*20+fast+(milestone?100:0);G.score+=pts;
@@ -541,7 +541,7 @@ function update(dt){
  if(G.shake>0)G.shake-=dt;
 }
 function renderGameStats(){
- document.getElementById('hudStats').innerHTML=`${'❤'.repeat(Math.max(0,G.lives))}${'🖤'.repeat(Math.max(0,5-G.lives))}<br>分數 <b style="color:#e0a520">${G.score}</b>　連擊 <b style="color:#e2779f">${G.combo}</b>`;
+ document.getElementById('hudStats').innerHTML=`${'❤'.repeat(Math.max(0,G.lives))}${'🖤'.repeat(Math.max(0,3-G.lives))}<br>分數 <b style="color:#e0a520">${G.score}</b>　連擊 <b style="color:#e2779f">${G.combo}</b>`;
 }
 function draw(){
  ctx.save();if(G.shake>0)ctx.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
@@ -825,13 +825,13 @@ window.WalletBridge = {
   },
   async useLife() {
     if (typeof G === "undefined" || !G.running || G.paused) return;
-    if (G.lives >= 7) {
-      G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 愛心已滿（上限 7 顆）", c: "#e11d48", t: 1.2 });
+    if (G.lives >= 5) {
+      G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 愛心已滿（上限 5 顆）", c: "#e11d48", t: 1.2 });
       return;
     }
     const res = await useItem("extra_life");
     if (!res.ok) return;
-    G.lives = Math.min(7, G.lives + 2);
+    G.lives = Math.min(5, G.lives + 2);
     renderGameStats();
     G.floats.push({ x: W / 2, y: H * 0.36, txt: "❤️ 回復愛心卡發動！+2 顆愛心", c: "#e11d48", t: 1.4, big: 1 });
     refreshBar();

@@ -103,7 +103,7 @@ export const SHOP_CATALOG = [
     category: "game_specific",
     gameId: "periodic_table",
     type: "consumable",
-    desc: "射擊中血量吃緊時發動：立即回復 +2 顆愛心（最多補至 7 顆），續命衝連擊！"
+    desc: "射擊中血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），續命衝連擊！"
   },
 
   // ---- 👗 角色外觀與寵物：🐾 寵物夥伴 ----
