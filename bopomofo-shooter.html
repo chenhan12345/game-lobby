@@ -363,15 +363,30 @@
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">3. 挑戰模式（幼兒推薦選「漂浮不扣血」）</span>
+        <span class="setting-label">3. 挑戰模式（預設落下挑戰，幼兒可切換不扣血漂浮）</span>
         <div class="chip-row" id="stage-chips">
-          <div class="chip selected" data-val="float">🌿 漂浮練習（不扣血）</div>
-          <div class="chip" data-val="fall">🚀 隕石挑戰（3 顆愛心）</div>
+          <div class="chip selected" data-val="fall">🚀 隕石挑戰（落下・3 顆愛心）</div>
+          <div class="chip" data-val="float">🌿 漂浮練習（不扣血）</div>
         </div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">4. 題數 &amp; 同屏泡泡數量</span>
+        <span class="setting-label">4. 落下起始速度 &amp; 加速（僅隕石挑戰生效）</span>
+        <div class="chip-row" style="margin-bottom:8px;" id="speed-chips">
+          <div class="chip" data-val="0.6">Lv.1 暖身 (0.6×)</div>
+          <div class="chip selected" data-val="0.9">Lv.2 標準 (0.9×)</div>
+          <div class="chip" data-val="1.25">Lv.3 高速 (1.25×)</div>
+          <div class="chip" data-val="1.6">Lv.4 極速 (1.6×)</div>
+          <div class="chip" data-val="2.0">Lv.5 閃電 (2.0×)</div>
+        </div>
+        <div class="chip-row" id="accel-chips">
+          <div class="chip selected" data-val="on">⚡ 越答越快（答對 +10%，答錯不降速）</div>
+          <div class="chip" data-val="off">🐢 固定速度</div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">5. 題數 &amp; 同屏泡泡數量</span>
         <div class="chip-row" style="margin-bottom:8px;" id="count-chips">
           <div class="chip selected" data-val="8">8 題</div>
           <div class="chip" data-val="12">12 題</div>
@@ -419,6 +434,7 @@
         <div class="hud-box">
           <span class="hud-hearts" id="hud-hearts">❤❤❤</span>
           <span>進度 <b id="hud-prog">1/8</b></span>
+          <span>速度 <b id="hud-speed">0.90×</b></span>
           <span>分數 <b id="hud-score">0</b></span>
           <span class="hud-combo">連擊 <b id="hud-combo">0</b></span>
         </div>
@@ -534,7 +550,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227m";
+} from "./wallet.js?v=20261227n";
 import {
   initAudio,
   playBgm,
@@ -619,28 +635,90 @@ const shuffle = (arr) => {
   }
   return a;
 };
-let speakTimer = 0;
-function speakZh(text) {
-  try {
-    if (!window.speechSynthesis) return;
-    clearTimeout(speakTimer);
-    const ss = window.speechSynthesis;
-    const doSpeak = () => {
-      try {
-        if (ss.paused) ss.resume();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "zh-TW";
-        u.rate = 0.85;
-        ss.speak(u);
-      } catch {}
-    };
-    if (ss.speaking || ss.pending) {
-      ss.cancel();
-      speakTimer = setTimeout(doSpeak, 45);
-    } else {
-      doSpeak();
+/* 預錄標準台灣女聲（zh-TW-HsiaoChenNeural）單一音訊精靈，零延遲播放 */
+const BOPO_VOICE_MAP = {"s:ㄅ":[0.0,0.23],"s:ㄆ":[0.37,0.26],"s:ㄇ":[0.77,0.24],"s:ㄈ":[1.15,0.26],"s:ㄉ":[1.54,0.23],"s:ㄊ":[1.91,0.26],"s:ㄋ":[2.31,0.24],"s:ㄌ":[2.69,0.21],"s:ㄍ":[3.04,0.23],"s:ㄎ":[3.42,0.3],"s:ㄏ":[3.85,0.28],"s:ㄐ":[4.28,0.28],"s:ㄑ":[4.7,0.31],"s:ㄒ":[5.15,0.35],"s:ㄓ":[5.65,0.33],"s:ㄔ":[6.12,0.4],"s:ㄕ":[6.66,0.42],"s:ㄖ":[7.22,0.26],"s:ㄗ":[7.62,0.29],"s:ㄘ":[8.05,0.34],"s:ㄙ":[8.53,0.36],"s:ㄧ":[9.03,0.21],"s:ㄨ":[9.38,0.19],"s:ㄩ":[9.71,0.21],"s:ㄚ":[10.06,0.18],"s:ㄛ":[10.38,0.19],"s:ㄜ":[10.71,0.23],"s:ㄝ":[11.09,0.23],"s:ㄞ":[11.45,0.2],"s:ㄟ":[11.8,0.23],"s:ㄠ":[12.17,0.21],"s:ㄡ":[12.52,0.21],"s:ㄢ":[12.86,0.2],"s:ㄣ":[13.2,0.2],"s:ㄤ":[13.54,0.19],"s:ㄥ":[13.87,0.2],"s:ㄦ":[14.21,0.23],"w:ㄅ":[14.58,0.47],"w:ㄆ":[15.19,0.57],"w:ㄇ":[15.89,0.44],"w:ㄈ":[16.48,0.42],"w:ㄉ":[17.04,0.53],"w:ㄊ":[17.7,0.5],"w:ㄋ":[18.34,0.5],"w:ㄌ":[18.98,0.46],"w:ㄍ":[19.59,0.45],"w:ㄎ":[20.18,0.55],"w:ㄏ":[20.87,0.53],"w:ㄐ":[21.54,0.52],"w:ㄑ":[22.19,0.62],"w:ㄒ":[22.95,0.55],"w:ㄓ":[23.64,0.5],"w:ㄔ":[24.29,0.57],"w:ㄕ":[25.0,0.62],"w:ㄖ":[25.76,0.53],"w:ㄗ":[26.43,0.56],"w:ㄘ":[27.13,0.5],"w:ㄙ":[27.77,0.53],"w:ㄧ":[28.43,0.52],"w:ㄨ":[29.09,0.43],"w:ㄩ":[29.66,0.42],"w:ㄚ":[30.23,0.5],"w:ㄛ":[30.87,0.45],"w:ㄜ":[31.45,0.47],"w:ㄝ":[32.06,0.5],"w:ㄞ":[32.7,0.43],"w:ㄟ":[33.28,0.48],"w:ㄠ":[33.9,0.66],"w:ㄡ":[34.7,0.46],"w:ㄢ":[35.3,0.63],"w:ㄣ":[36.07,0.55],"w:ㄤ":[36.76,0.56],"w:ㄥ":[37.45,0.46],"w:ㄦ":[38.06,0.44]};
+const VoiceSprite = {
+  ctx: null,
+  buffer: null,
+  loading: null,
+  rawBytes: null,
+  activeSources: [],
+  ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
     }
-  } catch {}
+    return this.ctx;
+  },
+  unlock() {
+    const ac = this.ensureCtx();
+    if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+  },
+  preload() {
+    if (this.buffer || this.loading) return this.loading || Promise.resolve();
+    this.loading = (async () => {
+      try {
+        if (!this.rawBytes) {
+          const res = await fetch("./bopo-voice.mp3?v=20261227n");
+          if (!res.ok) return;
+          this.rawBytes = await res.arrayBuffer();
+        }
+        const ac = this.ensureCtx();
+        if (!ac) return;
+        const copy = this.rawBytes.slice(0);
+        this.buffer = await ac.decodeAudioData(copy);
+      } catch {}
+      finally { this.loading = null; }
+    })();
+    return this.loading;
+  },
+  stopAll() {
+    while (this.activeSources.length) {
+      const s = this.activeSources.pop();
+      try { s.stop(); } catch {}
+    }
+  },
+  playKeys(keys) {
+    const ac = this.ensureCtx();
+    if (!ac) return;
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    if (!this.buffer) {
+      this.preload().then(() => { if (this.buffer) this.playKeys(keys); });
+      return;
+    }
+    this.stopAll();
+    let when = ac.currentTime + 0.01;
+    const maxDur = this.buffer.duration;
+    for (const k of keys) {
+      const seg = BOPO_VOICE_MAP[k];
+      if (!seg) continue;
+      const start = Math.max(0, seg[0] - 0.01);
+      const dur = Math.min(maxDur - start, seg[1] + 0.05);
+      if (dur <= 0) continue;
+      const src = ac.createBufferSource();
+      const gain = ac.createGain();
+      gain.gain.value = 1.15;
+      src.buffer = this.buffer;
+      src.connect(gain);
+      gain.connect(ac.destination);
+      src.start(when, start, dur);
+      this.activeSources.push(src);
+      src.onended = () => {
+        const idx = this.activeSources.indexOf(src);
+        if (idx >= 0) this.activeSources.splice(idx, 1);
+      };
+      when += seg[1] + 0.16;
+    }
+  }
+};
+["pointerdown", "touchstart", "click"].forEach((ev) => {
+  document.addEventListener(ev, () => { VoiceSprite.unlock(); VoiceSprite.preload(); }, { once: true, passive: true, capture: true });
+});
+function playBopoVoice(sym, mode = "sym") {
+  if (!sym) return;
+  if (mode === "both") VoiceSprite.playKeys([`s:${sym}`, `w:${sym}`]);
+  else if (mode === "word") VoiceSprite.playKeys([`w:${sym}`]);
+  else VoiceSprite.playKeys([`s:${sym}`]);
 }
 
 /* =========================================================================
@@ -739,6 +817,8 @@ function wireSingleChips(id) {
 const getSel = (id) => $(id).querySelector(".chip.selected")?.dataset.val;
 wireSingleChips("mode-chips");
 wireSingleChips("stage-chips");
+wireSingleChips("speed-chips");
+wireSingleChips("accel-chips");
 wireSingleChips("count-chips");
 wireSingleChips("target-chips");
 
@@ -747,7 +827,8 @@ wireSingleChips("target-chips");
    ========================================================================= */
 const G = {
   running: false, paused: false, locked: false,
-  pool: [], mode: "match", stageMode: "float",
+  pool: [], mode: "match", stageMode: "fall",
+  speedMul: 0.9, accel: true, speedStep: 0, pace: 0.9,
   total: 8, targetNum: 4, asked: 0, correct: 0,
   score: 0, lives: 3, combo: 0, maxCombo: 0,
   slowRounds: 0, doubleActive: false,
@@ -771,12 +852,25 @@ function spawnFloat(x, y, text, color) {
   $("arena").appendChild(el);
   setTimeout(() => el.remove(), 760);
 }
+function syncFxCanvas() {
+  const c = $("fx-canvas");
+  const arena = $("arena");
+  const w = arena.clientWidth || 720;
+  const h = arena.clientHeight || 450;
+  G.arenaW = w;
+  G.arenaH = h;
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+}
+window.addEventListener("resize", () => { if (G.running) syncFxCanvas(); });
+let laserClearTimer = 0;
 function drawLaser(tx, ty, ok) {
   const c = $("fx-canvas");
-  const ar = $("arena").getBoundingClientRect();
-  c.width = ar.width;
-  c.height = ar.height;
+  if (!c.width || !c.height) syncFxCanvas();
   const ctx = c.getContext("2d");
+  clearTimeout(laserClearTimer);
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.strokeStyle = ok ? "#4fb98e" : "#ee7f93";
   ctx.lineWidth = 6;
@@ -785,16 +879,22 @@ function drawLaser(tx, ty, ok) {
   ctx.moveTo(c.width / 2, c.height - 22);
   ctx.lineTo(tx, ty);
   ctx.stroke();
-  setTimeout(() => ctx.clearRect(0, 0, c.width, c.height), 140);
+  laserClearTimer = setTimeout(() => ctx.clearRect(0, 0, c.width, c.height), 140);
 }
 
 function startGame(customPool = null) {
   cancelAnimationFrame(G.raf);
   clearTimeout(G.nextTimer);
   clearBubbles();
+  VoiceSprite.unlock();
+  VoiceSprite.preload();
 
   G.mode = getSel("mode-chips") || "match";
-  G.stageMode = getSel("stage-chips") || "float";
+  G.stageMode = getSel("stage-chips") || "fall";
+  G.speedMul = Number(getSel("speed-chips") || 0.9);
+  G.accel = (getSel("accel-chips") || "on") === "on";
+  G.speedStep = 0;
+  G.pace = G.speedMul;
   G.targetNum = Number(getSel("target-chips") || 4);
   if (customPool && customPool.length) {
     G.pool = [...customPool];
@@ -819,6 +919,7 @@ function startGame(customPool = null) {
   $("result-panel").style.display = "none";
   $("game-wrap").style.display = "block";
   $("pause-overlay").classList.remove("show");
+  syncFxCanvas();
   syncCamStage();
   playBgm();
   nextRound();
@@ -848,22 +949,22 @@ function nextRound() {
     $("prompt-tag").textContent = G.mode === "confuse" ? "😈 易混淆大魔王（看字形找一樣）" : "👀 階段一：找一找一樣的注音！";
     pm.className = "prompt-main huge-bopo";
     pm.textContent = item.s;
-    setTimeout(() => { if (G.running && G.q === item) speakZh(item.say); }, 120);
+    playBopoVoice(item.s, "sym");
   } else if (G.mode === "listen") {
     $("prompt-tag").textContent = "🔊 進階：聽發音 → 射注音";
     pm.className = "prompt-main huge-bopo";
     pm.textContent = "🔊 聽聽看！";
-    setTimeout(() => { if (G.running && G.q === item) speakZh(`${item.say}，${item.word}`); }, 120);
+    playBopoVoice(item.s, "both");
   } else if (G.mode === "word2bopo") {
     $("prompt-tag").textContent = "📖 看詞語 → 射黃色字的注音";
     pm.className = "prompt-main";
     pm.innerHTML = highlightWord(item);
-    setTimeout(() => { if (G.running && G.q === item) speakZh(item.word); }, 120);
+    playBopoVoice(item.s, "word");
   } else {
     $("prompt-tag").textContent = "🔤 看注音 → 射對應詞語";
     pm.className = "prompt-main huge-bopo";
     pm.textContent = item.s;
-    setTimeout(() => { if (G.running && G.q === item) speakZh(item.say); }, 120);
+    playBopoVoice(item.s, "sym");
   }
 
   const confObjs = item.conf.map((sym) => BOPO_LIST.find((b) => b.s === sym)).filter(Boolean);
@@ -871,16 +972,19 @@ function nextRound() {
   const opts = shuffle([item, ...[...confObjs, ...rest].slice(0, G.targetNum - 1)]);
 
   const arena = $("arena");
-  const aw = arena.clientWidth || 720;
-  const ah = arena.clientHeight || 450;
-  G.arenaW = aw;
-  G.arenaH = ah;
+  const aw = G.arenaW || arena.clientWidth || 720;
+  const ah = G.arenaH || arena.clientHeight || 450;
   const pad = HandCam.active ? aw * 0.04 : 12;
   const cols = Math.min(opts.length, aw < 560 ? 2 : 3);
   const cellW = (aw - pad * 2) / cols;
   const slowed = G.slowRounds > 0;
   if (slowed) G.slowRounds -= 1;
+  G.pace = G.accel ? Math.min(3.0, G.speedMul * (1 + G.speedStep * 0.10)) : G.speedMul;
+  const slowMul = slowed ? 0.45 : 1;
+  const baseVy = G.stageMode === "float" ? 0 : Math.max(24, ((ah - 110) * G.pace / 8.5) * slowMul);
 
+  const frag = document.createDocumentFragment();
+  const created = [];
   opts.forEach((opt, i) => {
     const el = document.createElement("button");
     el.type = "button";
@@ -897,24 +1001,28 @@ function nextRound() {
       : -10 - row * 82 - Math.random() * 18;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
-    arena.appendChild(el);
-    const bw = el.offsetWidth || 96;
-    const bh = el.offsetHeight || 58;
-    const baseVy = G.stageMode === "float" ? 0 : (28 * (slowed ? 0.45 : 1));
+    frag.appendChild(el);
     const b = {
-      el, x, y, w: bw, h: bh, baseY: y, phase: Math.random() * Math.PI * 2,
+      el, x, y, w: 96, h: 58, baseY: y, phase: Math.random() * Math.PI * 2,
       vy: baseVy, alive: true, isCorrect: opt.s === item.s, key: i + 1, item: opt
     };
     el.onclick = () => shootBubble(b);
-    G.bubbles.push(b);
+    created.push(b);
   });
+  arena.appendChild(frag);
+  for (const b of created) {
+    b.w = b.el.offsetWidth || 96;
+    b.h = b.el.offsetHeight || 58;
+    G.bubbles.push(b);
+  }
 
-  updateHud();
+  updateHud(slowed);
 }
 
-function updateHud() {
+function updateHud(isSlowed = false) {
   $("hud-hearts").textContent = G.stageMode === "float" ? "🌿 練習" : ("❤".repeat(Math.max(0, G.lives)) + "🖤".repeat(Math.max(0, 3 - Math.min(3, G.lives))));
   $("hud-prog").textContent = `${G.asked}/${G.total}`;
+  $("hud-speed").textContent = G.stageMode === "float" ? "漂浮" : `${G.pace.toFixed(2)}×${isSlowed ? " ❄️" : ""}`;
   $("hud-score").textContent = G.score;
   $("hud-combo").textContent = G.combo;
   refreshWalletBar();
@@ -935,6 +1043,7 @@ function shootBubble(b) {
     b.el.classList.add("hit-ok");
     G.correct += 1;
     G.combo += 1;
+    if (G.accel && G.stageMode === "fall") G.speedStep += 1;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
     const milestone = G.combo % 5 === 0;
     if (milestone) sfx.milestone();
@@ -1029,8 +1138,8 @@ async function endGame() {
   const wrongs = [...G.wrongMap.values()];
   $("btn-retry-wrong").classList.toggle("hidden", wrongs.length === 0);
   $("wrong-wrap").classList.toggle("hidden", wrongs.length === 0);
-  $("wrong-list").innerHTML = wrongs.map((w) => `<div class="wrong-item"><span>${w.s}　${w.word}</span><button class="pill-nav" type="button" data-say="${w.say}，${w.word}">🔊 聽</button></div>`).join("");
-  $("wrong-list").querySelectorAll("[data-say]").forEach((btn) => { btn.onclick = () => speakZh(btn.dataset.say); });
+  $("wrong-list").innerHTML = wrongs.map((w) => `<div class="wrong-item"><span>${w.s}　${w.word}</span><button class="pill-nav" type="button" data-sym="${w.s}">🔊 聽</button></div>`).join("");
+  $("wrong-list").querySelectorAll("[data-sym]").forEach((btn) => { btn.onclick = () => playBopoVoice(btn.dataset.sym, "both"); });
   $("btn-retry-wrong").onclick = () => startGame(wrongs);
 
   const snap = getCurrentState();
@@ -1073,7 +1182,7 @@ $("btn-quit").onclick = () => {
   if (HandCam.active && $("preview-video").srcObject) $("preview-video").play().catch(() => {});
 };
 $("btn-pause-quit").onclick = $("btn-quit").onclick;
-$("btn-replay-voice").onclick = () => { if (G.q) speakZh(G.mode === "bopo2word" ? G.q.say : `${G.q.say}，${G.q.word}`); };
+$("btn-replay-voice").onclick = () => { if (G.q) playBopoVoice(G.q.s, G.mode === "bopo2word" ? "sym" : "both"); };
 
 $("btn-item-hint").onclick = async () => {
   if (!G.running || G.paused || G.locked) return;
@@ -1290,7 +1399,7 @@ function renderRef() {
     </div>`).join("");
   $("ref-grid").querySelectorAll(".ref-card").forEach((card) => {
     card.onclick = () => {
-      speakZh(card.dataset.say);
+      playBopoVoice(card.dataset.s, "both");
       const body = card.querySelector(".ref-body");
       if (body.classList.contains("is-hidden")) { body.classList.remove("is-hidden"); body.textContent = body.dataset.real; }
     };
@@ -1306,22 +1415,22 @@ $("ref-mask-chips").querySelectorAll(".chip").forEach((ch) => {
 });
 
 $("confuse-grid").innerHTML = CONFUSE_PAIRS.map(([a, b, tip]) => {
-  const oa = BOPO_LIST.find((x) => x.s === a), ob = BOPO_LIST.find((x) => x.s === b);
   return `
     <div class="confuse-card">
       <div class="confuse-pair">
-        <button type="button" class="confuse-sym" data-say="${oa.say}，${oa.word}">${a}</button>
+        <button type="button" class="confuse-sym" data-sym="${a}">${a}</button>
         <span style="font-weight:900;color:#e2779f;">VS</span>
-        <button type="button" class="confuse-sym" data-say="${ob.say}，${ob.word}">${b}</button>
+        <button type="button" class="confuse-sym" data-sym="${b}">${b}</button>
       </div>
       <div style="font-size:0.86rem;font-weight:700;color:var(--txt);">${tip}</div>
     </div>`;
 }).join("");
-$("confuse-grid").querySelectorAll("[data-say]").forEach((btn) => { btn.onclick = () => speakZh(btn.dataset.say); });
+$("confuse-grid").querySelectorAll("[data-sym]").forEach((btn) => { btn.onclick = () => playBopoVoice(btn.dataset.sym, "both"); });
 
 renderRef();
 refreshWalletBar();
 initWallet();
+VoiceSprite.preload();
 </script>
 </body>
 </html>
