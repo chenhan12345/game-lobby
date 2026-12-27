@@ -95,3 +95,22 @@ GitHub Pages 預設有 `Cache-Control: max-age=600` 快取。每次修改 `audio
    - `wallet.js` 內 `GAMES_CATALOG` 的遊戲 `url`
    - `index.html`、`periodic-table.html`、`chemical-formula.html` 等頁面中的 `import ... from "./wallet.js?v=..."`、`from "./audio.js?v=..."` 與內頁跳轉連結。
 3. 上線後以 `urllib.request` 搭配 `?t=<timestamp>` 驗證 HTTP 200 與最新標記。
+
+---
+
+## 四、AI 手部體感懸停模式標準（MediaPipe Hands）
+
+未來任何射擊類或選取類遊戲若要導入免觸控體感模式，一律比照 [`periodic-table.html`](./periodic-table.html) 標準實作：
+
+1. **按需延遲載入與隱私**：鎖定 CDN `@mediapipe/hands@0.4.1675469240`，僅於點擊「開啟／測試鏡頭」後動態載入並請求前鏡頭（`480×360`）；影像 100% 在本機端運算、不上傳伺服器，關閉開關或切換分頁立刻呼叫 `track.stop()` 釋放鏡頭。
+2. **🎯 懸停 0.4 秒自動開火**：追蹤食指指尖（Landmark `#8`），採 EMA 平滑濾波（`alpha = 0.38`）；準心以「櫻花粉核心 + 0.4 秒薄荷綠環形進度光圈」繪製，移開目標即重置充能，並全程保留滑鼠、觸控與鍵盤 `1~9` 操作。
+3. **邊緣可達性與三段靈敏度（必備防掉追蹤）**：
+   - 採中央有效操作區映射到全螢幕（手不需伸出肩寬即可掃到最左與最右）：
+     - `low`（大幅揮動）：`mx = 0.15`、`my = 0.14`
+     - `mid`（推薦預設）：`mx = 0.22`、`my = 0.16`（鏡頭中央 **56% 寬**即覆蓋 0%～100% 舞台左右）
+     - `high`（輕擺全圖）：`mx = 0.28`、`my = 0.20`
+   - 預覽框必須繪製同步連動靈敏度的**淡粉色虛線操作框（`#preview-zone`）**，讓學生一眼掌握有效揮動範圍。
+   - MediaPipe 信心門檻設為 **`minDetectionConfidence: 0.5`、`minTrackingConfidence: 0.4`**，減少手靠兩側時斷訊。
+4. **體感目標左右內縮 4%**：開啟體感模式時，生成目標的水平區間左右各保留 `4%` 緩衝距離（`pad = W * 0.04`），不貼死螢幕邊緣。
+5. **圖層 `z-index` 鐵律（避免結算／暫停被畫布擋住）**：
+   - `#bg-video: 1` → `#cv: 2` → `.hud: 5` → `.game-item-bar: 12` → **`.overlay`（結算／暫停遮罩）：`z-index: 25; overflow-y: auto`**；`drawHandCursor()` 必須檢查 `G.running`，結算時不殘留準心。

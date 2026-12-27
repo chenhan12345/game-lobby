@@ -179,7 +179,10 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
 .cam-preview-wrap{display:none;position:relative;width:220px;height:140px;border-radius:12px;overflow:hidden;border:2px solid var(--acc);background:#2b2130;margin-top:10px}
 .cam-preview-wrap.show{display:block}
 #preview-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#preview-zone{position:absolute;left:22%;right:22%;top:16%;bottom:16%;border:2px dashed rgba(245,158,192,.95);border-radius:8px;box-shadow:0 0 0 999px rgba(43,33,48,.22);pointer-events:none}
 #preview-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid #fff;transform:translate(-50%,-50%);display:none;pointer-events:none;box-shadow:0 0 8px rgba(245,158,192,.9)}
+.cam-sens-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+.cam-sens-row .chip{padding:5px 11px;font-size:12.5px}
 #btn-bg-toggle{font-size:12px;font-weight:800;white-space:nowrap}
 
 </style>
@@ -275,12 +278,21 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
      伸出<strong>食指</strong>移動畫面上的櫻花粉準心，快速滑過其他隕石不會誤觸；停在目標上 <strong>0.4 秒</strong>集滿薄荷綠圓環即自動開火。未開鏡頭時亦可隨時用滑鼠、觸控或鍵盤 <code>1~9</code> 射擊。<br>
      <span style="color:var(--mut);font-size:12px">※ 純前端瀏覽器本機 WebGL 運算，影像絕不上傳任何伺服器；關閉開關或切換分頁會立即釋放鏡頭。</span>
     </div>
+    <div class="cam-sens-row">
+     <span style="font-weight:800;color:var(--mut)">靈敏度：</span>
+     <div class="chips" id="cam-sens">
+      <button class="chip" type="button" data-sens="low" onclick="setCamSens('low')">低（大幅揮動）</button>
+      <button class="chip on" type="button" data-sens="mid" onclick="setCamSens('mid')">中（推薦）</button>
+      <button class="chip" type="button" data-sens="high" onclick="setCamSens('high')">高（輕擺全圖）</button>
+     </div>
+    </div>
     <div class="row">
      <button class="btn" id="btn-cam-toggle" type="button" onclick="toggleCamera()">📷 開啟／測試鏡頭</button>
      <button class="btn g gi-hidden" id="btn-cam-bg-setup" type="button" onclick="toggleCamBg()">👁️ 鏡頭背景：開</button>
     </div>
     <div class="cam-preview-wrap" id="cam-preview-wrap">
      <video id="preview-video" playsinline muted autoplay></video>
+     <div id="preview-zone"></div>
      <div id="preview-dot"></div>
     </div>
    </div>
@@ -515,14 +527,14 @@ function newRound(){
  document.getElementById('hudP').textContent=T[1];
  const n=G.numSet==='auto'?Math.min(12,4+Math.floor(G.combo/2)):+G.numSet;G.n=n;
  const opts=shuffle([z,...hardDistractors(z,n-1)]);
- const cols=Math.min(n,W<600?4:6),rows=Math.ceil(n/cols),lane=W/cols,r=Math.min(46,lane*.36);
+ const cols=Math.min(n,W<600?4:6),rows=Math.ceil(n/cols),pad=(typeof HandCam!=='undefined'&&HandCam.active)?W*0.04:0,lane=(W-pad*2)/cols,r=Math.min(46,lane*.36);
  G.pace=Math.min(3.5,G.speedMul*(1+(G.speedStep||0)*.12));G.maxPace=Math.max(G.maxPace,G.pace);
  document.getElementById('hudSpeed').textContent=`⚡ ${G.pace.toFixed(2)}×${G.pace>=3.5?'・極限':''}`;
  renderGameStats();
  const hud=document.querySelector('.hud').getBoundingClientRect(), top=cv.getBoundingClientRect().top;
  const y0=Math.min(H-140,hud.bottom-top+r+12);
  const slowMul=(G.slowRounds>0)?0.45:1;if(G.slowRounds>0)G.slowRounds--;const v=(H-80-y0)*G.pace/7*(1+.25*(Math.ceil(n/Math.min(n,W<600?4:6))-1))*slowMul;if(window.WalletBridge)window.WalletBridge.refreshBar();
- G.meteors=opts.map((oz,i)=>({z:oz,label:type==='s2n'?NAME[oz]:S(oz),x:lane*(i%cols+.5)+(Math.random()-.5)*lane*.25,y:y0-Math.floor(i/cols)*r*2.8-Math.random()*r*.6,r,vy:v,alive:true,lane:i,rot:Math.random()*6,hl:0,seed:Math.random()}));
+ G.meteors=opts.map((oz,i)=>({z:oz,label:type==='s2n'?NAME[oz]:S(oz),x:pad+lane*(i%cols+.5)+(Math.random()-.5)*lane*(pad?0.22:0.25),y:y0-Math.floor(i/cols)*r*2.8-Math.random()*r*.6,r,vy:v,alive:true,lane:i,rot:Math.random()*6,hl:0,seed:Math.random()}));
  G.lock=false;G.delay=0;G.elapsed=0;
 }
 function shoot(m){
@@ -775,7 +787,17 @@ function gradeFill(){
 /* ================= AI 手部體感懸停模式（MediaPipe Hands） ================= */
 const HAND_CDN_VER='0.4.1675469240';
 const HOVER_FIRE_SEC=0.4;
-const HandCam={active:false,loading:false,bgOn:true,stream:null,hands:null,scriptReady:false,sending:false,raf:0,seen:false,nx:0.5,ny:0.5,target:null,hover:0,lastSeenAt:0};
+const HAND_SENS={low:{mx:0.15,my:0.14},mid:{mx:0.22,my:0.16},high:{mx:0.28,my:0.20}};
+const HandCam={active:false,loading:false,bgOn:true,sens:'mid',stream:null,hands:null,scriptReady:false,sending:false,raf:0,seen:false,nx:0.5,ny:0.5,target:null,hover:0,lastSeenAt:0};
+
+function setCamSens(level){
+ if(!HAND_SENS[level])return;
+ HandCam.sens=level;
+ document.querySelectorAll('#cam-sens .chip').forEach(c=>c.classList.toggle('on',c.dataset.sens===level));
+ const z=document.getElementById('preview-zone');
+ const {mx,my}=HAND_SENS[level];
+ if(z){z.style.left=`${mx*100}%`;z.style.right=`${mx*100}%`;z.style.top=`${my*100}%`;z.style.bottom=`${my*100}%`;}
+}
 
 function setCamStatus(text,cls){
  const el=document.getElementById('cam-status');
@@ -814,8 +836,9 @@ function onHandResults(res){
  }
  const rawX=1-lm[8].x;
  const rawY=lm[8].y;
- const mapX=Math.max(0,Math.min(1,(rawX-0.12)/0.76));
- const mapY=Math.max(0,Math.min(1,(rawY-0.12)/0.76));
+ const {mx,my}=HAND_SENS[HandCam.sens]||HAND_SENS.mid;
+ const mapX=Math.max(0,Math.min(1,(rawX-mx)/(1-2*mx)));
+ const mapY=Math.max(0,Math.min(1,(rawY-my)/(1-2*my)));
  const a=0.38;
  HandCam.nx=HandCam.seen?(HandCam.nx*(1-a)+mapX*a):mapX;
  HandCam.ny=HandCam.seen?(HandCam.ny*(1-a)+mapY*a):mapY;
@@ -855,7 +878,7 @@ async function startCamera(){
   if(bv){bv.srcObject=stream;await bv.play().catch(()=>{});}
   if(!HandCam.hands){
    HandCam.hands=new window.Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}`});
-   HandCam.hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.6,minTrackingConfidence:0.55});
+   HandCam.hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.5,minTrackingConfidence:0.4});
    HandCam.hands.onResults(onHandResults);
   }
   HandCam.active=true;
@@ -961,7 +984,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227g";
+} from "./wallet.js?v=20261227h";
 import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };
