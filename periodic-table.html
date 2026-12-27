@@ -163,6 +163,24 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
 .gi-tag.ice{background:#bae6fd;color:#0c4a6e}
 .wallet-reward-box{margin:8px 0 4px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#fef9c3,#fde68a);border:1.5px solid #f59e0b;color:#78350f;font-weight:800;font-size:15px}
 .gi-hidden{display:none!important}
+/* === AI 手部體感懸停模式（MediaPipe Hands） === */
+#cv{position:relative;z-index:2}
+.hud{z-index:5}
+#bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.34;pointer-events:none;display:none;z-index:1}
+#bg-video.show{display:block}
+.cam-card{background:#fff0f5;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:6px}
+.cam-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cam-title{font-weight:900;font-size:15px;color:#e2779f}
+.cam-badge{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:#f8fafc;color:var(--mut);border:1px solid var(--line)}
+.cam-badge.loading{background:#fef9c3;color:#854d0e;border-color:#fde047}
+.cam-badge.ready{background:#dff6ea;color:#166534;border-color:var(--ok)}
+.cam-badge.error{background:#ffe1e7;color:#9f1239;border-color:var(--bad)}
+.cam-desc{font-size:13px;color:var(--txt);line-height:1.65;margin-bottom:10px}
+.cam-preview-wrap{display:none;position:relative;width:220px;height:140px;border-radius:12px;overflow:hidden;border:2px solid var(--acc);background:#2b2130;margin-top:10px}
+.cam-preview-wrap.show{display:block}
+#preview-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#preview-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid #fff;transform:translate(-50%,-50%);display:none;pointer-events:none;box-shadow:0 0 8px rgba(245,158,192,.9)}
+#btn-bg-toggle{font-size:12px;font-weight:800;white-space:nowrap}
 
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"元素週期表練功坊 - Kuse AI","description":"元素週期表練功坊","url":"https://pages.kusesite.com/wt6ow47arp6v","author":{"@type":"Organization","name":"Kuse AI"},"publisher":{"@type":"Organization","name":"Kuse AI","url":"https://www.kuse.ai"},"inLanguage":"en","alternateName":"元素週期表練功坊"}</script></head>
@@ -248,14 +266,33 @@ input[type=text]{background:#fff;border:1px solid var(--line);color:var(--txt);b
    <span class="note">操作：滑鼠／手指點擊隕石射擊，或按鍵盤數字鍵（目標 9 個以內）。干擾選項會優先挑同一段、字首相同或同為金屬／非金屬的元素，比較容易混淆。生命 ❤×3，正確答案掉到警戒線也會扣血。</span></div>
    <div class="note">⚡ 每答對一題就會加速，直到達到速度上限；每 5 連擊加 100 分。答錯或漏答連擊歸零，但不會降速（維持目前速度）。</div>
    <div class="note" id="bestNote"></div>
+   <div class="cam-card">
+    <div class="cam-header">
+     <div class="cam-title">📷 AI 手部體感模式（🎯 懸停 0.4 秒自動開火）</div>
+     <span class="cam-badge" id="cam-status">未開啟</span>
+    </div>
+    <div class="cam-desc">
+     伸出<strong>食指</strong>移動畫面上的櫻花粉準心，快速滑過其他隕石不會誤觸；停在目標上 <strong>0.4 秒</strong>集滿薄荷綠圓環即自動開火。未開鏡頭時亦可隨時用滑鼠、觸控或鍵盤 <code>1~9</code> 射擊。<br>
+     <span style="color:var(--mut);font-size:12px">※ 純前端瀏覽器本機 WebGL 運算，影像絕不上傳任何伺服器；關閉開關或切換分頁會立即釋放鏡頭。</span>
+    </div>
+    <div class="row">
+     <button class="btn" id="btn-cam-toggle" type="button" onclick="toggleCamera()">📷 開啟／測試鏡頭</button>
+     <button class="btn g gi-hidden" id="btn-cam-bg-setup" type="button" onclick="toggleCamBg()">👁️ 鏡頭背景：開</button>
+    </div>
+    <div class="cam-preview-wrap" id="cam-preview-wrap">
+     <video id="preview-video" playsinline muted autoplay></video>
+     <div id="preview-dot"></div>
+    </div>
+   </div>
   </div>
  </div>
  <div id="gameStage">
+  <video id="bg-video" playsinline muted autoplay></video>
   <canvas id="cv"></canvas>
   <div class="hud">
    <div class="box" id="hudL"><span id="hudStats">❤❤❤</span><span id="hudSpeed"></span></div>
    <div class="box q"><div class="t" id="hudT"></div><div class="p" id="hudP"></div></div>
-   <div class="r"><button onclick="togglePause()">⏸</button><button onclick="quitGame()">✕</button></div>
+   <div class="r"><button id="btn-bg-toggle" class="gi-hidden" type="button" title="切換鏡頭背景" onclick="toggleCamBg()">👁️ 鏡頭：開</button><button onclick="togglePause()">⏸</button><button onclick="quitGame()">✕</button></div>
   </div>
   <div class="game-item-bar" id="gameItemBar">
     <button class="gi-btn gi-hidden" id="giHint" type="button" onclick="window.WalletBridge&&window.WalletBridge.useHint()">🔍 提示卡 ×<span id="giHintCnt">0</span></button>
@@ -381,7 +418,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 /* ================= NAV ================= */
 function go(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(v!=='game'&&G.running)quitGame(); if(v==='learn')renderLearn(); if(v==='game')showBest(); window.scrollTo(0,0);}
+ if(v!=='game'&&G.running)quitGame(); if(v!=='game'&&typeof HandCam!=='undefined'&&HandCam.active)stopCamera(); if(v==='learn')renderLearn(); if(v==='game')showBest(); window.scrollTo(0,0);}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 /* segment info on home */
@@ -455,7 +492,7 @@ function startGame(customPool){
  G.meteors=[];G.parts=[];G.lasers=[];G.floats=[];G.lock=false;G.aim=-Math.PI/2;G.shake=0;G.slowRounds=0;G.doublePts=false;
  document.getElementById('gameSetup').style.display='none';document.getElementById('gameStage').style.display='block';
  document.getElementById('gOver').style.display='none';
- resize();newRound();if(window.WalletBridge)window.WalletBridge.refreshBar();if(window.GameAudio)window.GameAudio.playBgm();G.last=performance.now();G.raf=requestAnimationFrame(loop);
+ resize();if(typeof syncCamStage==='function')syncCamStage();newRound();if(window.WalletBridge)window.WalletBridge.refreshBar();if(window.GameAudio)window.GameAudio.playBgm();G.last=performance.now();G.raf=requestAnimationFrame(loop);
 }
 function pickTarget(){ // weight wrong ones higher, avoid immediate repeat
  const arr=[];G.pool.forEach(z=>{const w=1+(G.weight[z]||0)*2;if(z!==G.prev)for(let i=0;i<w;i++)arr.push(z)});
@@ -544,13 +581,19 @@ function update(dt){
  G.lasers.forEach(l=>l.t-=dt);G.lasers=G.lasers.filter(l=>l.t>0);
  G.floats.forEach(f=>{f.t-=dt;if(!f.big)f.y-=40*dt});G.floats=G.floats.filter(f=>f.t>0);
  if(G.shake>0)G.shake-=dt;
+ if(typeof updateHandAim==='function')updateHandAim(dt);
 }
 function renderGameStats(){
  document.getElementById('hudStats').innerHTML=`${'❤'.repeat(Math.max(0,G.lives))}${'🖤'.repeat(Math.max(0,3-G.lives))}<br>分數 <b style="color:#e0a520">${G.score}</b>　連擊 <b style="color:#e2779f">${G.combo}</b>`;
 }
 function draw(){
  ctx.save();if(G.shake>0)ctx.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
- {const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f6ecff');bg.addColorStop(.55,'#ffeef5');bg.addColorStop(1,'#eaf7ff');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);}
+ if(typeof HandCam!=='undefined'&&HandCam.active&&HandCam.bgOn){
+  ctx.clearRect(-20,-20,W+40,H+40);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'rgba(246,236,255,.58)');bg.addColorStop(.55,'rgba(255,238,245,.58)');bg.addColorStop(1,'rgba(234,247,255,.58)');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
+ }else{
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f6ecff');bg.addColorStop(.55,'#ffeef5');bg.addColorStop(1,'#eaf7ff');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
+ }
  stars.forEach((s,i)=>{ctx.fillStyle=['#f9c6d8','#c9e0fb','#cdeedd','#fbe6a8','#e2d2f7'][i%5];ctx.beginPath();ctx.arc(s.x,s.y,s.s*1.6,0,7);ctx.fill()});
  // danger line
  ctx.strokeStyle='rgba(238,127,147,.5)';ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(0,H-80);ctx.lineTo(W,H-80);ctx.stroke();ctx.setLineDash([]);
@@ -569,6 +612,7 @@ function draw(){
   ctx.fillStyle=c[1];ctx.beginPath();ctx.ellipse(0,-r*.02,r*1.02,r*.1,0,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-r*.35,-r*.5,r*.28,r*.1,-.3,0,7);ctx.fill();
   ctx.lineWidth=m.hl?4:2;ctx.strokeStyle=m.hl?(Math.floor(m.hl*6)%2?'#4fb98e':'#fff'):'rgba(91,71,96,.18)';ctx.beginPath();ctx.ellipse(0,0,r*1.1,r*.8,0,0,7);ctx.stroke();
+  if(typeof HandCam!=='undefined'&&HandCam.active&&HandCam.target===m){ctx.lineWidth=4.5;ctx.strokeStyle='#4fb98e';ctx.beginPath();ctx.ellipse(0,0,r*1.18,r*.88,0,0,7);ctx.stroke();}
   ctx.rotate(-wob);}
   ctx.fillStyle='#5b4760';ctx.font=`900 ${m.label.length>1&&G.q.type==='s2n'?m.r*.8:m.r*.75}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.label,0,2);
   ctx.fillStyle='#a28aa8';ctx.font='700 14px sans-serif';if(G.n<=9)ctx.fillText(m.lane+1,0,m.r+18);
@@ -583,6 +627,7 @@ function draw(){
  // floats
  G.floats.forEach(f=>{ctx.globalAlpha=Math.min(1,f.t*1.5);ctx.fillStyle=f.c;ctx.textAlign='center';ctx.font=f.big?'900 34px "Noto Sans TC",sans-serif':'800 20px "Noto Sans TC",sans-serif';
   if(f.big){ctx.fillStyle='rgba(255,255,255,.92)';const panel=Math.min(W-16,460);ctx.fillRect((W-panel)/2,f.y-34,panel,56);ctx.fillStyle=f.c}ctx.fillText(f.txt,f.x,f.y,f.big?Math.min(W-28,440):undefined)});ctx.globalAlpha=1;
+ if(typeof drawHandCursor==='function')drawHandCursor();
  ctx.restore();
 }
 function endGame(){
@@ -727,6 +772,171 @@ function gradeFill(){
  r.scrollIntoView({behavior:'smooth'});
 }
 
+/* ================= AI 手部體感懸停模式（MediaPipe Hands） ================= */
+const HAND_CDN_VER='0.4.1675469240';
+const HOVER_FIRE_SEC=0.4;
+const HandCam={active:false,loading:false,bgOn:true,stream:null,hands:null,scriptReady:false,sending:false,raf:0,seen:false,nx:0.5,ny:0.5,target:null,hover:0,lastSeenAt:0};
+
+function setCamStatus(text,cls){
+ const el=document.getElementById('cam-status');
+ if(!el)return;
+ el.textContent=text;
+ el.className='cam-badge'+(cls?' '+cls:'');
+}
+function syncCamStage(){
+ const bg=document.getElementById('bg-video');
+ const btnG=document.getElementById('btn-bg-toggle');
+ const btnS=document.getElementById('btn-cam-bg-setup');
+ if(bg)bg.classList.toggle('show',HandCam.active&&HandCam.bgOn);
+ if(btnG){btnG.classList.toggle('gi-hidden',!HandCam.active);btnG.textContent=HandCam.bgOn?'👁️ 鏡頭：開':'👁️ 鏡頭：關';}
+ if(btnS){btnS.classList.toggle('gi-hidden',!HandCam.active);btnS.textContent=HandCam.bgOn?'👁️ 鏡頭背景：開':'👁️ 鏡頭背景：關';}
+}
+function toggleCamBg(){HandCam.bgOn=!HandCam.bgOn;syncCamStage();}
+
+function loadMediaPipeHands(){
+ if(HandCam.scriptReady||window.Hands){HandCam.scriptReady=true;return Promise.resolve();}
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src=`https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/hands.js`;
+  s.crossOrigin='anonymous';
+  s.onload=()=>{HandCam.scriptReady=true;resolve();};
+  s.onerror=()=>reject(new Error('無法載入 MediaPipe Hands 模型'));
+  document.head.appendChild(s);
+ });
+}
+function onHandResults(res){
+ const dot=document.getElementById('preview-dot');
+ const lm=res&&res.multiHandLandmarks&&res.multiHandLandmarks[0];
+ if(!lm||!lm[8]){
+  HandCam.seen=false;
+  if(dot)dot.style.display='none';
+  return;
+ }
+ const rawX=1-lm[8].x;
+ const rawY=lm[8].y;
+ const mapX=Math.max(0,Math.min(1,(rawX-0.12)/0.76));
+ const mapY=Math.max(0,Math.min(1,(rawY-0.12)/0.76));
+ const a=0.38;
+ HandCam.nx=HandCam.seen?(HandCam.nx*(1-a)+mapX*a):mapX;
+ HandCam.ny=HandCam.seen?(HandCam.ny*(1-a)+mapY*a):mapY;
+ HandCam.seen=true;
+ HandCam.lastSeenAt=performance.now();
+ if(dot){dot.style.display='block';dot.style.left=`${rawX*100}%`;dot.style.top=`${rawY*100}%`;}
+}
+async function handDetectLoop(){
+ if(!HandCam.active)return;
+ const v=document.getElementById('preview-video');
+ if(v&&v.readyState>=2&&!HandCam.sending&&HandCam.hands){
+  HandCam.sending=true;
+  try{await HandCam.hands.send({image:v});}catch{}
+  HandCam.sending=false;
+ }
+ HandCam.raf=requestAnimationFrame(handDetectLoop);
+}
+async function startCamera(){
+ if(HandCam.active||HandCam.loading)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  setCamStatus('裝置不支援鏡頭','error');
+  alert('此裝置或瀏覽器不支援前鏡頭，仍可使用滑鼠、觸控或鍵盤 1~9 射擊喔！');
+  return;
+ }
+ HandCam.loading=true;
+ const btn=document.getElementById('btn-cam-toggle');
+ if(btn)btn.disabled=true;
+ setCamStatus('載入 AI 模型中...','loading');
+ try{
+  await loadMediaPipeHands();
+  setCamStatus('等待鏡頭權限...','loading');
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+  HandCam.stream=stream;
+  const pv=document.getElementById('preview-video');
+  const bv=document.getElementById('bg-video');
+  if(pv){pv.srcObject=stream;await pv.play().catch(()=>{});}
+  if(bv){bv.srcObject=stream;await bv.play().catch(()=>{});}
+  if(!HandCam.hands){
+   HandCam.hands=new window.Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}`});
+   HandCam.hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.6,minTrackingConfidence:0.55});
+   HandCam.hands.onResults(onHandResults);
+  }
+  HandCam.active=true;
+  HandCam.seen=false;
+  HandCam.target=null;
+  HandCam.hover=0;
+  document.getElementById('cam-preview-wrap')?.classList.add('show');
+  if(btn)btn.textContent='⏹ 關閉鏡頭';
+  setCamStatus('體感就緒（懸停 0.4s 開火）','ready');
+  syncCamStage();
+  HandCam.raf=requestAnimationFrame(handDetectLoop);
+ }catch(err){
+  stopCamera();
+  setCamStatus('未開啟（已退回點擊模式）','error');
+  const msg=(err&&err.name==='NotAllowedError')?'您已拒絕攝影機權限，可放心繼續使用滑鼠、觸控或鍵盤 1~9 射擊！':'目前無法啟動鏡頭（'+((err&&err.message)||'未知錯誤')+'），已自動保留點擊／鍵盤模式。';
+  alert(msg);
+ }finally{
+  HandCam.loading=false;
+  if(btn)btn.disabled=false;
+ }
+}
+function stopCamera(){
+ HandCam.active=false;
+ HandCam.seen=false;
+ HandCam.target=null;
+ HandCam.hover=0;
+ if(HandCam.raf){cancelAnimationFrame(HandCam.raf);HandCam.raf=0;}
+ if(HandCam.stream){HandCam.stream.getTracks().forEach(t=>t.stop());HandCam.stream=null;}
+ const pv=document.getElementById('preview-video');
+ const bv=document.getElementById('bg-video');
+ if(pv)pv.srcObject=null;
+ if(bv)bv.srcObject=null;
+ document.getElementById('cam-preview-wrap')?.classList.remove('show');
+ const dot=document.getElementById('preview-dot');
+ if(dot)dot.style.display='none';
+ const btn=document.getElementById('btn-cam-toggle');
+ if(btn)btn.textContent='📷 開啟／測試鏡頭';
+ setCamStatus('未開啟','');
+ syncCamStage();
+}
+function toggleCamera(){if(HandCam.active)stopCamera();else startCamera();}
+
+function updateHandAim(dt){
+ if(!HandCam.active||!HandCam.seen||G.lock||G.paused){HandCam.target=null;HandCam.hover=0;return;}
+ if(performance.now()-HandCam.lastSeenAt>400){HandCam.seen=false;HandCam.target=null;HandCam.hover=0;return;}
+ const hx=HandCam.nx*W,hy=HandCam.ny*H;
+ G.aim=Math.atan2(hy-(H-40),hx-W/2);
+ let best=null,bd=1e9;
+ G.meteors.forEach(m=>{if(!m.alive)return;const d=Math.hypot(m.x-hx,m.y-hy);if(d<m.r+24&&d<bd){bd=d;best=m;}});
+ if(!best){HandCam.target=null;HandCam.hover=0;return;}
+ if(HandCam.target===best){
+  HandCam.hover+=dt;
+  if(HandCam.hover>=HOVER_FIRE_SEC){
+   HandCam.hover=0;
+   HandCam.target=null;
+   shoot(best);
+  }
+ }else{
+  HandCam.target=best;
+  HandCam.hover=0;
+ }
+}
+function drawHandCursor(){
+ if(!HandCam.active||!HandCam.seen)return;
+ const hx=HandCam.nx*W,hy=HandCam.ny*H;
+ const pct=HandCam.target?Math.min(1,HandCam.hover/HOVER_FIRE_SEC):0;
+ ctx.save();
+ // 外圈底環
+ ctx.beginPath();ctx.arc(hx,hy,26,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=6;ctx.stroke();
+ ctx.beginPath();ctx.arc(hx,hy,26,0,Math.PI*2);ctx.strokeStyle='rgba(245,158,192,.65)';ctx.lineWidth=3;ctx.stroke();
+ // 0.4s 薄荷綠充能進度環
+ if(pct>0){
+  ctx.beginPath();ctx.arc(hx,hy,26,-Math.PI/2,-Math.PI/2+Math.PI*2*pct);
+  ctx.strokeStyle='#4fb98e';ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+ }
+ // 櫻花粉準心圓點
+ ctx.beginPath();ctx.arc(hx,hy,7,0,Math.PI*2);ctx.fillStyle='#f59ec0';ctx.fill();
+ ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+ ctx.restore();
+}
+
 go('home');
 </script>
 <footer class="noprint" style="text-align:center;padding:18px 16px 28px;color:#7b6d8a;font-size:13px;line-height:1.8;">
@@ -751,7 +961,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227d";
+} from "./wallet.js?v=20261227f";
 import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };
