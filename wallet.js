@@ -74,10 +74,10 @@ export const SHOP_CATALOG = [
     id: "double_points",
     name: "雙倍點數卡",
     icon: "⚡",
-    price: 35,
+    price: 30,
     category: "universal",
     type: "consumable",
-    desc: "本局結算獲得的銀行點數 ×2（上限同步提升為 160 點），高分衝刺必備！"
+    desc: "本局結算獲得的銀行點數 ×2（上限同步提升為 60 點），高分衝刺必備！"
   },
 
   // ---- 🎮 遊戲專屬道具：元素週期表練功坊 ----
@@ -95,7 +95,7 @@ export const SHOP_CATALOG = [
     id: "extra_life",
     name: "射擊回復愛心卡",
     icon: "❤️",
-    price: 40,
+    price: 35,
     category: "game_specific",
     gameId: "periodic_table",
     type: "consumable",
@@ -107,7 +107,7 @@ export const SHOP_CATALOG = [
     id: "pet_cat",
     name: "橘貓助教",
     icon: "🐱",
-    price: 120,
+    price: 160,
     category: "avatar",
     slot: "pet",
     type: "permanent",
@@ -117,7 +117,7 @@ export const SHOP_CATALOG = [
     id: "pet_rabbit",
     name: "實驗兔寶",
     icon: "🐰",
-    price: 130,
+    price: 170,
     category: "avatar",
     slot: "pet",
     type: "permanent",
@@ -127,7 +127,7 @@ export const SHOP_CATALOG = [
     id: "pet_shiba",
     name: "柴犬隊長",
     icon: "🐶",
-    price: 140,
+    price: 180,
     category: "avatar",
     slot: "pet",
     type: "permanent",
@@ -137,7 +137,7 @@ export const SHOP_CATALOG = [
     id: "pet_owl",
     name: "智慧貓頭鷹",
     icon: "🦉",
-    price: 160,
+    price: 200,
     category: "avatar",
     slot: "pet",
     type: "permanent",
@@ -147,7 +147,7 @@ export const SHOP_CATALOG = [
     id: "pet_robot",
     name: "AI 漂浮小機",
     icon: "🤖",
-    price: 180,
+    price: 220,
     category: "avatar",
     slot: "pet",
     type: "permanent",
@@ -169,7 +169,7 @@ export const SHOP_CATALOG = [
     id: "hat_wizard",
     name: "煉金巫師帽",
     icon: "🧙‍♂️",
-    price: 120,
+    price: 110,
     category: "avatar",
     slot: "hat",
     type: "permanent",
@@ -201,7 +201,7 @@ export const SHOP_CATALOG = [
     id: "outfit_astro",
     name: "太空探索服",
     icon: "🧑‍🚀",
-    price: 180,
+    price: 160,
     category: "avatar",
     slot: "outfit",
     type: "permanent",
@@ -223,7 +223,7 @@ export const SHOP_CATALOG = [
     id: "acc_star",
     name: "星星墨鏡",
     icon: "🕶️",
-    price: 90,
+    price: 80,
     category: "avatar",
     slot: "accessory",
     type: "permanent",
@@ -235,7 +235,7 @@ export const SHOP_CATALOG = [
     id: "bg_lab",
     name: "彩虹燒瓶實驗室",
     icon: "🧪",
-    price: 100,
+    price: 90,
     category: "avatar",
     slot: "bg",
     type: "permanent",
@@ -257,7 +257,7 @@ export const SHOP_CATALOG = [
     id: "frame_gold",
     name: "黃金榮耀頭像框",
     icon: "✨",
-    price: 150,
+    price: 160,
     category: "avatar",
     slot: "frame",
     type: "permanent",
@@ -269,7 +269,7 @@ export const SHOP_CATALOG = [
     id: "homework_pass",
     name: "免作業券",
     icon: "🎫",
-    price: 400,
+    price: 240,
     category: "reward",
     type: "reward",
     desc: "實體課堂兌換券，於背包中由老師輸入核銷碼扣除（限當面兌換）。"
@@ -282,15 +282,15 @@ export const GAME_MAP = Object.fromEntries(GAMES_CATALOG.map((g) => [g.id, g]));
 /* =========================================================================
    3. 跨遊戲統一「點數經濟平衡公式」
    ========================================================================= */
-export const STARTING_POINTS = 50;
-export const SINGLE_ROUND_BASE_CAP = 80;
+export const STARTING_POINTS = 10;
+export const SINGLE_ROUND_BASE_CAP = 30;
 
 export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleActive = false } = {}) {
   const safeCorrect = Math.max(0, Math.floor(Number(correct) || 0));
   const safeTotal = Math.max(safeCorrect, Math.floor(Number(total) || 0));
   const safeCombo = Math.max(0, Math.floor(Number(maxCombo) || 0));
 
-  if (safeCorrect < 3) {
+  if (safeCorrect < 5 || (safeTotal > 0 && safeCorrect / safeTotal < 0.6)) {
     return {
       points: 0,
       base: 0,
@@ -299,13 +299,13 @@ export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleAct
       raw: 0,
       capped: false,
       multiplier: doubleActive ? 2 : 1,
-      reason: "單局至少答對 3 題才發放點數"
+      reason: "單局需至少答對 5 題且正確率達 60% 以上才發放點數"
     };
   }
 
-  const base = safeCorrect * 2;
-  const comboBonus = Math.floor(safeCombo / 5) * 5;
-  const accBonus = safeTotal >= 10 && safeCorrect / safeTotal >= 0.85 ? 10 : 0;
+  const base = safeCorrect * 1;
+  const comboBonus = Math.floor(safeCombo / 10) * 3;
+  const accBonus = safeTotal >= 15 && safeCorrect / safeTotal >= 0.9 ? 5 : 0;
   const sum = base + comboBonus + accBonus;
   const capped = sum > SINGLE_ROUND_BASE_CAP;
   const raw = Math.min(SINGLE_ROUND_BASE_CAP, sum);
@@ -1042,7 +1042,7 @@ export async function updateHighScore(gameId, score, extra = {}) {
 export async function resetDemoProfile() {
   if (mode !== "local") return { ok: false, message: "僅本機體驗模式支援重置" };
   saveLocalProfile(defaultProfile());
-  return { ok: true, message: "已重置本機體驗資料（回到 50 點）" };
+  return { ok: true, message: "已重置本機體驗資料（回到 10 點）" };
 }
 
 /* =========================================================================
