@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏫 課堂點數銀行與道具大廳｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="peach"] {
+      --bg: #fff5f8; --surface: #ffffff; --surface-2: #ffedf3; --border: #fbcfe8;
+      --text: #500724; --muted: #8c4f69; --primary: #ec4899; --primary-hover: #db2777; --primary-soft: #fce7f3;
+      --shadow: 0 6px 24px rgba(219, 39, 119, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      border-radius: 10px; padding: 7px 13px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 18px 0 10px; font-size: 1.06rem; color: var(--primary-hover); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin: 14px 0; }
+    .step-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .step-num {
+      display: inline-flex; width: 24px; height: 24px; border-radius: 999px;
+      background: var(--primary); color: #fff; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800; margin-right: 6px;
+    }
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 12px 0;
+    }
+    .g-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: center;
+    }
+    .g-card img { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto 6px; }
+    .g-card strong { display: block; font-size: 0.94rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    .callout {
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>📖 課堂點數銀行與道具大廳｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="selTheme" title="切換配色">
+        <option value="purple">🎨 馬卡龍紫</option>
+        <option value="blue">🎨 晴空藍</option>
+        <option value="mint">🎨 薄荷綠</option>
+        <option value="peach">🎨 蜜桃粉</option>
+        <option value="warm">🎨 護眼暖米</option>
+      </select>
+      <button type="button" onclick="window.print()">🖨️ 列印／存成 PDF</button>
+      <a href="./periodic-table-guide.html">🧪 遊戲說明書</a>
+      <a href="https://chenhan12345.github.io/">🏠 工具站首頁</a>
+      <a class="btn-primary" href="./index.html">← 返回點數大廳</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🏫 課堂點數銀行與道具大廳</h1>
+      <p>跨遊戲共用點數錢包、四大分類商店、可愛 Q 版男女學生換裝與 5 隻寵物夥伴，所有遊戲進度與道具即時雲端同步（Firebase Spark 方案）。</p>
+    </section>
+
+    <section class="card">
+      <h2>🚀 一、學生 4 步驟快速上手</h2>
+      <div class="steps">
+        <div class="step-box"><span class="step-num">1</span><strong>Google 登入</strong><br />使用學校或個人 Google 帳號登入，自動建立專屬雲端存檔，新手贈送 <code>10 點</code>。</div>
+        <div class="step-box"><span class="step-num">2</span><strong>免費挑角色</strong><br />在角色展示台隨時免費切換 <strong>陽光男學生</strong> 或 <strong>活力女學生</strong>。</div>
+        <div class="step-box"><span class="step-num">3</span><strong>玩遊戲賺點數</strong><br />從「遊戲傳送門」進入《元素週期表練功坊》射擊答題，結算自動存進點數銀行。</div>
+        <div class="step-box"><span class="step-num">4</span><strong>買道具與換裝</strong><br />回到大廳商店買實戰道具帶回遊戲用，或解鎖可愛寵物、服裝與免作業券！</div>
+      </div>
+
+      <h3>免費基底角色預覽</h3>
+      <div class="gallery" style="grid-template-columns:repeat(auto-fit,minmax(180px,240px));">
+        <div class="g-card">
+          <img src="./img-boy.webp" alt="陽光男學生" />
+          <strong>👦 陽光男學生</strong>
+          <span class="price">免費切換</span>
+          <p>清爽短髮＋校園制服，可自由疊加頭飾、護目鏡與寵物。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-girl.webp" alt="活力女學生" />
+          <strong>👧 活力女學生</strong>
+          <span class="price">免費切換</span>
+          <p>可愛鮑伯頭＋蝴蝶結制服，支援全部外觀與寵物夥伴。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>💰 二、跨遊戲點數經濟平衡公式</h2>
+      <p>所有遊戲共用同一套獎勵計算公式，防止亂猜洗分，也讓學生認真玩 <strong>約 10 局</strong> 就能兌換 1 隻可愛寵物或 1 張免作業券！</p>
+      <table>
+        <thead><tr><th>項目</th><th>規則說明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>新手起始點數</strong></td><td><code>10 點</code>（需先挑戰遊戲累積點數）</td></tr>
+          <tr><td><strong>發放門檻</strong></td><td>單局需 <strong>答對 ≥ 5 題</strong> 且 <strong>正確率 ≥ 60%</strong> 才發放點數</td></tr>
+          <tr><td><strong>基礎答對</strong></td><td>每答對 1 題 <code>+1 點</code></td></tr>
+          <tr><td><strong>連擊加碼</strong></td><td>最高連擊每滿 10 連擊，額外 <code>+3 點</code></td></tr>
+          <tr><td><strong>高正確率加碼</strong></td><td>作答滿 15 題且正確率 ≥ 90%，額外 <code>+5 點</code></td></tr>
+          <tr><td><strong>單局上限</strong></td><td>一般最高 <code>30 點</code>（使用 <strong>⚡ 雙倍點數卡</strong> 最高 <code>60 點</code>）</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>💡 實算範例：</strong><br />
+        • 10 題答對 5 題（50%，亂猜）→ <strong>0 點</strong><br />
+        • 10 題答對 8 題（80%，5 連擊）→ <strong>8 點</strong><br />
+        • 20 題答對 18 題（90%，10 連擊）→ <strong>26 點</strong>（有開雙倍點數卡變 <strong>52 點</strong>）
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🛒 三、四大分類商店與 Q 版道具寵物圖鑑</h2>
+      <p>商店徹底分為四大主分類：<strong>🌟 跨遊戲通用</strong>、<strong>🎮 遊戲專屬道具</strong>（依遊戲自動分類，未來擴充新遊戲不混淆）、<strong>👗 角色外觀與寵物</strong>（永久擁有）、<strong>🎫 實體課堂獎勵</strong>。</p>
+
+      <h3>道具與獎勵券（消耗品，用完 -1 歸零消失）</h3>
+      <div class="gallery">
+        <div class="g-card">
+          <img src="./img-item-hint.webp" alt="通用提示卡" />
+          <strong>🔍 通用提示卡</strong>
+          <span class="price">🪙 20 點</span>
+          <p>通用道具：射擊中擊碎一半干擾隕石並高亮正解。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-double.webp" alt="雙倍點數卡" />
+          <strong>⚡ 雙倍點數卡</strong>
+          <span class="price">🪙 30 點</span>
+          <p>通用道具：本局結算點數 ×2（上限 60 點）。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-slow.webp" alt="隕石時間減速卡" />
+          <strong>❄️ 隕石時間減速卡</strong>
+          <span class="price">🪙 25 點</span>
+          <p>週期表專屬：隕石速度減慢 55%（持續 3 題）。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-life.webp" alt="射擊回復愛心卡" />
+          <strong>❤️ 射擊回復愛心卡</strong>
+          <span class="price">🪙 35 點</span>
+          <p>週期表專屬：立即回復 +2 顆愛心（上限 7 顆）。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-homework.webp" alt="免作業券" />
+          <strong>🎫 免作業券</strong>
+          <span class="price">🪙 240 點</span>
+          <p>實體大獎：於背包由老師輸入核銷碼當面扣除。</p>
+        </div>
+      </div>
+
+      <h3>可愛寵物夥伴（永久擁有，大廳與遊戲頭像同步陪伴！）</h3>
+      <div class="gallery">
+        <div class="g-card">
+          <img src="./img-pet-cat.webp" alt="橘貓助教" />
+          <strong>🐱 橘貓助教</strong>
+          <span class="price">🪙 160 點</span>
+          <p>坐在身旁的超萌招財小橘貓。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-pet-rabbit.webp" alt="實驗兔寶" />
+          <span class="price">🪙 170 點</span>
+          <strong>🐰 實驗兔寶</strong>
+          <p>抱著小紅蘿蔔的軟萌小白兔。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-pet-shiba.webp" alt="柴犬隊長" />
+          <strong>🐶 柴犬隊長</strong>
+          <span class="price">🪙 180 點</span>
+          <p>繫紅領巾的微笑小柴犬。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-pet-owl.webp" alt="智慧貓頭鷹" />
+          <strong>🦉 智慧貓頭鷹</strong>
+          <span class="price">🪙 200 點</span>
+          <p>戴金框眼鏡的理化博士貓頭鷹。</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-pet-robot.webp" alt="AI 漂浮小機" />
+          <strong>🤖 AI 漂浮小機</strong>
+          <span class="price">🪙 220 點</span>
+          <p>會漂浮上下晃動的科技小幫手。</p>
+        </div>
+      </div>
+
+      <h3>其他角色外觀（永久擁有，自由穿脫）</h3>
+      <table>
+        <thead><tr><th>欄位</th><th>商品與價格</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🎩 頭飾</strong></td><td>博士學士帽 <code>80</code> · 煉金巫師帽 <code>110</code> · 黃金皇冠 <code>150</code></td></tr>
+          <tr><td><strong>🥼 服裝</strong></td><td>理化實驗白袍 <code>100</code> · 太空探索服 <code>160</code></td></tr>
+          <tr><td><strong>🥽 配件</strong></td><td>實驗護目鏡 <code>60</code> · 星星墨鏡 <code>80</code></td></tr>
+          <tr><td><strong>🖼️ 背景</strong></td><td>彩虹燒瓶實驗室 <code>90</code> · 宇宙星雲 <code>120</code></td></tr>
+          <tr><td><strong>✨ 外框</strong></td><td>黃金榮耀頭像框 <code>160</code>（發光動態金框）</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🎫 四、我的背包與「免作業券」核銷流程</h2>
+      <ul>
+        <li><strong>🎒 四大分區同步</strong>：背包清楚分成「跨遊戲通用道具」、「各遊戲專屬道具（附直達遊戲連結）」、「實體課堂獎勵券」與「我的角色衣櫃與可愛寵物」。</li>
+        <li><strong>👩‍🏫 老師現場核銷</strong>：學生要兌換「🎫 免作業券」時，將畫面拿給老師點 <code>👩‍🏫 老師核銷</code>，由老師輸入 <strong>核銷碼（預設 <code>1234</code>）</strong> 確認後才會扣除 1 張，防止學生誤按。</li>
+      </ul>
+      <div class="callout">
+        <strong>🔐 安全提醒：</strong>老師可在 <code>firebase-config.js</code> 修改 <code>TEACHER_REDEEM_PIN</code> 為自己專屬的數字密碼，並於重新上傳 GitHub 後生效。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>👩‍🏫 五、老師限定管理後台與容量上限</h2>
+      <ul>
+        <li><strong>綁定帳號</strong>：僅限 <code>chartan12345@gmail.com</code> 登入後，頂部會自動出現紅色 <strong><code>👩‍🏫 老師管理後台</code></strong> 按鈕（資料庫安全規則已雙重鎖定）。</li>
+        <li><strong>一鍵清理逾期／畢業帳號</strong>：可依「超過 30 / 90 / 180 / 365 天未活動」篩選學生，支援 <strong><code>📥 匯出全班 JSON 備份</code></strong>、單筆刪除或批次一鍵清理。</li>
+        <li><strong>學生人數容量（Firebase Spark 免費版）</strong>：
+          <ul>
+            <li><strong>總註冊學生數</strong>：每位學生僅占約 1 KB，1 GB 空間可容納<strong>數千至數萬名學生</strong>。</li>
+            <li><strong>同時在線裝置</strong>：免費上限 <strong>100 台同時連線</strong>（約 3 個滿班同時上課）；系統已內建<strong>「切背景超過 60 秒自動斷線釋放名額」</strong>，切回前景自動重連！</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>❓ 六、常見問題 FAQ</h2>
+      <ul>
+        <li><strong>Q：買的道具用完會怎麼樣？</strong><br />數量會自動 <code>-1</code>，歸零時從雲端資料庫與背包中自動移除，避免畫面雜亂。</li>
+        <li><strong>Q：換手機或回家用電腦登入，點數與寵物還在嗎？</strong><br />在！只要登入同一個 Google 帳號，點數、角色、寵物、裝扮與最高分全部即時雲端同步。</li>
+        <li><strong>Q：買錯外觀裝扮怎麼辦？</strong><br />外觀與寵物都是永久擁有，可以隨時到「我的角色衣櫃」自由穿戴或卸下，不衝突也不會消失。</li>
+        <li><strong>Q：想看《元素週期表練功坊》射擊玩法與道具怎麼發動？</strong><br />請點右上角或下方按鈕前往 👉 <a href="./periodic-table-guide.html" style="color:var(--primary-hover);font-weight:800;">🧪 元素週期表練功坊｜圖文使用說明書</a>。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div style="font-weight:800;color:var(--text);">🏫 課堂點數銀行與道具大廳｜圖文使用說明書</div>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 免費開放教育教學使用</div>
+    <div>
+      <a href="./index.html">返回點數大廳</a> ·
+      <a href="./periodic-table-guide.html">元素遊戲說明書</a> ·
+      <a href="https://chenhan12345.github.io/">Hank 老師數位資源站</a>
+    </div>
+    <div style="font-size:0.78rem;opacity:0.8;">© 2026 大墩國中 Hank 老師｜歡迎教學交流與分享</div>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("selTheme");
+    const saved = localStorage.getItem("game_guide_theme") || "purple";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => {
+      document.documentElement.setAttribute("data-theme", sel.value);
+      localStorage.setItem("game_guide_theme", sel.value);
+    });
+  </script>
+</body>
+</html>

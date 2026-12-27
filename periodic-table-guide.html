@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 元素週期表練功坊｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="peach"] {
+      --bg: #fff5f8; --surface: #ffffff; --surface-2: #ffedf3; --border: #fbcfe8;
+      --text: #500724; --muted: #8c4f69; --primary: #ec4899; --primary-hover: #db2777; --primary-soft: #fce7f3;
+      --shadow: 0 6px 24px rgba(219, 39, 119, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      border-radius: 10px; padding: 7px 13px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 16px 0 8px; font-size: 1.05rem; color: var(--primary-hover); }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mode-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .mode-box strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .g-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .g-card img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 8px; }
+    .g-card strong { display: block; font-size: 0.96rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .callout {
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>📖 元素週期表練功坊｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="selTheme" title="切換配色">
+        <option value="purple">🎨 馬卡龍紫</option>
+        <option value="blue">🎨 晴空藍</option>
+        <option value="mint">🎨 薄荷綠</option>
+        <option value="peach">🎨 蜜桃粉</option>
+        <option value="warm">🎨 護眼暖米</option>
+      </select>
+      <button type="button" onclick="window.print()">🖨️ 列印／存成 PDF</button>
+      <a href="./guide.html">🏫 大廳說明書</a>
+      <a href="https://chenhan12345.github.io/">🏠 工具站首頁</a>
+      <a class="btn-primary" href="./periodic-table.html">← 返回週期表遊戲</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🧪 元素週期表練功坊｜點數＆道具連動版</h1>
+      <p>專為國中理化設計的四大練習模式，支援即時發動大廳購買的 4 種實戰道具，挑戰結束自動賺取銀行點數並同步最高分！</p>
+    </section>
+
+    <section class="card">
+      <h2>🎮 一、四大教學與練習模式</h2>
+      <div class="modes">
+        <div class="mode-box">
+          <strong>📖 1. 認識元素</strong>
+          可依「分段範圍」瀏覽週期表，點選元素即時查看符號、中文名稱與分類特色，適合課前預習與複習。
+        </div>
+        <div class="mode-box">
+          <strong>🚀 2. 射擊練習（賺點數主力！）</strong>
+          選擇元素範圍、題型（名稱→符號／符號→名稱／原子序→符號）、題數與速度，擊中正確隕石累積連擊，<strong>結算自動存入點數銀行</strong>！
+        </div>
+        <div class="mode-box">
+          <strong>👩‍🏫 3. 課堂考試（投影用）</strong>
+          支援「🖱 點選週期表出題」或「▶ 自動依序投影」，搭配倒數計時與全螢幕，方便老師課堂即時抽考。
+        </div>
+        <div class="mode-box">
+          <strong>📝 4. 紙本填空測驗</strong>
+          可直接在網頁填空批改並一鍵把<strong>錯題丟進射擊遊戲加強練習</strong>；也能直接列印 A4 實體作答單。
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚔️ 二、射擊模式 4 種實戰道具圖鑑</h2>
+      <p>在大廳商店買好道具後，進入<strong>🚀 射擊練習</strong>時，畫面<strong>底部中央</strong>會自動出現您目前擁有的道具快捷鈕（數量為 0 時會自動隱藏不佔空間）：</p>
+      <div class="gallery">
+        <div class="g-card">
+          <img src="./img-item-hint.webp" alt="通用提示卡" />
+          <strong>🔍 提示卡</strong>
+          <span class="price">大廳售價：20 點</span>
+          <p><strong>使用時機：</strong>遇到不熟的元素快掉下來時。<br /><strong>效果：</strong>直接擊碎一半干擾隕石，並讓正確答案隕石發光高亮！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-slow.webp" alt="隕石時間減速卡" />
+          <strong>❄️ 減速卡</strong>
+          <span class="price">大廳售價：25 點</span>
+          <p><strong>使用時機：</strong>連擊加速後隕石掉太快時。<br /><strong>效果：</strong>所有隕石落速減慢 <strong>55%</strong>，持續 <strong>3 題</strong>！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-double.webp" alt="雙倍點數卡" />
+          <strong>⚡ 雙倍點數卡</strong>
+          <span class="price">大廳售價：30 點</span>
+          <p><strong>使用時機：</strong>覺得本局狀態很好、準備衝高分時。<br /><strong>效果：</strong>本局結算獲得的銀行點數 <strong>×2</strong>（最高 60 點）！</p>
+        </div>
+        <div class="g-card">
+          <img src="./img-item-life.webp" alt="射擊回復愛心卡" />
+          <strong>❤️ 回血 +2 卡</strong>
+          <span class="price">大廳售價：35 點</span>
+          <p><strong>使用時機：</strong>只剩 1～2 顆愛心不想中斷連擊時。<br /><strong>效果：</strong>立即回復 <strong>+2 顆愛心</strong>（上限 7 顆）！</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>💡 提醒：</strong>每按一次道具，資料庫會立刻 <code>-1</code> 扣除；當數量歸零時，該按鈕會自動從畫面消失，回到 <a href="./index.html" style="color:var(--primary-hover);font-weight:800;">點數銀行大廳</a> 就能用賺到的點數補充！
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🪙 三、射擊結算賺點數與紀錄同步</h2>
+      <table>
+        <thead><tr><th>項目</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>頂部共用錢包列</strong></td><td>即時顯示您的 <strong>Q 版學生頭像（含裝扮與寵物）</strong>、總點數與本遊戲歷史最高分，點「← 返回道具大廳」可隨時回去換裝買道具。</td></tr>
+          <tr><td><strong>點數發放門檻</strong></td><td>單局需 <strong>答對 ≥ 5 題且正確率 ≥ 60%</strong> 才會入帳，避免亂射刷分。</td></tr>
+          <tr><td><strong>獎勵計算方式</strong></td><td>答對 1 題 <code>+1 點</code>、每 10 連擊 <code>+3 點</code>、作答滿 15 題且正確率 ≥90% 再 <code>+5 點</code>；單局上限 <code>30 點</code>（開雙倍卡 <code>60 點</code>）。</td></tr>
+          <tr><td><strong>錯題本強化</strong></td><td>結算畫面會列出本局錯題，點 <code>🎯 只練錯題</code> 可立即針對不熟元素重練！</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🖨️ 四、老師課堂投影與列印作答單小技巧</h2>
+      <ul>
+        <li><strong>投影全螢幕</strong>：切換至「👩‍🏫 課堂考試（投影用）」後，可調整每題秒數與題型，直接點擊週期表上的格子就能當場抽考學生。</li>
+        <li><strong>列印 A4 作答單</strong>：切換至「📝 紙本填空」，網頁頂部錢包列與頁尾署名都已設為 <code>noprint</code>，按下瀏覽器列印或遊戲內的列印作答單鈕時會自動隱藏，排版乾淨俐落。</li>
+        <li><strong>搭配免作業券</strong>：老師可設定規則（例如：認真練習約 10 局換 1 張免作業券、或期中競賽獎勵），增加班級學習動機！</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>❓ 五、常見問題 FAQ</h2>
+      <ul>
+        <li><strong>Q：為什麼結算時顯示「請先回道具大廳登入」？</strong><br />代表尚未登入 Google 帳號；點頂部右上角的 <code>🔐 登入</code>（或回大廳登入），之後每一局點數與最高分都會自動存進雲端。</li>
+        <li><strong>Q：點「只練錯題」也會累積點數嗎？</strong><br />會！只要符合「答對 ≥ 5 題且正確率 ≥ 60%」的標準，系統一樣會依公式發放點數。</li>
+        <li><strong>Q：怎麼買更多道具、換衣服或養可愛寵物？</strong><br />點遊戲左上角 <strong><code>← 返回道具大廳</code></strong> 即可前往四大分類商店！詳情請見 <a href="./guide.html" style="color:var(--primary-hover);font-weight:800;">🏫 課堂點數銀行與道具大廳｜圖文使用說明書</a>。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div style="font-weight:800;color:var(--text);">🧪 元素週期表練功坊｜圖文使用說明書</div>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 免費開放教育教學使用</div>
+    <div>
+      <a href="./periodic-table.html">返回週期表遊戲</a> ·
+      <a href="./guide.html">點數大廳說明書</a> ·
+      <a href="https://chenhan12345.github.io/">Hank 老師數位資源站</a>
+    </div>
+    <div style="font-size:0.78rem;opacity:0.8;">© 2026 大墩國中 Hank 老師｜歡迎教學交流與分享</div>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("selTheme");
+    const saved = localStorage.getItem("game_guide_theme") || "purple";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => {
+      document.documentElement.setAttribute("data-theme", sel.value);
+      localStorage.setItem("game_guide_theme", sel.value);
+    });
+  </script>
+</body>
+</html>
