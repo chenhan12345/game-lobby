@@ -550,7 +550,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227p";
+} from "./wallet.js?v=20261227q";
 import {
   initAudio,
   toggleBgm,
@@ -569,46 +569,46 @@ const BOPO_CATS = [
   { id: "fin", label: "韻母家族", color: "#c7a3ef" }
 ];
 const BOPO_LIST = [
-  { s: "ㄅ", say: "波", word: "包子", hl: 0, cat: "init1", conf: ["ㄉ", "ㄆ"] },
-  { s: "ㄆ", say: "坡", word: "蘋果", hl: 0, cat: "init1", conf: ["ㄊ", "ㄅ"] },
-  { s: "ㄇ", say: "摸", word: "貓咪", hl: 0, cat: "init1", conf: ["ㄈ", "ㄋ"] },
-  { s: "ㄈ", say: "佛", word: "飛機", hl: 0, cat: "init1", conf: ["ㄇ", "ㄅ"] },
-  { s: "ㄉ", say: "得", word: "大象", hl: 0, cat: "init1", conf: ["ㄅ", "ㄊ"] },
-  { s: "ㄊ", say: "特", word: "兔子", hl: 0, cat: "init1", conf: ["ㄆ", "ㄉ"] },
-  { s: "ㄋ", say: "呢", word: "牛奶", hl: 0, cat: "init1", conf: ["ㄌ", "ㄇ"] },
-  { s: "ㄌ", say: "勒", word: "老虎", hl: 0, cat: "init1", conf: ["ㄋ", "ㄉ"] },
-  { s: "ㄍ", say: "哥", word: "狗狗", hl: 0, cat: "init1", conf: ["ㄎ", "ㄏ"] },
-  { s: "ㄎ", say: "科", word: "恐龍", hl: 0, cat: "init1", conf: ["ㄍ", "ㄑ"] },
-  { s: "ㄏ", say: "喝", word: "猴子", hl: 0, cat: "init1", conf: ["ㄎ", "ㄒ"] },
+  { s: "ㄅ", say: "波", word: "包子", hl: 0, cat: "init1", conf: ["ㄉ", "ㄆ"], parts: ["ㄅ", "ㄠ"] },
+  { s: "ㄆ", say: "坡", word: "蘋果", hl: 0, cat: "init1", conf: ["ㄊ", "ㄅ"], parts: ["ㄆ", "ㄧ", "ㄣ"] },
+  { s: "ㄇ", say: "摸", word: "貓咪", hl: 0, cat: "init1", conf: ["ㄈ", "ㄋ"], parts: ["ㄇ", "ㄠ"] },
+  { s: "ㄈ", say: "佛", word: "飛機", hl: 0, cat: "init1", conf: ["ㄇ", "ㄅ"], parts: ["ㄈ", "ㄟ"] },
+  { s: "ㄉ", say: "得", word: "大象", hl: 0, cat: "init1", conf: ["ㄅ", "ㄊ"], parts: ["ㄉ", "ㄚ"] },
+  { s: "ㄊ", say: "特", word: "兔子", hl: 0, cat: "init1", conf: ["ㄆ", "ㄉ"], parts: ["ㄊ", "ㄨ"] },
+  { s: "ㄋ", say: "呢", word: "牛奶", hl: 0, cat: "init1", conf: ["ㄌ", "ㄇ"], parts: ["ㄋ", "ㄧ", "ㄡ"] },
+  { s: "ㄌ", say: "勒", word: "老虎", hl: 0, cat: "init1", conf: ["ㄋ", "ㄉ"], parts: ["ㄌ", "ㄠ"] },
+  { s: "ㄍ", say: "哥", word: "狗狗", hl: 0, cat: "init1", conf: ["ㄎ", "ㄏ"], parts: ["ㄍ", "ㄡ"] },
+  { s: "ㄎ", say: "科", word: "恐龍", hl: 0, cat: "init1", conf: ["ㄍ", "ㄑ"], parts: ["ㄎ", "ㄨ", "ㄥ"] },
+  { s: "ㄏ", say: "喝", word: "猴子", hl: 0, cat: "init1", conf: ["ㄎ", "ㄒ"], parts: ["ㄏ", "ㄡ"] },
 
-  { s: "ㄐ", say: "基", word: "雞蛋", hl: 0, cat: "init2", conf: ["ㄑ", "ㄒ"] },
-  { s: "ㄑ", say: "欺", word: "氣球", hl: 0, cat: "init2", conf: ["ㄐ", "ㄒ"] },
-  { s: "ㄒ", say: "希", word: "西瓜", hl: 0, cat: "init2", conf: ["ㄐ", "ㄑ"] },
-  { s: "ㄓ", say: "知", word: "豬豬", hl: 0, cat: "init2", conf: ["ㄗ", "ㄔ"] },
-  { s: "ㄔ", say: "吃", word: "車車", hl: 0, cat: "init2", conf: ["ㄘ", "ㄓ"] },
-  { s: "ㄕ", say: "詩", word: "獅子", hl: 0, cat: "init2", conf: ["ㄙ", "ㄔ"] },
-  { s: "ㄖ", say: "日", word: "太陽", hl: 0, cat: "init2", conf: ["ㄌ", "ㄓ"] },
-  { s: "ㄗ", say: "資", word: "紫色", hl: 0, cat: "init2", conf: ["ㄓ", "ㄘ"] },
-  { s: "ㄘ", say: "雌", word: "草莓", hl: 0, cat: "init2", conf: ["ㄔ", "ㄗ"] },
-  { s: "ㄙ", say: "思", word: "雨傘", hl: 1, cat: "init2", conf: ["ㄕ", "ㄗ"] },
+  { s: "ㄐ", say: "基", word: "雞蛋", hl: 0, cat: "init2", conf: ["ㄑ", "ㄒ"], parts: ["ㄐ", "ㄧ"] },
+  { s: "ㄑ", say: "欺", word: "氣球", hl: 0, cat: "init2", conf: ["ㄐ", "ㄒ"], parts: ["ㄑ", "ㄧ"] },
+  { s: "ㄒ", say: "希", word: "西瓜", hl: 0, cat: "init2", conf: ["ㄐ", "ㄑ"], parts: ["ㄒ", "ㄧ"] },
+  { s: "ㄓ", say: "知", word: "豬豬", hl: 0, cat: "init2", conf: ["ㄗ", "ㄔ"], parts: ["ㄓ", "ㄨ"] },
+  { s: "ㄔ", say: "吃", word: "車車", hl: 0, cat: "init2", conf: ["ㄘ", "ㄓ"], parts: ["ㄔ", "ㄜ"] },
+  { s: "ㄕ", say: "詩", word: "獅子", hl: 0, cat: "init2", conf: ["ㄙ", "ㄔ"], parts: ["ㄕ"] },
+  { s: "ㄖ", say: "日", word: "日出", hl: 0, cat: "init2", conf: ["ㄌ", "ㄓ"], parts: ["ㄖ"] },
+  { s: "ㄗ", say: "資", word: "紫色", hl: 0, cat: "init2", conf: ["ㄓ", "ㄘ"], parts: ["ㄗ"] },
+  { s: "ㄘ", say: "疵", word: "草莓", hl: 0, cat: "init2", conf: ["ㄔ", "ㄗ"], parts: ["ㄘ", "ㄠ"] },
+  { s: "ㄙ", say: "思", word: "雨傘", hl: 1, cat: "init2", conf: ["ㄕ", "ㄗ"], parts: ["ㄙ", "ㄢ"] },
 
-  { s: "ㄧ", say: "衣", word: "衣服", hl: 0, cat: "med", conf: ["ㄩ", "ㄨ"] },
-  { s: "ㄨ", say: "屋", word: "烏龜", hl: 0, cat: "med", conf: ["ㄩ", "ㄧ"] },
-  { s: "ㄩ", say: "迂", word: "雨衣", hl: 0, cat: "med", conf: ["ㄧ", "ㄨ"] },
+  { s: "ㄧ", say: "衣", word: "衣服", hl: 0, cat: "med", conf: ["ㄩ", "ㄨ"], parts: ["ㄧ"] },
+  { s: "ㄨ", say: "屋", word: "烏龜", hl: 0, cat: "med", conf: ["ㄩ", "ㄧ"], parts: ["ㄨ"] },
+  { s: "ㄩ", say: "迂", word: "雨衣", hl: 0, cat: "med", conf: ["ㄧ", "ㄨ"], parts: ["ㄩ"] },
 
-  { s: "ㄚ", say: "啊", word: "鴨子", hl: 0, cat: "fin", conf: ["ㄛ", "ㄜ"] },
-  { s: "ㄛ", say: "喔", word: "波波", hl: 0, cat: "fin", conf: ["ㄜ", "ㄚ"] },
-  { s: "ㄜ", say: "鵝", word: "白鵝", hl: 1, cat: "fin", conf: ["ㄛ", "ㄝ"] },
-  { s: "ㄝ", say: "耶", word: "椰子", hl: 0, cat: "fin", conf: ["ㄜ", "ㄟ"] },
-  { s: "ㄞ", say: "哀", word: "愛心", hl: 0, cat: "fin", conf: ["ㄟ", "ㄠ"] },
-  { s: "ㄟ", say: "欸", word: "杯子", hl: 0, cat: "fin", conf: ["ㄞ", "ㄝ"] },
-  { s: "ㄠ", say: "熬", word: "貓頭鷹", hl: 0, cat: "fin", conf: ["ㄡ", "ㄞ"] },
-  { s: "ㄡ", say: "歐", word: "海鷗", hl: 1, cat: "fin", conf: ["ㄠ", "ㄛ"] },
-  { s: "ㄢ", say: "安", word: "山羊", hl: 0, cat: "fin", conf: ["ㄤ", "ㄣ"] },
-  { s: "ㄣ", say: "恩", word: "森林", hl: 0, cat: "fin", conf: ["ㄥ", "ㄢ"] },
-  { s: "ㄤ", say: "昂", word: "糖果", hl: 0, cat: "fin", conf: ["ㄢ", "ㄥ"] },
-  { s: "ㄥ", say: "亨的韻", word: "蜜蜂", hl: 1, cat: "fin", conf: ["ㄣ", "ㄤ"] },
-  { s: "ㄦ", say: "兒", word: "耳朵", hl: 0, cat: "fin", conf: ["ㄜ", "ㄡ"] }
+  { s: "ㄚ", say: "阿", word: "阿姨", hl: 0, cat: "fin", conf: ["ㄛ", "ㄜ"], parts: ["ㄚ"] },
+  { s: "ㄛ", say: "喔", word: "喔喔叫", hl: 0, cat: "fin", conf: ["ㄜ", "ㄚ"], parts: ["ㄛ"] },
+  { s: "ㄜ", say: "鵝", word: "白鵝", hl: 1, cat: "fin", conf: ["ㄛ", "ㄝ"], parts: ["ㄜ"] },
+  { s: "ㄝ", say: "耶", word: "椰子", hl: 0, cat: "fin", conf: ["ㄜ", "ㄟ"], parts: ["ㄧ", "ㄝ"] },
+  { s: "ㄞ", say: "哀", word: "愛心", hl: 0, cat: "fin", conf: ["ㄟ", "ㄠ"], parts: ["ㄞ"] },
+  { s: "ㄟ", say: "欸", word: "杯子", hl: 0, cat: "fin", conf: ["ㄞ", "ㄝ"], parts: ["ㄅ", "ㄟ"] },
+  { s: "ㄠ", say: "熬", word: "貓頭鷹", hl: 0, cat: "fin", conf: ["ㄡ", "ㄞ"], parts: ["ㄇ", "ㄠ"] },
+  { s: "ㄡ", say: "歐", word: "海鷗", hl: 1, cat: "fin", conf: ["ㄠ", "ㄛ"], parts: ["ㄡ"] },
+  { s: "ㄢ", say: "安", word: "平安", hl: 1, cat: "fin", conf: ["ㄤ", "ㄣ"], parts: ["ㄢ"] },
+  { s: "ㄣ", say: "恩", word: "森林", hl: 0, cat: "fin", conf: ["ㄥ", "ㄢ"], parts: ["ㄙ", "ㄣ"] },
+  { s: "ㄤ", say: "昂", word: "糖果", hl: 0, cat: "fin", conf: ["ㄢ", "ㄥ"], parts: ["ㄊ", "ㄤ"] },
+  { s: "ㄥ", say: "ㄥ", word: "蜜蜂", hl: 1, cat: "fin", conf: ["ㄣ", "ㄤ"], parts: ["ㄈ", "ㄥ"] },
+  { s: "ㄦ", say: "兒", word: "耳朵", hl: 0, cat: "fin", conf: ["ㄜ", "ㄡ"], parts: ["ㄦ"] }
 ];
 
 const CONFUSE_PAIRS = [
@@ -635,7 +635,7 @@ const shuffle = (arr) => {
   return a;
 };
 /* 預錄標準台灣女聲（zh-TW-HsiaoChenNeural）單一音訊精靈，零延遲播放 */
-const BOPO_VOICE_MAP = {"s:ㄅ":[0.0,0.23],"s:ㄆ":[0.37,0.26],"s:ㄇ":[0.77,0.24],"s:ㄈ":[1.15,0.26],"s:ㄉ":[1.54,0.23],"s:ㄊ":[1.91,0.26],"s:ㄋ":[2.31,0.24],"s:ㄌ":[2.69,0.21],"s:ㄍ":[3.04,0.23],"s:ㄎ":[3.42,0.3],"s:ㄏ":[3.85,0.28],"s:ㄐ":[4.28,0.28],"s:ㄑ":[4.7,0.31],"s:ㄒ":[5.15,0.35],"s:ㄓ":[5.65,0.33],"s:ㄔ":[6.12,0.4],"s:ㄕ":[6.66,0.42],"s:ㄖ":[7.22,0.26],"s:ㄗ":[7.62,0.29],"s:ㄘ":[8.05,0.34],"s:ㄙ":[8.53,0.36],"s:ㄧ":[9.03,0.21],"s:ㄨ":[9.38,0.19],"s:ㄩ":[9.71,0.21],"s:ㄚ":[10.06,0.18],"s:ㄛ":[10.38,0.19],"s:ㄜ":[10.71,0.23],"s:ㄝ":[11.09,0.23],"s:ㄞ":[11.45,0.2],"s:ㄟ":[11.8,0.23],"s:ㄠ":[12.17,0.21],"s:ㄡ":[12.52,0.21],"s:ㄢ":[12.86,0.2],"s:ㄣ":[13.2,0.2],"s:ㄤ":[13.54,0.19],"s:ㄥ":[13.87,0.2],"s:ㄦ":[14.21,0.23],"w:ㄅ":[14.58,0.47],"w:ㄆ":[15.19,0.57],"w:ㄇ":[15.89,0.44],"w:ㄈ":[16.48,0.42],"w:ㄉ":[17.04,0.53],"w:ㄊ":[17.7,0.5],"w:ㄋ":[18.34,0.5],"w:ㄌ":[18.98,0.46],"w:ㄍ":[19.59,0.45],"w:ㄎ":[20.18,0.55],"w:ㄏ":[20.87,0.53],"w:ㄐ":[21.54,0.52],"w:ㄑ":[22.19,0.62],"w:ㄒ":[22.95,0.55],"w:ㄓ":[23.64,0.5],"w:ㄔ":[24.29,0.57],"w:ㄕ":[25.0,0.62],"w:ㄖ":[25.76,0.53],"w:ㄗ":[26.43,0.56],"w:ㄘ":[27.13,0.5],"w:ㄙ":[27.77,0.53],"w:ㄧ":[28.43,0.52],"w:ㄨ":[29.09,0.43],"w:ㄩ":[29.66,0.42],"w:ㄚ":[30.23,0.5],"w:ㄛ":[30.87,0.45],"w:ㄜ":[31.45,0.47],"w:ㄝ":[32.06,0.5],"w:ㄞ":[32.7,0.43],"w:ㄟ":[33.28,0.48],"w:ㄠ":[33.9,0.66],"w:ㄡ":[34.7,0.46],"w:ㄢ":[35.3,0.63],"w:ㄣ":[36.07,0.55],"w:ㄤ":[36.76,0.56],"w:ㄥ":[37.45,0.46],"w:ㄦ":[38.06,0.44]};
+const BOPO_VOICE_MAP = {"s:ㄅ":[0.0,0.23],"s:ㄆ":[0.37,0.26],"s:ㄇ":[0.77,0.24],"s:ㄈ":[1.15,0.26],"s:ㄉ":[1.54,0.23],"s:ㄊ":[1.91,0.26],"s:ㄋ":[2.31,0.24],"s:ㄌ":[2.69,0.21],"s:ㄍ":[3.04,0.23],"s:ㄎ":[3.42,0.3],"s:ㄏ":[3.85,0.28],"s:ㄐ":[4.28,0.28],"s:ㄑ":[4.7,0.31],"s:ㄒ":[5.15,0.35],"s:ㄓ":[5.65,0.33],"s:ㄔ":[6.12,0.4],"s:ㄕ":[6.66,0.42],"s:ㄖ":[7.22,0.26],"s:ㄗ":[7.62,0.29],"s:ㄘ":[8.05,0.34],"s:ㄙ":[8.53,0.36],"s:ㄧ":[9.03,0.21],"s:ㄨ":[9.38,0.19],"s:ㄩ":[9.71,0.21],"s:ㄚ":[10.06,0.18],"s:ㄛ":[10.38,0.19],"s:ㄜ":[10.71,0.23],"s:ㄝ":[11.09,0.23],"s:ㄞ":[11.45,0.2],"s:ㄟ":[11.8,0.23],"s:ㄠ":[12.17,0.21],"s:ㄡ":[12.52,0.21],"s:ㄢ":[12.86,0.2],"s:ㄣ":[13.2,0.2],"s:ㄤ":[13.54,0.19],"s:ㄥ":[13.87,0.2],"s:ㄦ":[14.21,0.23],"w:ㄅ":[14.58,0.47],"w:ㄆ":[15.19,0.57],"w:ㄇ":[15.89,0.44],"w:ㄈ":[16.48,0.42],"w:ㄉ":[17.04,0.53],"w:ㄊ":[17.7,0.5],"w:ㄋ":[18.34,0.5],"w:ㄌ":[18.98,0.46],"w:ㄍ":[19.59,0.45],"w:ㄎ":[20.18,0.55],"w:ㄏ":[20.87,0.53],"w:ㄐ":[21.54,0.52],"w:ㄑ":[22.19,0.62],"w:ㄒ":[22.95,0.55],"w:ㄓ":[23.64,0.5],"w:ㄔ":[24.29,0.57],"w:ㄕ":[25.0,0.62],"w:ㄖ":[25.76,0.49],"w:ㄗ":[26.38,0.56],"w:ㄘ":[27.09,0.5],"w:ㄙ":[27.73,0.53],"w:ㄧ":[28.39,0.52],"w:ㄨ":[29.05,0.43],"w:ㄩ":[29.62,0.42],"w:ㄚ":[30.19,0.42],"w:ㄛ":[30.74,0.68],"w:ㄜ":[31.56,0.47],"w:ㄝ":[32.17,0.5],"w:ㄞ":[32.81,0.43],"w:ㄟ":[33.38,0.48],"w:ㄠ":[34.01,0.66],"w:ㄡ":[34.8,0.46],"w:ㄢ":[35.41,0.49],"w:ㄣ":[36.04,0.55],"w:ㄤ":[36.73,0.56],"w:ㄥ":[37.42,0.46],"w:ㄦ":[38.03,0.44]};
 const BGM_BASE_VOL = 0.35;
 const BGM_DUCK_VOL = 0.14;
 const VoiceSprite = {
@@ -666,7 +666,7 @@ const VoiceSprite = {
     this.loading = (async () => {
       try {
         if (!this.rawBytes) {
-          const res = await fetch("./bopo-voice.mp3?v=20261227n");
+          const res = await fetch("./bopo-voice.mp3?v=20261227q");
           if (!res.ok) return;
           this.rawBytes = await res.arrayBuffer();
         }
@@ -1062,8 +1062,9 @@ function nextRound() {
     playBopoVoice(item.s, "sym");
   }
 
-  const confObjs = item.conf.map((sym) => BOPO_LIST.find((b) => b.s === sym)).filter(Boolean);
-  const rest = shuffle(BOPO_LIST.filter((b) => b.s !== item.s && !confObjs.includes(b)));
+  const forbid = G.mode === "word2bopo" ? new Set(item.parts || [item.s]) : new Set([item.s]);
+  const confObjs = item.conf.map((sym) => BOPO_LIST.find((b) => b.s === sym)).filter((b) => b && !forbid.has(b.s));
+  const rest = shuffle(BOPO_LIST.filter((b) => !forbid.has(b.s) && !confObjs.includes(b)));
   const opts = shuffle([item, ...[...confObjs, ...rest].slice(0, G.targetNum - 1)]);
 
   const arena = $("arena");

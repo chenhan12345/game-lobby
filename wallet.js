@@ -80,7 +80,7 @@ export const GAMES_CATALOG = [
     name: "注音符號體感射擊練功坊",
     icon: "🎈",
     desc: "專為幼教啟蒙設計！預設隕石落下 5 段調速（可切漂浮不扣血）、階段一「符號找一樣」、預錄標準台灣女聲零延遲發音、10 組易混字形對照與 AI 手部體感 0.4 秒懸停射擊！",
-    url: "./bopomofo-shooter.html?v=20261227p",
+    url: "./bopomofo-shooter.html?v=20261227q",
     badge: "🧸 幼教・支援體感",
     accent: "#f59ec0"
   }
