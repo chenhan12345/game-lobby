@@ -838,7 +838,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js";
+} from "./wallet.js?v=20261227b";
 import {
   initAudio,
   playBgm,
@@ -846,7 +846,7 @@ import {
   toggleBgm,
   toggleSfx,
   sfx
-} from "./audio.js";
+} from "./audio.js?v=20261227b";
 
 /* =========================================================================
    1. 六大類化學式資料庫（國中理化八下第 3 章）
@@ -935,8 +935,8 @@ function syncAudioBtns({ bgmOn, sfxOn }) {
 }
 initAudio({
   bgmSrc: "./bgm-game.mp3",
-  volume: 0.24,
-  autoPlay: false,
+  volume: 0.22,
+  autoPlay: true,
   onChange: syncAudioBtns
 });
 $("btn-bgm").onclick = () => toggleBgm();
@@ -1284,7 +1284,6 @@ window.addEventListener("keydown", (e) => {
 
 async function endGame() {
   G.running = false;
-  pauseBgm();
   if (G.lives <= 0) sfx.lose();
   else sfx.win();
   cancelAnimationFrame(G.raf);
@@ -1380,7 +1379,7 @@ $("btn-back-setup").onclick = () => {
 };
 $("btn-pause").onclick = () => { G.paused = true; pauseBgm(); $("pause-overlay").classList.add("show"); };
 $("btn-resume").onclick = () => { G.paused = false; playBgm(); G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); };
-$("btn-quit").onclick = () => { G.running = false; pauseBgm(); cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
+$("btn-quit").onclick = () => { G.running = false; cancelAnimationFrame(G.raf); clearTimeout(G.nextTimer); clearMeteors(); $("game-stage-wrap").style.display = "none"; $("setup-panel").style.display = "block"; };
 $("btn-pause-quit").onclick = $("btn-quit").onclick;
 
 $("btn-item-hint").onclick = async () => {

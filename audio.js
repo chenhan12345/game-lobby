@@ -18,7 +18,6 @@ let bgmAudio = null;
 let bgmWanted = false; // 遊戲進行中 or 大廳自動播放時為 true
 let autoPlayMode = false;
 let ctx = null;
-let unlocked = false;
 let onStateChangeCb = null;
 
 function getCtx() {
@@ -28,32 +27,36 @@ function getCtx() {
     if (!AC) return null;
     ctx = new AC();
   }
-  if (ctx.state === "suspended") {
-    ctx.resume().catch(() => {});
-  }
   return ctx;
 }
 
 function tone(freq, dur = 0.09, type = "sine", vol = 0.14, delay = 0, freqEnd = null) {
   const ac = getCtx();
   if (!ac) return;
-  try {
-    const t0 = ac.currentTime + delay;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    if (freqEnd !== null) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
-    }
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  } catch {}
+  const schedule = () => {
+    try {
+      const t0 = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (freqEnd !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch {}
+  };
+  if (ac.state === "suspended") {
+    ac.resume().then(schedule).catch(() => {});
+  } else {
+    schedule();
+  }
 }
 
 function notify() {
@@ -69,18 +72,17 @@ function tryPlayBgmElement() {
 }
 
 function unlockHandler() {
-  if (!unlocked) {
-    unlocked = true;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC && sfxOn) {
-      if (!ctx) ctx = new AC();
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC && sfxOn) {
+    if (!ctx) ctx = new AC();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
   }
   if (autoPlayMode && bgmOn && !bgmWanted) {
     bgmWanted = true;
   }
-  tryPlayBgmElement();
+  if (bgmAudio && bgmOn && bgmWanted && bgmAudio.paused && !document.hidden) {
+    tryPlayBgmElement();
+  }
 }
 
 export function initAudio({ bgmSrc = "", volume = 0.25, autoPlay = true, onChange = null } = {}) {
@@ -98,8 +100,10 @@ export function initAudio({ bgmSrc = "", volume = 0.25, autoPlay = true, onChang
     }
   }
 
-  document.addEventListener("pointerdown", unlockHandler, { passive: true });
-  document.addEventListener("keydown", unlockHandler, { passive: true });
+  document.addEventListener("pointerdown", unlockHandler, { capture: true, passive: true });
+  document.addEventListener("touchstart", unlockHandler, { capture: true, passive: true });
+  document.addEventListener("click", unlockHandler, { capture: true, passive: true });
+  document.addEventListener("keydown", unlockHandler, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
     if (!bgmAudio) return;
     if (document.hidden) {
@@ -131,7 +135,7 @@ export function toggleBgm() {
   if (!bgmOn) {
     if (bgmAudio) bgmAudio.pause();
   } else {
-    if (autoPlayMode) bgmWanted = true;
+    bgmWanted = true;
     tryPlayBgmElement();
   }
   notify();
@@ -149,69 +153,69 @@ export function toggleSfx() {
 export const sfx = {
   /** 🚀 雷射發射 */
   laser() {
-    tone(780, 0.08, "sawtooth", 0.06, 0, 280);
+    tone(780, 0.08, "sawtooth", 0.13, 0, 280);
   },
   /** ✨ 命中答對（隨連擊數升調） */
   hit(combo = 1) {
     const step = Math.min(10, Math.max(0, combo - 1));
     const base = 523.25 * Math.pow(2, step / 12); // 從 C5 往上升半音
-    tone(base, 0.11, "triangle", 0.15, 0);
-    tone(base * 1.25, 0.14, "sine", 0.12, 0.05);
+    tone(base, 0.11, "triangle", 0.22, 0);
+    tone(base * 1.25, 0.14, "sine", 0.17, 0.05);
   },
   /** 🔥 每 5 連擊慶祝和弦 */
   milestone() {
-    tone(523.25, 0.16, "triangle", 0.13, 0);
-    tone(659.25, 0.16, "triangle", 0.13, 0.07);
-    tone(783.99, 0.18, "triangle", 0.14, 0.14);
-    tone(1046.5, 0.28, "sine", 0.16, 0.21);
+    tone(523.25, 0.16, "triangle", 0.20, 0);
+    tone(659.25, 0.16, "triangle", 0.20, 0.07);
+    tone(783.99, 0.18, "triangle", 0.20, 0.14);
+    tone(1046.5, 0.28, "sine", 0.22, 0.21);
   },
   /** 💥 答錯 / 漏掉扣血 */
   wrong() {
-    tone(240, 0.16, "sawtooth", 0.11, 0, 140);
-    tone(155, 0.22, "square", 0.07, 0.1, 95);
+    tone(240, 0.16, "sawtooth", 0.18, 0, 140);
+    tone(155, 0.22, "square", 0.12, 0.1, 95);
   },
   /** 🔍 提示卡 */
   itemHint() {
-    tone(660, 0.09, "sine", 0.13, 0);
-    tone(990, 0.18, "sine", 0.15, 0.07);
+    tone(660, 0.09, "sine", 0.19, 0);
+    tone(990, 0.18, "sine", 0.22, 0.07);
   },
   /** ❄️ 時間減速卡 */
   itemSlow() {
-    tone(1200, 0.14, "sine", 0.11, 0, 480);
-    tone(880, 0.22, "triangle", 0.09, 0.08, 360);
+    tone(1200, 0.14, "sine", 0.18, 0, 480);
+    tone(880, 0.22, "triangle", 0.18, 0.08, 360);
   },
   /** ⚡ 雙倍點數卡 */
   itemDouble() {
-    tone(587.33, 0.08, "triangle", 0.14, 0);
-    tone(783.99, 0.08, "triangle", 0.14, 0.06);
-    tone(1174.66, 0.22, "triangle", 0.16, 0.12);
+    tone(587.33, 0.08, "triangle", 0.20, 0);
+    tone(783.99, 0.08, "triangle", 0.20, 0.06);
+    tone(1174.66, 0.22, "triangle", 0.22, 0.12);
   },
   /** ❤️ 回血卡 */
   itemLife() {
-    tone(440, 0.1, "sine", 0.13, 0);
-    tone(554.37, 0.1, "sine", 0.13, 0.08);
-    tone(659.25, 0.22, "sine", 0.15, 0.16);
+    tone(440, 0.1, "sine", 0.18, 0);
+    tone(554.37, 0.1, "sine", 0.19, 0.08);
+    tone(659.25, 0.22, "sine", 0.21, 0.16);
   },
   /** 🪙 大廳購買 / 核銷金幣叮噹 */
   buy() {
-    tone(987.77, 0.09, "sine", 0.15, 0);
-    tone(1318.51, 0.24, "sine", 0.16, 0.08);
+    tone(987.77, 0.09, "sine", 0.20, 0);
+    tone(1318.51, 0.24, "sine", 0.20, 0.08);
   },
   /** 👗 角色換裝 / 按鈕確認 */
   equip() {
-    tone(620, 0.06, "triangle", 0.1, 0, 820);
+    tone(620, 0.06, "triangle", 0.14, 0, 820);
   },
   /** 🏆 勝利結算 */
   win() {
-    tone(523.25, 0.12, "triangle", 0.14, 0);
-    tone(659.25, 0.12, "triangle", 0.14, 0.1);
-    tone(783.99, 0.12, "triangle", 0.14, 0.2);
-    tone(1046.5, 0.36, "triangle", 0.16, 0.3);
+    tone(523.25, 0.12, "triangle", 0.20, 0);
+    tone(659.25, 0.12, "triangle", 0.20, 0.1);
+    tone(783.99, 0.12, "triangle", 0.20, 0.2);
+    tone(1046.5, 0.36, "triangle", 0.22, 0.3);
   },
   /** 😢 失敗結算 */
   lose() {
-    tone(392, 0.18, "triangle", 0.12, 0, 349);
-    tone(329.63, 0.18, "triangle", 0.12, 0.16, 293.66);
-    tone(261.63, 0.34, "sawtooth", 0.08, 0.32, 180);
+    tone(392, 0.18, "triangle", 0.16, 0, 349);
+    tone(329.63, 0.18, "triangle", 0.16, 0.16, 293.66);
+    tone(261.63, 0.34, "sawtooth", 0.12, 0.32, 180);
   }
 };
