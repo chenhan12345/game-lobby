@@ -737,7 +737,7 @@
       <!-- BSO 記分板 HUD -->
       <div class="hud-row">
         <div class="hud-box" id="hud-box-batting">
-          <div class="bso-group">
+          <div class="bso-group" id="bso-group-wrap">
             <span class="bso-item" style="color:#6ee7b7;">B <span class="bso-dot" id="b0"></span><span class="bso-dot" id="b1"></span><span class="bso-dot" id="b2"></span></span>
             <span class="bso-item" style="color:#fde047;">S <span class="bso-dot" id="s0"></span><span class="bso-dot" id="s1"></span></span>
             <span class="bso-item" style="color:#fca5a5;">O <span class="bso-dot" id="o0"></span><span class="bso-dot" id="o1"></span></span>
@@ -828,7 +828,7 @@ import {
   addPoints,
   updateHighScore,
   renderAvatarSVG
-} from "./wallet.js?v=20261228b";
+} from "./wallet.js?v=20261228c";
 import {
   initAudio,
   playBgm,
@@ -1305,9 +1305,11 @@ function enterWaitingReady(isNewPA = false, fromTimeout = false) {
     : "🏏 準備就定位（點此或按空白鍵）";
   document.getElementById("strip-tip").textContent = fromTimeout
     ? "⏱️ 喊暫停！請把手放回預備區重新鎖定"
-    : isNewPA
-      ? `⚾ 第 ${game.paCount} 打席上場｜請先就打擊位置（${cam.active ? "手放預備區 0.55s" : "點下方按鈕或按空白鍵"}）`
-      : `🏏 喘息準備｜目前球數 ${game.balls}壞 ${game.strikes}好｜請就定位開始下一球`;
+    : !game.isBSO
+      ? `🔥 全壘打大賽｜剩餘 ${game.batLeft10} 球・已轟 ${game.hrCount} HR（100% 紅中好球，看準金環揮棒！）`
+      : isNewPA
+        ? `⚾ 第 ${game.paCount} 打席上場｜請先就打擊位置（${cam.active ? "手放預備區 0.55s" : "點下方按鈕或按空白鍵"}）`
+        : `🏏 喘息準備｜目前球數 ${game.balls}壞 ${game.strikes}好｜請就定位開始下一球`;
   updateHUD();
 }
 
@@ -1340,36 +1342,44 @@ function startPitcherWindup() {
 
 function preparePitchPlan() {
   const diff = cfg.batDiff;
-  // 智慧實戰配球機率（好球率）
-  let strikeProb = 0.60;
-  if (game.balls === 3 && game.strikes <= 1) strikeProb = 0.75; // 投手落後搶好球
-  else if (game.strikes === 2 && game.balls <= 1) strikeProb = 0.50; // 兩好球誘球
-  game.pitchIsStrike = Math.random() < strikeProb;
+  if (!game.isBSO) {
+    // 🔥 10 球全壘打大賽：100% 紅中好球＋直球為主，不丟壞球
+    game.pitchIsStrike = true;
+    const hrTypes = diff === 1 ? ["四縫線直球"] : ["四縫線直球", "四縫線直球", "二縫線直球"];
+    game.pitchType = hrTypes[Math.floor(Math.random() * hrTypes.length)];
+  } else {
+    // ⚾ 三出局實戰制：智慧配球（好壞球混搭）
+    let strikeProb = 0.62;
+    if (game.balls === 3 && game.strikes <= 1) strikeProb = 0.78;
+    else if (game.strikes === 2 && game.balls <= 1) strikeProb = 0.52;
+    game.pitchIsStrike = Math.random() < strikeProb;
 
-  const types = diff === 1
-    ? ["四縫線直球", "二縫線直球"]
-    : diff === 2
-      ? ["四縫線直球", "二縫線直球", "滑球", "曲球"]
-      : ["四縫線直球", "二縫線直球", "滑球", "曲球", "變速球"];
-  game.pitchType = types[Math.floor(Math.random() * types.length)];
+    const types = diff === 1
+      ? ["四縫線直球", "二縫線直球"]
+      : diff === 2
+        ? ["四縫線直球", "二縫線直球", "滑球", "曲球"]
+        : ["四縫線直球", "二縫線直球", "滑球", "曲球", "變速球"];
+    game.pitchType = types[Math.floor(Math.random() * types.length)];
+  }
 
-  let dur = 1.24, curve = 0;
-  if (game.pitchType === "四縫線直球") { dur = diff === 1 ? 1.32 : (diff === 2 ? 1.08 : 0.94); curve = 0; }
-  else if (game.pitchType === "二縫線直球") { dur = diff === 1 ? 1.35 : 1.05; curve = (Math.random() > 0.5 ? 1 : -1) * 28; }
-  else if (game.pitchType === "滑球") { dur = 1.14; curve = (Math.random() > 0.5 ? 1 : -1) * 56; }
-  else if (game.pitchType === "曲球") { dur = 1.30; curve = (Math.random() > 0.5 ? 1 : -1) * 68; }
-  else { dur = 1.50; curve = (Math.random() > 0.5 ? 1 : -1) * 22; }
+  let dur = 1.42, curve = 0;
+  if (game.pitchType === "四縫線直球") { dur = diff === 1 ? 1.52 : (diff === 2 ? 1.32 : 1.14); curve = 0; }
+  else if (game.pitchType === "二縫線直球") { dur = diff === 1 ? 1.55 : 1.28; curve = (Math.random() > 0.5 ? 1 : -1) * (game.isBSO ? 26 : 12); }
+  else if (game.pitchType === "滑球") { dur = 1.34; curve = (Math.random() > 0.5 ? 1 : -1) * 48; }
+  else if (game.pitchType === "曲球") { dur = 1.50; curve = (Math.random() > 0.5 ? 1 : -1) * 58; }
+  else { dur = 1.72; curve = (Math.random() > 0.5 ? 1 : -1) * 18; }
 
   if (game.slowLeft > 0) dur *= 1.6;
   game.pitchDur = dur;
   game.pitchCurve = curve;
 
-  // 計算最終進壘點（好球在矩形內，壞球明確偏出框外）
+  // 計算最終進壘點（全壘打挑戰集中在紅中好球帶內）
   const cv = document.getElementById("game-canvas");
   const sz = getStrikeZoneRect(cv.width, cv.height);
   if (game.pitchIsStrike) {
-    game.pitchTargetOffsetX = (Math.random() - 0.5) * sz.w * 0.72;
-    game.pitchTargetOffsetY = (Math.random() - 0.5) * sz.h * 0.72;
+    const spread = game.isBSO ? 0.68 : 0.34;
+    game.pitchTargetOffsetX = (Math.random() - 0.5) * sz.w * spread;
+    game.pitchTargetOffsetY = (Math.random() - 0.5) * sz.h * spread;
   } else {
     const side = Math.floor(Math.random() * 4); // 0高 1低 2左 3右
     if (side === 0) { game.pitchTargetOffsetX = (Math.random() - 0.5) * sz.w * 0.9; game.pitchTargetOffsetY = -(sz.h * 0.76 + 18); }
@@ -1435,9 +1445,10 @@ function triggerBatSwing() {
   const absT = Math.abs(diffT);
   const fireMult = game.combo >= 3 ? 1.5 : 1.0;
   const swingBoost = cam.active ? Math.min(18, Math.max(0, (Math.abs(cam.vx) - 1.4) * 7.5)) : 6;
-  const badPitchPenalty = game.pitchIsStrike ? 0 : 0.055; // 追打壞球更難打好
+  const badPitchPenalty = game.pitchIsStrike ? 0 : 0.045; // 追打壞球較難打好
+  const hrBonus = game.isBSO ? 0 : 0.03; // 10 球全壘打大賽甜蜜點再放寬
 
-  if (absT <= 0.08 - badPitchPenalty * 0.4 && game.pitchIsStrike) {
+  if (absT <= (0.13 + hrBonus) - badPitchPenalty * 0.4 && game.pitchIsStrike) {
     // 全壘打
     SFX.homeRun();
     game.abCount++; game.hits++; game.hrCount++;
@@ -1461,12 +1472,12 @@ function triggerBatSwing() {
       sub: `得 ${scored} 分｜+${pts} 分${game.combo >= 3 ? " 🔥藍焰" : ""}`,
       color: "#031024", bg: "#fbbf24", life: 2.0, maxLife: 2.0, isStamp: false
     };
-  } else if (absT <= 0.145 - badPitchPenalty * 0.35) {
+  } else if (absT <= 0.21 - badPitchPenalty * 0.35) {
     // 二／三壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
     game.combo++; if (game.combo > game.maxCombo) game.maxCombo = game.combo;
-    const isTriple = absT <= 0.105 && game.pitchIsStrike;
+    const isTriple = absT <= 0.165 && game.pitchIsStrike;
     const scored = advanceBasesWithRuns(isTriple ? 3 : 2);
     const dist = isTriple ? Math.floor(102 + Math.random() * 14) : Math.floor(78 + Math.random() * 20);
     if (dist > game.batMaxDist) game.batMaxDist = dist;
@@ -1484,7 +1495,7 @@ function triggerBatSwing() {
       sub: `${scored > 0 ? `送回 ${scored} 分｜` : ""}+${pts} 分`,
       color: "#031024", bg: "#38bdf8", life: 1.55, maxLife: 1.55, isStamp: false
     };
-  } else if (absT <= 0.215 - badPitchPenalty * 0.25) {
+  } else if (absT <= 0.30 - badPitchPenalty * 0.25) {
     // 一壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
@@ -1505,20 +1516,20 @@ function triggerBatSwing() {
       sub: `${scored > 0 ? `送回 ${scored} 分｜` : ""}+${pts} 分`,
       color: "#031024", bg: "#6ee7b7", life: 1.4, maxLife: 1.4, isStamp: false
     };
-  } else if (absT <= 0.285) {
+  } else if (absT <= 0.38) {
     // 界外球（真實規則：兩好球後界外維持兩好球不三振！）
     SFX.batCrack();
     const isTwoStrikeFoul = game.strikes === 2;
-    if (game.strikes < 2) game.strikes++;
+    if (game.isBSO && game.strikes < 2) game.strikes++;
     game.hitStop = 0.04; game.shakeTime = 0.16; game.shakeMag = 5;
     game.batState = "PLAY_OUTCOME";
-    game.flight = { outcome: "FOUL", t: 0, dur: 1.25, maxDist: 30, exitVel: 112, angle: 16, dirX: (diffT < 0 ? -1 : 1) * 1.4, peakH: 58, trail: [], netHit: false, paEnded: false };
+    game.flight = { outcome: "FOUL", t: 0, dur: 1.25, maxDist: 30, exitVel: 112, angle: 16, dirX: (diffT < 0 ? -1 : 1) * 1.4, peakH: 58, trail: [], netHit: false, paEnded: !game.isBSO };
     game.banner = {
       text: "⚠️ 界外球 FOUL!",
-      sub: isTwoStrikeFoul ? "兩好球界外！維持 2 好球" : `記好球 (${game.balls}-${game.strikes})`,
+      sub: !game.isBSO ? "10 球挑戰：消耗 1 球" : (isTwoStrikeFoul ? "兩好球界外！維持 2 好球" : `記好球 (${game.balls}-${game.strikes})`),
       color: "#451a03", bg: "#fde68a", life: 1.3, maxLife: 1.3, isStamp: true
     };
-  } else if (!game.pitchIsStrike && absT <= 0.36) {
+  } else if (!game.pitchIsStrike && absT <= 0.44 && game.isBSO) {
     // 追打壞球軟弱滾地／飛球接殺（OUT）
     SFX.mittPop();
     game.abCount++; game.outs++; game.combo = 0;
@@ -1530,11 +1541,23 @@ function triggerBatSwing() {
       color: "#ffffff", bg: "#b91c1c", life: 1.15, maxLife: 1.15, isStamp: true
     };
   } else {
-    // 揮空好球 -> S+1 / 三振
+    // 揮空好球 -> 實戰制 S+1/三振；10球挑戰只消耗 1 球
     SFX.whiff();
     game.whiffArc = 0.45;
     spawnDustPuff(cx, cy + 16, 10, "#cbd5e1");
-    applyStrikeCall("揮空好球！", true);
+    if (!game.isBSO) {
+      game.combo = 0;
+      game.batState = "PLAY_OUTCOME";
+      game.outcomeTimer = 0.85;
+      game.banner = {
+        text: "💨 揮棒落空",
+        sub: "10 球挑戰不計三振｜看準金環再揮！",
+        color: "#ffffff", bg: "#0284c7", life: 0.85, maxLife: 0.85, isStamp: false
+      };
+      consumeNonBSOPitch();
+    } else {
+      applyStrikeCall("揮空好球！", true);
+    }
   }
   updateHUD();
 }
@@ -2158,12 +2181,27 @@ function drawBattingScene(ctx, w, h) {
     ctx.restore();
   }
 
-  // 球飛向本壘好球帶
+  // 球飛向本壘好球帶＋收縮擊球時機環
   if (game.batState === "PITCH_FLIGHT") {
     const p = Math.max(0, Math.min(1.05, game.pitchT));
     const bx = moundX + (targetX - moundX) * p + Math.sin(p * Math.PI) * (game.pitchCurve || 0);
     const by = (moundY - 22) + (targetY - (moundY - 22)) * p - Math.sin(p * Math.PI) * 14;
     const br = 5 + p * 10;
+
+    // 擊球時機提示環（收縮至目標點，進入甜蜜點轉金色）
+    const inSweet = Math.abs(p - 0.88) <= (0.13 + (game.isBSO ? 0 : 0.03));
+    const ringR = 16 + Math.max(0, (0.88 - p) * 58);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
+    ctx.strokeStyle = inSweet ? "#fbbf24" : "rgba(255,255,255,0.45)";
+    ctx.lineWidth = inSweet ? 3.5 : 1.5;
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(targetX, targetY, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = inSweet ? "#fde047" : "rgba(56,189,248,0.8)";
+    ctx.lineWidth = inSweet ? 4.5 : 2.5;
+    ctx.stroke();
+    ctx.restore();
+
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.28)";
     ctx.beginPath(); ctx.ellipse(bx, by + br + 8, br * 0.9, br * 0.35, 0, 0, Math.PI * 2); ctx.fill();
@@ -2297,19 +2335,54 @@ function drawMiniBasesHUD(ctx, cx, cy) {
 
 function drawPitchingScene(ctx, w, h) {
   const g = getGridRect(w, h);
+
+  // 風向與風速提示牌
+  ctx.save();
+  ctx.fillStyle = "rgba(3,16,36,0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(w / 2 - 84, Math.max(8, g.y - 38), 168, 28, 14); ctx.fill(); ctx.stroke();
+  const wx = game.windX || 0, wy = game.windY || 0;
+  const wMag = Math.hypot(wx, wy);
+  const wArrow = wMag < 0.03 ? "無風" : `${wx > 0.08 ? "→" : wx < -0.08 ? "←" : ""}${wy < -0.08 ? "↑" : wy > 0.08 ? "↓" : ""} 風偏 ${Math.round(wMag * 10)}m/s`;
+  ctx.fillStyle = wMag < 0.03 ? "#bae6fd" : "#fde047";
+  ctx.font = "800 12px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(`🌬️ ${wArrow}`, w / 2, Math.max(22, g.y - 24));
+  ctx.restore();
+
   for (let i = 0; i < 9; i++) {
     const col = i % 3, row = Math.floor(i / 3);
     const x = g.x + col * g.cell + 4, y = g.y + row * g.cell + 4, s = g.cell - 8;
     const b = game.gridBoards[i], isTarget = i === game.targetCell && !b.broken;
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 14);
-    if (b.broken) { ctx.fillStyle = "rgba(16,185,129,0.35)"; ctx.strokeStyle = "#10b981"; ctx.fill(); ctx.stroke(); }
-    else if (isTarget) {
-      ctx.fillStyle = "rgba(0,76,151,0.88)"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3.5; ctx.fill(); ctx.stroke();
+    if (b.broken) {
+      ctx.fillStyle = "rgba(16,185,129,0.35)"; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 30px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("✓", x + s / 2, y + s / 2);
+    } else if (isTarget) {
+      ctx.fillStyle = "rgba(0,76,151,0.9)"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3.5; ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, g.cell * (game.eagleOn ? 0.28 : 0.21), 0, Math.PI * 2);
       ctx.fillStyle = "rgba(251,191,36,0.28)"; ctx.fill(); ctx.stroke();
-    } else { ctx.fillStyle = "rgba(9,34,68,0.6)"; ctx.strokeStyle = "#1f589e"; ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = "#fef08a"; ctx.font = "900 28px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x + s / 2, y + s / 2 + 1);
+    } else {
+      ctx.fillStyle = "rgba(9,34,68,0.68)"; ctx.strokeStyle = "#1f589e"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(186,230,253,0.75)"; ctx.font = "800 24px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x + s / 2, y + s / 2 + 1);
+    }
     ctx.restore();
   }
+
+  // 體感手部瞄準準心
+  if (cam.active && cam.hasHand && !game.thrownBall) {
+    const ax = cam.smoothX * w, ay = cam.smoothY * h;
+    ctx.save();
+    ctx.strokeStyle = cam.isFist ? "#fbbf24" : "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(ax, ay, cam.isFist ? 14 : 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax - 24, ay); ctx.lineTo(ax - 8, ay); ctx.moveTo(ax + 8, ay); ctx.lineTo(ax + 24, ay);
+    ctx.moveTo(ax, ay - 24); ctx.lineTo(ax, ay - 8); ctx.moveTo(ax, ay + 8); ctx.lineTo(ax, ay + 24); ctx.stroke();
+    ctx.restore();
+  }
+
   if (game.thrownBall) {
     const b = game.thrownBall;
     for (let i = 1; i < b.trail.length; i++) {
@@ -2355,6 +2428,7 @@ function spawnDustPuff(x, y, count, color) {
    ========================================================================== */
 function updateHUD() {
   if (cfg.mode === "batting") {
+    document.getElementById("bso-group-wrap").style.display = game.isBSO ? "inline-flex" : "none";
     for (let i = 0; i < 3; i++) document.getElementById("b" + i).className = "bso-dot" + (i < game.balls ? " on-b" : "");
     for (let i = 0; i < 2; i++) document.getElementById("s" + i).className = "bso-dot" + (i < game.strikes ? " on-s" : "");
     for (let i = 0; i < 2; i++) document.getElementById("o" + i).className = "bso-dot" + (i < game.outs ? " on-o" : "");
