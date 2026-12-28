@@ -727,21 +727,20 @@
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">3. 投球節奏（打擊手進入預備區完成鎖定才投出）</span>
+        <span class="setting-label">3. 開投方式</span>
         <div class="chip-row" id="bat-pace-chips">
-          <div class="chip" data-val="slow">🐢 慢速暖身</div>
-          <div class="chip selected" data-val="standard">🎯 標準實戰（手動就定位）</div>
-          <div class="chip" data-val="tight">⚡ 緊湊對決</div>
-          <div class="chip" data-val="auto">⏱️ 自動倒數（2.5 秒喘息）</div>
+          <div class="chip selected" data-val="standard">🎯 手動就定位（手放預備區 0.55 秒開投）</div>
+          <div class="chip" data-val="auto">⏱️ 自動倒數開投（每球喘息 2.5 秒）</div>
         </div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">4. 投手難度</span>
+        <span class="setting-label">4. 球速與球種難度（三出局／全壘打皆適用，全壘打不投壞球）</span>
         <div class="chip-row" id="bat-diff-chips">
-          <div class="chip" data-val="1">Lv.1 新手</div>
-          <div class="chip selected" data-val="2">Lv.2 標準</div>
-          <div class="chip" data-val="3">Lv.3 職業</div>
+          <div class="chip" data-val="1">Lv.1 🐢 新手暖身（115 km/h・純直球）</div>
+          <div class="chip selected" data-val="2">Lv.2 ⚾ 標準實戰（132 km/h・直球＋滑球）</div>
+          <div class="chip" data-val="3">Lv.3 🔥 職棒王牌（148 km/h・直／滑／曲／變速）</div>
+          <div class="chip" data-val="4">Lv.4 ⚡ 地獄終結者（160 km/h 火球＋指叉／大曲球）</div>
         </div>
       </div>
     </div>
@@ -1481,6 +1480,8 @@ const game = {
   pitchTargetOffsetX: 0, // 相對於好球帶中心的最終落點偏移 (px)
   pitchTargetOffsetY: 0,
   pitchCurve: 0,
+  pitchDrop: 0,
+  pitchKmh: 132,
   batAnim: 0,
   handStatusText: "⏸ 等待就定位",
   pitchStartHandX: 0.5,
@@ -1664,42 +1665,59 @@ function startPitcherWindup() {
 
 function preparePitchPlan() {
   const diff = cfg.batDiff;
+  // 四段明顯差異化球速與球種（三出局與全壘打皆適用；全壘打固定 100% 好球不投壞球！）
   if (!game.isBSO) {
-    // 🔥 10 球全壘打大賽：100% 紅中好球＋直球為主，不丟壞球
     game.pitchIsStrike = true;
-    const hrTypes = diff === 1 ? ["四縫線直球"] : ["四縫線直球", "四縫線直球", "二縫線直球"];
-    game.pitchType = hrTypes[Math.floor(Math.random() * hrTypes.length)];
   } else {
-    // ⚾ 三出局實戰制：智慧配球（好壞球混搭）
     let strikeProb = 0.62;
     if (game.balls === 3 && game.strikes <= 1) strikeProb = 0.78;
     else if (game.strikes === 2 && game.balls <= 1) strikeProb = 0.52;
     game.pitchIsStrike = Math.random() < strikeProb;
-
-    const types = diff === 1
-      ? ["四縫線直球", "二縫線直球"]
-      : diff === 2
-        ? ["四縫線直球", "二縫線直球", "滑球", "曲球"]
-        : ["四縫線直球", "二縫線直球", "滑球", "曲球", "變速球"];
-    game.pitchType = types[Math.floor(Math.random() * types.length)];
   }
 
-  let dur = 1.42, curve = 0;
-  if (game.pitchType === "四縫線直球") { dur = diff === 1 ? 1.52 : (diff === 2 ? 1.32 : 1.14); curve = 0; }
-  else if (game.pitchType === "二縫線直球") { dur = diff === 1 ? 1.55 : 1.28; curve = (Math.random() > 0.5 ? 1 : -1) * (game.isBSO ? 26 : 12); }
-  else if (game.pitchType === "滑球") { dur = 1.34; curve = (Math.random() > 0.5 ? 1 : -1) * 48; }
-  else if (game.pitchType === "曲球") { dur = 1.50; curve = (Math.random() > 0.5 ? 1 : -1) * 58; }
-  else { dur = 1.72; curve = (Math.random() > 0.5 ? 1 : -1) * 18; }
+  const pools = {
+    1: ["四縫線直球"],
+    2: ["四縫線直球", "二縫線直球", "滑球"],
+    3: ["四縫線直球", "二縫線直球", "滑球", "曲球", "變速球"],
+    4: ["160km/h 火球", "銳利滑球", "大幅曲球", "急墜指叉球", "變速球"]
+  };
+  const types = pools[diff] || pools[2];
+  game.pitchType = types[Math.floor(Math.random() * types.length)];
+
+  const sideSign = Math.random() > 0.5 ? 1 : -1;
+  const rand6 = () => Math.floor(Math.random() * 6);
+  let dur = 1.30, curve = 0, drop = 0, kmh = 132;
+  if (diff === 1) {
+    dur = 1.75; curve = 0; drop = 0; kmh = 112 + rand6();
+  } else if (diff === 2) {
+    if (game.pitchType === "四縫線直球") { dur = 1.30; curve = 0; drop = 0; kmh = 130 + rand6(); }
+    else if (game.pitchType === "二縫線直球") { dur = 1.34; curve = sideSign * 26; drop = 4; kmh = 126 + rand6(); }
+    else { dur = 1.44; curve = sideSign * 52; drop = 10; kmh = 118 + rand6(); }
+  } else if (diff === 3) {
+    if (game.pitchType === "四縫線直球") { dur = 0.98; curve = 0; drop = 0; kmh = 146 + rand6(); }
+    else if (game.pitchType === "二縫線直球") { dur = 1.02; curve = sideSign * 34; drop = 8; kmh = 142 + rand6(); }
+    else if (game.pitchType === "滑球") { dur = 1.12; curve = sideSign * 64; drop = 14; kmh = 132 + rand6(); }
+    else if (game.pitchType === "曲球") { dur = 1.28; curve = sideSign * 74; drop = 28; kmh = 118 + rand6(); }
+    else { dur = 1.42; curve = sideSign * 20; drop = 18; kmh = 115 + rand6(); }
+  } else {
+    if (game.pitchType === "160km/h 火球") { dur = 0.78; curve = 0; drop = 0; kmh = 158 + rand6(); }
+    else if (game.pitchType === "銳利滑球") { dur = 0.92; curve = sideSign * 80; drop = 18; kmh = 142 + rand6(); }
+    else if (game.pitchType === "大幅曲球") { dur = 1.12; curve = sideSign * 92; drop = 42; kmh = 122 + rand6(); }
+    else if (game.pitchType === "急墜指叉球") { dur = 0.96; curve = sideSign * 14; drop = 56; kmh = 138 + rand6(); }
+    else { dur = 1.24; curve = sideSign * 22; drop = 24; kmh = 118 + rand6(); }
+  }
 
   if (game.slowLeft > 0) dur *= 1.6;
   game.pitchDur = dur;
   game.pitchCurve = curve;
+  game.pitchDrop = drop;
+  game.pitchKmh = kmh;
 
-  // 計算最終進壘點（全壘打挑戰集中在紅中好球帶內）
+  // 計算最終進壘點（全壘打挑戰維持 100% 落在好球帶內，不投壞球）
   const cv = document.getElementById("game-canvas");
   const sz = getStrikeZoneRect(cv.width, cv.height);
   if (game.pitchIsStrike) {
-    const spread = game.isBSO ? 0.68 : 0.34;
+    const spread = game.isBSO ? 0.68 : 0.42;
     game.pitchTargetOffsetX = (Math.random() - 0.5) * sz.w * spread;
     game.pitchTargetOffsetY = (Math.random() - 0.5) * sz.h * spread;
   } else {
@@ -2209,6 +2227,7 @@ function updateBatting(dt, w, h) {
       game.swungThisPitch = false;
       game.pitchStartHandX = cam.hasHand ? cam.nx : (cfg.batHand === "right" ? 0.85 : 0.15);
       game.handStatusText = "🚀 投球中";
+      document.getElementById("strip-tip").textContent = `🚀 投出：${game.pitchType}（${game.pitchKmh} km/h）！`;
     }
   } else if (game.batState === "PITCH_FLIGHT") {
     game.pitchT += dt / game.pitchDur;
@@ -2618,7 +2637,7 @@ function drawBattingScene(ctx, w, h) {
   if (game.batState === "PITCH_FLIGHT") {
     const p = Math.max(0, Math.min(1.05, game.pitchT));
     const bx = moundX + (targetX - moundX) * p + Math.sin(p * Math.PI) * (game.pitchCurve || 0);
-    const by = (moundY - 22) + (targetY - (moundY - 22)) * p - Math.sin(p * Math.PI) * 14;
+    const by = (moundY - 22) + (targetY - (moundY - 22)) * p - Math.sin(p * Math.PI) * 14 + Math.pow(p, 2.2) * (game.pitchDrop || 0);
     const br = 5 + p * 10;
 
     // 擊球時機提示環（收縮至目標點，進入精準 HR 甜蜜點轉亮金色）
