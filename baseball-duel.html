@@ -1361,8 +1361,20 @@ function updatePreGameTester(now, hasHand) {
   }
 
   if (!hasHand) {
+    // 鎖定後舉高衝出鏡頭頂端也視為蓄力完成！
+    if (t.pStage === "LOCKED" && cam.ny <= 0.48 && cam.rawVy < -0.35) {
+      t.pStage = "PULLED";
+      t.pPulledAt = now;
+      cam.flickHistory = [];
+      cam.pushForwardSpeed = 0;
+      SFX.readyChime();
+      elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
+      elP.className = "test-pill ok"; vP.textContent = "🙋 舉高蓄力完成！";
+      elT.className = "test-pill blue"; vT.textContent = "往下揮過 64% 投出！";
+      return;
+    }
     // 蓄力完成後快速揮手出框也視為成功投出！
-    if (t.pStage === "PULLED" && now - t.pPulledAt >= 250) {
+    if (t.pStage === "PULLED" && now - t.pPulledAt >= 180) {
       t.pKmh = Math.round(125 + Math.min(1, Math.max(cam.pushForwardSpeed, 0.5) / 2.2) * 35);
       t.pStage = "THROWN";
       t.pResetAt = now + 1800;
@@ -1400,9 +1412,9 @@ function updatePreGameTester(now, hasHand) {
     }
   } else if (t.pStage === "LOCKED") {
     elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定！";
-    elP.className = "test-pill"; vP.textContent = `請舉高過頂（目前 ${Math.round(cam.ny * 100)}% → 需 ≤30%）`;
+    elP.className = "test-pill"; vP.textContent = `請舉高（目前 ${Math.round(cam.ny * 100)}% → 需 ≤42% 或上舉 20%）`;
     elT.className = "test-pill"; vT.textContent = "等待舉高蓄力";
-    if (cam.ny <= 0.30) {
+    if (cam.ny <= 0.42 || (t.pLockY - cam.ny) >= 0.20) {
       t.pStage = "PULLED";
       t.pPulledAt = now;
       cam.flickHistory = [];
@@ -1416,9 +1428,9 @@ function updatePreGameTester(now, hasHand) {
       elT.className = "test-pill"; vT.textContent = "準備用力往下揮！";
       return;
     }
-    elT.className = "test-pill blue"; vT.textContent = `往下揮過 56%（目前 ${Math.round(cam.ny * 100)}%）`;
-    const crossedDown = cam.ny >= 0.56 && cam.rawVy >= 0.50;
-    const blurDown = !hasHand && cam.lostAt > 0 && (now - cam.lostAt >= 120) && cam.ny >= 0.42 && cam.rawVy > 0.35;
+    elT.className = "test-pill blue"; vT.textContent = `往下揮過 64%（目前 ${Math.round(cam.ny * 100)}%）`;
+    const crossedDown = cam.ny >= 0.64 && cam.rawVy >= 0.50;
+    const blurDown = !hasHand && cam.lostAt > 0 && (now - cam.lostAt >= 120) && cam.ny >= 0.48 && cam.rawVy > 0.35;
     if (crossedDown || blurDown) {
       t.pKmh = Math.round(118 + Math.min(1, Math.max(0.25, cam.rawVy) / 2.2) * 42);
       t.pStage = "THROWN";
@@ -1694,23 +1706,23 @@ function preparePitchPlan() {
   const rand6 = () => Math.floor(Math.random() * 6);
   let dur = 1.30, curve = 0, drop = 0, kmh = 132;
   if (diff === 1) {
-    dur = 1.38; curve = 0; drop = 0; kmh = 112 + rand6();
+    dur = 1.15; curve = 0; drop = 0; kmh = 112 + rand6();
   } else if (diff === 2) {
-    if (game.pitchType === "四縫線直球") { dur = 1.05; curve = 0; drop = 0; kmh = 130 + rand6(); }
-    else if (game.pitchType === "二縫線直球") { dur = 1.09; curve = sideSign * 26; drop = 4; kmh = 126 + rand6(); }
-    else { dur = 1.18; curve = sideSign * 52; drop = 10; kmh = 118 + rand6(); }
+    if (game.pitchType === "四縫線直球") { dur = 0.86; curve = 0; drop = 0; kmh = 130 + rand6(); }
+    else if (game.pitchType === "二縫線直球") { dur = 0.90; curve = sideSign * 26; drop = 4; kmh = 126 + rand6(); }
+    else { dur = 0.98; curve = sideSign * 52; drop = 10; kmh = 118 + rand6(); }
   } else if (diff === 3) {
-    if (game.pitchType === "四縫線直球") { dur = 0.82; curve = 0; drop = 0; kmh = 146 + rand6(); }
-    else if (game.pitchType === "二縫線直球") { dur = 0.86; curve = sideSign * 34; drop = 8; kmh = 142 + rand6(); }
-    else if (game.pitchType === "滑球") { dur = 0.94; curve = sideSign * 64; drop = 14; kmh = 132 + rand6(); }
-    else if (game.pitchType === "曲球") { dur = 1.04; curve = sideSign * 74; drop = 28; kmh = 118 + rand6(); }
-    else { dur = 1.14; curve = sideSign * 20; drop = 18; kmh = 115 + rand6(); }
+    if (game.pitchType === "四縫線直球") { dur = 0.68; curve = 0; drop = 0; kmh = 146 + rand6(); }
+    else if (game.pitchType === "二縫線直球") { dur = 0.72; curve = sideSign * 34; drop = 8; kmh = 142 + rand6(); }
+    else if (game.pitchType === "滑球") { dur = 0.78; curve = sideSign * 64; drop = 14; kmh = 132 + rand6(); }
+    else if (game.pitchType === "曲球") { dur = 0.86; curve = sideSign * 74; drop = 28; kmh = 118 + rand6(); }
+    else { dur = 0.94; curve = sideSign * 20; drop = 18; kmh = 115 + rand6(); }
   } else {
-    if (game.pitchType === "160km/h 火球") { dur = 0.66; curve = 0; drop = 0; kmh = 158 + rand6(); }
-    else if (game.pitchType === "銳利滑球") { dur = 0.76; curve = sideSign * 80; drop = 18; kmh = 142 + rand6(); }
-    else if (game.pitchType === "大幅曲球") { dur = 0.90; curve = sideSign * 92; drop = 42; kmh = 122 + rand6(); }
-    else if (game.pitchType === "急墜指叉球") { dur = 0.80; curve = sideSign * 14; drop = 56; kmh = 138 + rand6(); }
-    else { dur = 1.00; curve = sideSign * 22; drop = 24; kmh = 118 + rand6(); }
+    if (game.pitchType === "160km/h 火球") { dur = 0.54; curve = 0; drop = 0; kmh = 158 + rand6(); }
+    else if (game.pitchType === "銳利滑球") { dur = 0.62; curve = sideSign * 80; drop = 18; kmh = 142 + rand6(); }
+    else if (game.pitchType === "大幅曲球") { dur = 0.74; curve = sideSign * 92; drop = 42; kmh = 122 + rand6(); }
+    else if (game.pitchType === "急墜指叉球") { dur = 0.66; curve = sideSign * 14; drop = 56; kmh = 138 + rand6(); }
+    else { dur = 0.82; curve = sideSign * 22; drop = 24; kmh = 118 + rand6(); }
   }
 
   if (game.slowLeft > 0) dur *= 1.6;
@@ -1802,7 +1814,7 @@ function triggerBatSwing() {
   const fireMult = game.combo >= 3 ? 1.5 : 1.0;
   const swingBoost = cam.active ? Math.min(18, Math.max(0, (Math.abs(cam.vx) - 1.4) * 7.5)) : 6;
   const badPitchPenalty = game.pitchIsStrike ? 0 : 0.05; // 追打壞球較難打好
-  const hrWindow = game.isBSO ? 0.050 : 0.068; // 收緊全壘打與安打區，增加界外球與揮空張力
+  const hrWindow = game.isBSO ? 0.036 : 0.050; // 收緊全壘打與安打區，強化真實對決張力
 
   if (absT <= hrWindow - badPitchPenalty * 0.4 && game.pitchIsStrike) {
     // 全壘打
@@ -1829,12 +1841,12 @@ function triggerBatSwing() {
       color: "#031024", bg: "#fbbf24", life: 2.0, maxLife: 2.0, isStamp: false
     };
     if (game.isBSO && scored > 0) addFloat(cx, cy - 55, `🎉 回本壘得分 +${scored}！（總分 ${game.runs} 分）`, "#fde047");
-  } else if (absT <= (game.isBSO ? 0.105 : 0.125) - badPitchPenalty * 0.35) {
+  } else if (absT <= (game.isBSO ? 0.078 : 0.096) - badPitchPenalty * 0.35) {
     // 二／三壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
     game.combo++; if (game.combo > game.maxCombo) game.maxCombo = game.combo;
-    const isTriple = absT <= (game.isBSO ? 0.075 : 0.090) && game.pitchIsStrike;
+    const isTriple = absT <= (game.isBSO ? 0.055 : 0.070) && game.pitchIsStrike;
     const scored = advanceBasesWithRuns(isTriple ? 3 : 2);
     const dist = isTriple ? Math.floor(102 + Math.random() * 14) : Math.floor(78 + Math.random() * 20);
     if (dist > game.batMaxDist) game.batMaxDist = dist;
@@ -1856,7 +1868,7 @@ function triggerBatSwing() {
       if (scored > 0) addFloat(cx, cy - 55, `🎉 回本壘得分 +${scored}！（總分 ${game.runs} 分）`, "#fde047");
       else if (game.bases.some(Boolean)) addFloat(cx, cy - 55, `🏃 ${formatBasesText()}`, "#6ee7b7");
     }
-  } else if (absT <= (game.isBSO ? 0.155 : 0.175) - badPitchPenalty * 0.25) {
+  } else if (absT <= (game.isBSO ? 0.112 : 0.132) - badPitchPenalty * 0.25) {
     // 一壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
@@ -1881,7 +1893,7 @@ function triggerBatSwing() {
       if (scored > 0) addFloat(cx, cy - 55, `🎉 回本壘得分 +${scored}！（總分 ${game.runs} 分）`, "#fde047");
       else if (game.bases.some(Boolean)) addFloat(cx, cy - 55, `🏃 ${formatBasesText()}`, "#6ee7b7");
     }
-  } else if (absT <= (game.isBSO ? 0.285 : 0.305)) {
+  } else if (absT <= (game.isBSO ? 0.245 : 0.265)) {
     // 界外球（真實規則：兩好球後界外維持兩好球不三振！）
     SFX.batCrack();
     const isTwoStrikeFoul = game.strikes === 2;
@@ -2362,11 +2374,14 @@ function updatePitching(dt, w, h) {
       }
     } else {
       game.pullbackTimer += dt;
-      // 高壓式投球（Y 軸精準感應・零誤觸）：舉高超過畫面頂部 30% 蓄力線 → 用力往下揮過 56% 出手線！
+      // 高壓式投球（親民高度＋相對上舉＋頂端出框保底）：舉過 42% 蓄力線或上舉 20% → 用力往下揮過 64% 出手線！
       if (!game.pitchPulledBack) {
-        if (cam.hasHand && cam.ny <= 0.30) {
+        const nowMs = performance.now();
+        const raisedToLine = cam.hasHand && (cam.ny <= 0.42 || (cam.lockY - cam.ny) >= 0.20);
+        const topBlurOut = !cam.hasHand && cam.lostAt > 0 && nowMs - cam.lostAt >= 120 && cam.ny <= 0.48 && cam.rawVy < -0.35;
+        if (raisedToLine || topBlurOut) {
           game.pitchPulledBack = true;
-          game.pulledAt = performance.now();
+          game.pulledAt = nowMs;
           cam.flickHistory = [];
           cam.pushForwardSpeed = 0;
           SFX.readyChime();
@@ -2376,14 +2391,14 @@ function updatePitching(dt, w, h) {
         const nowMs = performance.now();
         if (nowMs - game.pulledAt >= 180) {
           if (cam.hasHand) {
-            const crossedDown = cam.ny >= 0.56 && (cam.rawVy >= 0.50 || cam.vy >= 0.50);
+            const crossedDown = cam.ny >= 0.64 && (cam.rawVy >= 0.50 || cam.vy >= 0.50);
             if (crossedDown) {
               const pwr = Math.min(1, Math.max(0.35, Math.max(cam.rawVy, cam.vy) / 2.2));
               releasePitch(pwr);
               return;
             }
             game.flickPower = Math.min(1, Math.max(game.flickPower * 0.90, Math.max(0, cam.rawVy) / 2.2));
-          } else if (cam.lostAt > 0 && nowMs - cam.lostAt >= 120 && cam.ny >= 0.42 && cam.rawVy > 0.35) {
+          } else if (cam.lostAt > 0 && nowMs - cam.lostAt >= 120 && cam.ny >= 0.48 && cam.rawVy > 0.35) {
             releasePitch(Math.min(1, Math.max(0.65, cam.rawVy / 1.9)));
             return;
           }
@@ -2657,7 +2672,7 @@ function drawBattingScene(ctx, w, h) {
 
     // 擊球時機提示環（Lv.1/Lv.2 或鷹眼開啟時顯示；Lv.3/Lv.4 隱藏落點提升難度！）
     if (cfg.batDiff <= 2 || game.eagleOn) {
-      const inSweet = Math.abs(p - 0.88) <= (game.isBSO ? 0.050 : 0.068);
+      const inSweet = Math.abs(p - 0.88) <= (game.isBSO ? 0.036 : 0.050);
       const ringR = 16 + Math.max(0, (0.88 - p) * 58);
       ctx.save();
       ctx.beginPath(); ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
@@ -3162,10 +3177,10 @@ function drawPitchingScene(ctx, w, h) {
   ctx.fillText(`🌬️ ${wArrow}`, windXPos, windYPos);
   ctx.restore();
 
-  // 高壓式投球實體參考線：上方 30% 舉高蓄力線／中央 56% 往下揮投出手線
+  // 高壓式投球實體參考線：42% 舉高蓄力線（親民高度不出框）／64% 往下揮投出手線
   if (isLocked || isPulled) {
     ctx.save();
-    const lineY = isLocked ? h * 0.30 : h * 0.56;
+    const lineY = isLocked ? h * 0.42 : h * 0.64;
     ctx.strokeStyle = isLocked ? "#fbbf24" : "#38bdf8";
     ctx.lineWidth = 3;
     ctx.setLineDash([10, 8]);
