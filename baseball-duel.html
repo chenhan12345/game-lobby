@@ -690,7 +690,7 @@
     <div id="setup-pitching" style="display:none;">
       <div class="section-title">🧢 投球模式：九宮格神投手（用力甩手＝球速飆高）</div>
       <div class="mode-desc-box">
-        <strong>🔥 甩手飆速與真實控球：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！瞄準後 <strong>✊ 握拳抓球 → 用力往前／往下甩手張開</strong> 投出（無鏡頭可直接按住格子<strong>快速滑動甩球</strong>）。148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
+        <strong>🔥 零握拳自然投球與真實控球：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！<strong>純 AI 鏡頭體感限定</strong>：張開手掌停住瞄準（0.45 秒／移動靶 0.28 秒鎖定）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出</strong>！148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
       </div>
 
       <div class="setting-group">
@@ -718,7 +718,9 @@
         <span class="cam-badge" id="cam-status">未開啟</span>
       </div>
       <div class="cam-desc" id="cam-mode-desc">
-        <strong>打擊體感：</strong>開啟鏡頭後，將手掌移入側邊「預備區」停留 <strong>0.55 秒</strong> 就定位；投手出手時<strong>橫向一揮</strong>即可打擊，不揮棒即可選球！未開鏡頭支援滑鼠、觸控與 <code>空白鍵</code>。
+        <strong>📷 純 AI 鏡頭體感限定：</strong>本遊戲<strong>必須開啟鏡頭</strong>才能開始（不支援滑鼠／觸控／鍵盤代打）。<br />
+        • <strong>打擊：</strong>手掌放進側邊「預備區」停留 <strong>0.55 秒</strong> 就定位；投手出手後<strong>橫向揮棒</strong>擊球。<br />
+        • <strong>投球（免握拳）：</strong>張開手掌停在目標格鎖定（0.45 秒／移動靶 0.28 秒）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出！</strong>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         <button class="btn btn-royal" id="btn-cam-toggle">📷 開啟／測試鏡頭</button>
@@ -973,14 +975,21 @@ const cam = {
   stream: null, hands: null, sending: false, raf: 0,
   sessionId: 0, lastSendAt: 0, sendStartedAt: 0,
   hasHand: false,
+  stableHandTime: 0,
+  lastHandSeenAt: 0,
   nx: 0.5, ny: 0.5,
   smoothX: 0.5, smoothY: 0.5,
   prevSmoothX: 0.5, prevSmoothY: 0.5,
   vx: 0, vy: 0,
   isFist: false,
   palmSize: 0.15,
+  lockPalmSize: 0.15,
+  lockY: 0.5,
+  pullMinSize: 0.15,
+  pullStartY: 0.5,
   flickHistory: [],
   peakFlickSpeed: 0,
+  pushForwardSpeed: 0,
   trail: []
 };
 
@@ -1036,7 +1045,7 @@ async function toggleCamera() {
 
     if (!cam.hands && typeof window.Hands !== "undefined") {
       cam.hands = new window.Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}` });
-      cam.hands.setOptions({ maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
+      cam.hands.setOptions({ maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: 0.68, minTrackingConfidence: 0.55 });
       cam.hands.onResults(onHandResults);
     }
 
@@ -1063,6 +1072,7 @@ async function toggleCamera() {
 function stopCamera() {
   cam.sessionId += 1;
   cam.active = false; cam.hasHand = false; cam.sending = false;
+  cam.stableHandTime = 0; cam.lastHandSeenAt = 0;
   if (cam.raf) { cancelAnimationFrame(cam.raf); cam.raf = 0; }
   if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; }
   const pv = document.getElementById("preview-video");
@@ -1074,18 +1084,28 @@ function stopCamera() {
   document.getElementById("bg-video").classList.remove("show");
   document.getElementById("btn-cam-toggle").textContent = "📷 開啟／測試鏡頭";
   setCamStatus("未開啟", "");
+  if (game.running && !game.paused) {
+    game.paused = true;
+    const ov = document.getElementById("pause-overlay");
+    if (ov) ov.classList.add("show");
+    setCamStatus("⚠️ 已暫停：請重新開啟鏡頭", "error");
+  }
 }
 
 function onHandResults(res) {
   const dot = document.getElementById("preview-dot");
   const tag = document.getElementById("preview-state-tag");
-  const hands = res.multiHandLandmarks;
-  if (!hands || hands.length === 0) {
-    cam.hasHand = false; cam.flickHistory = []; cam.peakFlickSpeed = 0;
+  const now = performance.now();
+  const rawHands = res.multiHandLandmarks || [];
+  // 過濾太遠／太小的背景雜手（palmSize < 0.08 直接忽略）
+  const hands = rawHands.filter(h => Math.hypot(h[9].x - h[0].x, h[9].y - h[0].y) >= 0.08);
+  if (hands.length === 0) {
+    cam.hasHand = false; cam.stableHandTime = 0; cam.flickHistory = [];
+    cam.peakFlickSpeed = 0; cam.pushForwardSpeed = 0;
     dot.style.display = "none"; tag.textContent = "未偵測到手掌";
     return;
   }
-  // 鎖定主要追蹤手：已有手時選距離上一幀最近者（避免跳到別隻手）；初抓時選離鏡頭最近（palmSize 最大）者
+  // 鎖定主要追蹤手：已有手時選距離上一幀最近者（防止另一隻手搶追蹤）；初抓選離鏡頭最近且最大者
   let lm = hands[0];
   if (hands.length > 1) {
     if (cam.hasHand) {
@@ -1103,11 +1123,32 @@ function onHandResults(res) {
       }
     }
   }
-  cam.nx = 1 - lm[9].x;
-  cam.ny = lm[9].y;
-
+  const newNx = 1 - lm[9].x;
+  const newNy = lm[9].y;
   const palmSize = Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y) || 0.1;
-  cam.palmSize = palmSize;
+
+  // 九宮格初抓手穩定確認 0.25 秒，避免剛舉手或另一隻手掃過就誤鎖
+  const dtMs = cam.lastHandSeenAt ? Math.min(200, now - cam.lastHandSeenAt) : 50;
+  cam.lastHandSeenAt = now;
+  if (!cam.hasHand) {
+    if (Math.hypot(newNx - cam.nx, newNy - cam.ny) > 0.22) cam.stableHandTime = 0;
+    cam.nx = newNx; cam.ny = newNy; cam.palmSize = palmSize;
+    if (cfg.mode === "pitching") {
+      cam.stableHandTime += dtMs / 1000;
+      if (cam.stableHandTime < 0.25) {
+        dot.style.display = "block";
+        dot.style.left = (cam.nx * 100) + "%";
+        dot.style.top = (cam.ny * 100) + "%";
+        tag.textContent = "✋ 確認主手中…";
+        return;
+      }
+    }
+    cam.smoothX = cam.nx; cam.smoothY = cam.ny;
+    cam.prevSmoothX = cam.nx; cam.prevSmoothY = cam.ny;
+  } else {
+    cam.nx = newNx; cam.ny = newNy; cam.palmSize = palmSize;
+  }
+
   const tips = [8, 12, 16, 20];
   const avgDist = tips.reduce((s, i) => s + Math.hypot(lm[i].x - lm[9].x, lm[i].y - lm[9].y), 0) / 4;
   const openRatio = avgDist / palmSize;
@@ -1115,18 +1156,22 @@ function onHandResults(res) {
   else if (openRatio > 1.15) cam.isFist = false;
   cam.hasHand = true;
 
-  const now = performance.now();
   cam.flickHistory.push({ t: now, x: cam.nx, y: cam.ny, size: palmSize });
-  while (cam.flickHistory.length > 2 && now - cam.flickHistory[0].t > 150) cam.flickHistory.shift();
+  while (cam.flickHistory.length > 2 && now - cam.flickHistory[0].t > 160) cam.flickHistory.shift();
   let peak = 0;
+  let pushPeak = 0;
   for (let i = 1; i < cam.flickHistory.length; i++) {
     const a = cam.flickHistory[i - 1], b = cam.flickHistory[i];
     const dtSec = Math.max(0.012, (b.t - a.t) / 1000);
-    const speed2D = Math.hypot(b.x - a.x, (b.y - a.y) > 0 ? (b.y - a.y) * 1.35 : (b.y - a.y)) / dtSec;
-    const pushSpeed = Math.max(0, (b.size - a.size) / dtSec) * 2.4;
-    if (speed2D + pushSpeed > peak) peak = speed2D + pushSpeed;
+    const downSpeed = (b.y - a.y) > 0 ? (b.y - a.y) * 1.45 : 0;
+    const forwardSizeSpeed = Math.max(0, (b.size - a.size) / dtSec) * 3.0;
+    const fSpeed = forwardSizeSpeed + downSpeed / dtSec;
+    if (fSpeed > pushPeak) pushPeak = fSpeed;
+    const speed2D = Math.hypot(b.x - a.x, downSpeed) / dtSec;
+    if (speed2D + forwardSizeSpeed > peak) peak = speed2D + forwardSizeSpeed;
   }
   cam.peakFlickSpeed = peak;
+  cam.pushForwardSpeed = pushPeak;
 
   dot.style.display = "block";
   dot.style.left = (cam.nx * 100) + "%";
@@ -1134,7 +1179,7 @@ function onHandResults(res) {
   if (cfg.mode === "batting") {
     dot.classList.remove("fist");
     const cvEl = document.getElementById("game-canvas");
-    const rz = cvEl ? getReadyZone(cvEl.width || 640, cvEl.height || 460) : null;
+    const rz = cvEl ? getReadyZoneRect(cvEl.width || 640, cvEl.height || 460) : null;
     const hx = cvEl ? cam.nx * (cvEl.width || 640) : 0;
     const hy = cvEl ? cam.ny * (cvEl.height || 460) : 0;
     const inReady = rz && hx >= rz.x && hx <= rz.x + rz.w && hy >= rz.y && hy <= rz.y + rz.h;
@@ -1148,10 +1193,11 @@ function onHandResults(res) {
       tag.textContent = "🖐️ 移入預備區";
     }
   } else {
-    dot.classList.toggle("fist", cam.isFist);
-    if (game.charging) tag.textContent = "🔒 鎖定！揮臂投出";
-    else if (cam.isFist) tag.textContent = "✊ 握拳蓄力鎖定中…";
-    else tag.textContent = "🖐️ 張開瞄準";
+    dot.classList.toggle("fist", Boolean(game.charging));
+    if (game.charging && game.pitchPulledBack) tag.textContent = "🏹 蓄力完成！往前丟！";
+    else if (game.charging) tag.textContent = "🔒 已鎖定！往後拉蓄力";
+    else if (game.fistHoldTime > 0.05) tag.textContent = "🎯 穩住瞄準鎖定中…";
+    else tag.textContent = "🖐️ 張開瞄準格子";
   }
 }
 
@@ -1222,7 +1268,8 @@ const game = {
   pitBullseye: 0, pitHits: 0, pitBingoCount: 0, pitMaxKmh: 0,
   gridBoards: [], completedLines: new Set(), targetCell: 4, targetMoveTimer: 0,
   windX: 0, windY: 0,
-  charging: false, flickPower: 0, fistHoldTime: 0, fistLockNeed: 0.35,
+  charging: false, flickPower: 0, fistHoldTime: 0, fistLockNeed: 0.45,
+  pitchPulledBack: false, pullbackTimer: 0, aimAnchorX: 0.5, aimAnchorY: 0.5,
   aimX: 0.5, aimY: 0.5, lockedAimX: 0.5, lockedAimY: 0.5,
   thrownBall: null,
   swipeLastX: 0, swipeLastY: 0, swipeLastT: 0, swipePeakPower: 0,
@@ -1233,6 +1280,16 @@ const game = {
 };
 
 function startGame() {
+  // 嚴格體感模式：一定要先開啟鏡頭才能開始比賽！
+  if (!cam.active) {
+    setCamStatus("⚠️ 本遊戲須開啟鏡頭體感遊玩！請先點「開啟／測試鏡頭」", "error");
+    const camBtn = document.getElementById("btn-cam-toggle");
+    if (camBtn) {
+      camBtn.focus();
+      camBtn.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 420 });
+    }
+    return;
+  }
   cancelAnimationFrame(game.raf);
   game.running = true;
   game.paused = false;
@@ -1261,6 +1318,8 @@ function startGame() {
   game.thrownBall = null;
   game.charging = false;
   game.fistHoldTime = 0;
+  game.pitchPulledBack = false;
+  game.pullbackTimer = 0;
 
   document.body.classList.add("in-game");
   document.getElementById("setup-panel").style.display = "none";
@@ -1291,7 +1350,7 @@ function startGame() {
     document.getElementById("ready-action-bar").style.display = "none";
     document.getElementById("btn-batter-ready").classList.remove("show");
     document.getElementById("strip-tip").textContent = cam.active
-      ? "🧢 張開手掌瞄準目標格 → ✊ 握拳抓球 → 用力甩手張開投出！"
+      ? "🧢 張開手掌停在目標格鎖定 → 手往後拉蓄力 → 往前甩手丟出！"
       : "🧢 按住目標格快速滑動甩球，飆破 148 km/h 觸發火球音爆！";
     initPitchGrid();
   }
@@ -1719,7 +1778,9 @@ function releasePitch(powerInput) {
   const ang = Math.random() * Math.PI * 2, mag = Math.random() * spreadRadius;
   const windFactor = game.eagleOn ? 0.35 : 1.0;
   game.charging = false;
-  game.fistHoldTime = 0; game.flickPower = 0; game.swipePeakPower = 0;
+  game.fistHoldTime = 0;
+  game.pitchPulledBack = false;
+  game.pullbackTimer = 0; game.flickPower = 0; game.swipePeakPower = 0;
   game.thrownBall = {
     x1: cv.width / 2, y1: cv.height - 16,
     x2: game.lockedAimX * cv.width + Math.cos(ang) * mag + game.windX * g.cell * windFactor,
@@ -1798,7 +1859,18 @@ function gameLoop(now) {
 
     if (cam.active && cam.hasHand) {
       cam.prevSmoothX = cam.smoothX; cam.prevSmoothY = cam.smoothY;
-      cam.smoothX += (cam.nx - cam.smoothX) * 0.38; cam.smoothY += (cam.ny - cam.smoothY) * 0.38;
+      const dx = cam.nx - cam.smoothX, dy = cam.ny - cam.smoothY;
+      const dist = Math.hypot(dx, dy);
+      if (cfg.mode === "pitching") {
+        // 投球模式精準穩手平滑＋防抖死區，準心不再亂飄！
+        if (dist > 0.008) {
+          const alpha = dist > 0.045 ? 0.26 : 0.15;
+          cam.smoothX += dx * alpha; cam.smoothY += dy * alpha;
+        }
+      } else {
+        // 打擊模式維持靈敏追蹤方便橫向揮棒
+        cam.smoothX += dx * 0.35; cam.smoothY += dy * 0.35;
+      }
       cam.vx = (cam.smoothX - cam.prevSmoothX) / Math.max(0.008, rawDt);
       cam.vy = (cam.smoothY - cam.prevSmoothY) / Math.max(0.008, rawDt);
       cam.trail.push({ x: cam.smoothX * w, y: cam.smoothY * h, life: 0.22 });
@@ -1960,32 +2032,70 @@ function updatePitching(dt, w, h) {
     game.targetMoveTimer -= dt;
     if (game.targetMoveTimer <= 0) pickNextTargetCell();
   }
-  if (cam.active && cam.hasHand) {
+  if (cam.active && cam.hasHand && !game.thrownBall) {
     game.aimX = cam.smoothX; game.aimY = cam.smoothY;
-    const livePower = Math.min(1, cam.peakFlickSpeed / 3.8);
-    const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.22 : 0.35;
+    const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.28 : 0.45;
     game.fistLockNeed = lockNeed;
-    if (cam.isFist && !game.thrownBall) {
-      // 自適應握拳蓄力鎖定（一般 0.35s / 移動靶與速投 0.22s），集滿前可微調且不誤投
-      if (!game.charging) {
+
+    if (!game.charging) {
+      // 階段 ① 零握拳瞄準：張開手掌穩住停在目標上（位移 < 0.045）即可自動鎖定座標
+      const moveFromAnchor = Math.hypot(game.aimX - game.aimAnchorX, game.aimY - game.aimAnchorY);
+      if (moveFromAnchor <= 0.048) {
         game.fistHoldTime = Math.min(lockNeed, game.fistHoldTime + dt);
-        if (game.fistHoldTime >= lockNeed) {
-          game.charging = true;
-          game.lockedAimX = game.aimX;
-          game.lockedAimY = game.aimY;
-          game.flickPower = 0.2;
-          SFX.signTick();
-        }
       } else {
-        game.flickPower = Math.max(game.flickPower * 0.9, livePower);
+        game.aimAnchorX = game.aimX;
+        game.aimAnchorY = game.aimY;
+        game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.2);
       }
-    } else if (!cam.isFist && game.charging) {
-      // 張開手掌／揮臂完成放球：揮臂速度決定球速，目標鎖定在蓄力完成當下的位置！
-      releasePitch(Math.max(game.flickPower, livePower, 0.32)); return;
+      game.flickPower = 0;
+      if (game.fistHoldTime >= lockNeed) {
+        game.charging = true;
+        game.pitchPulledBack = false;
+        game.pullbackTimer = 0;
+        game.lockedAimX = game.aimX;
+        game.lockedAimY = game.aimY;
+        cam.lockPalmSize = cam.palmSize;
+        cam.lockY = cam.ny;
+        cam.pullMinSize = cam.palmSize;
+        cam.pullStartY = cam.ny;
+        game.flickPower = 0.25;
+        SFX.signTick();
+      }
     } else {
-      game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.5);
-      game.flickPower = livePower * 0.6;
+      game.pullbackTimer += dt;
+      // 階段 ② 往後拉蓄力（手離鏡頭變遠 palmSize 變小，或往上舉高 ny 變小）— 絕不放球！
+      if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
+      if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
+      const pulledFar = cam.palmSize < cam.lockPalmSize * 0.88;
+      const raisedHigh = cam.ny < cam.lockY - 0.085;
+      if (!game.pitchPulledBack && (pulledFar || raisedHigh)) {
+        game.pitchPulledBack = true;
+        SFX.readyChime();
+      }
+
+      // 階段 ③ 只有「已往後拉蓄力」後，偵測到往前推／往下甩臂才真正放球！
+      if (game.pitchPulledBack) {
+        const pushedForward = cam.palmSize > cam.pullMinSize * 1.16;
+        const fastForwardPush = cam.pushForwardSpeed >= 0.95;
+        const fastDownSwing = cam.vy > 1.2;
+        if (pushedForward && (fastForwardPush || fastDownSwing || cam.palmSize > cam.lockPalmSize * 0.98)) {
+          const pwr = Math.min(1, Math.max(0.38, cam.pushForwardSpeed / 2.6, Math.abs(cam.vy) / 2.4));
+          releasePitch(pwr);
+          return;
+        }
+        game.flickPower = Math.min(1, Math.max(game.flickPower * 0.92, cam.pushForwardSpeed / 2.8));
+      }
+
+      // 超過 2.8 秒未出手自動取消鎖定，方便重新瞄準不亂丟
+      if (game.pullbackTimer > 2.8) {
+        game.charging = false;
+        game.pitchPulledBack = false;
+        game.pullbackTimer = 0;
+        game.fistHoldTime = 0;
+      }
     }
+  } else if (!cam.hasHand && !game.thrownBall) {
+    game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.0);
   }
   if (game.charging) {
     const r = game.flickPower;
@@ -2712,24 +2822,29 @@ function drawPitchingScene(ctx, w, h) {
     ctx.beginPath(); ctx.arc(ax, ay, game.charging ? 18 : 20, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ax - 24, ay); ctx.lineTo(ax - 8, ay); ctx.moveTo(ax + 8, ay); ctx.lineTo(ax + 24, ay);
     ctx.moveTo(ax, ay - 24); ctx.lineTo(ax, ay - 8); ctx.moveTo(ax, ay + 8); ctx.lineTo(ax, ay + 24); ctx.stroke();
-    if (game.charging) {
+    if (game.charging && game.pitchPulledBack) {
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "900 12px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🏹 蓄力完成！往前丟出", ax, ay - 28);
+    } else if (game.charging) {
       ctx.fillStyle = "#fde047";
       ctx.font = "900 11.5px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🔒 鎖定！揮臂投出", ax, ay - 26);
+      ctx.fillText("🔒 已鎖定！往後拉蓄力", ax, ay - 28);
     } else if (game.fistHoldTime > 0) {
-      const pct = Math.min(1, game.fistHoldTime / (game.fistLockNeed || 0.35));
+      const pct = Math.min(1, game.fistHoldTime / (game.fistLockNeed || 0.45));
       ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.lineWidth = 4.5;
       ctx.beginPath(); ctx.arc(ax, ay, 27, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "#fbbf24";
+      ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 4.5;
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.arc(ax, ay, 27, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#bae6fd";
       ctx.font = "900 11px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("握拳鎖定中…", ax, ay - 33);
+      ctx.fillText("停住瞄準鎖定…", ax, ay - 34);
     }
     ctx.restore();
   }
@@ -2949,50 +3064,19 @@ function init() {
   };
   window.addEventListener("pagehide", () => { if (cam.active) stopCamera(); });
 
-  document.getElementById("btn-batter-ready").onclick = () => {
-    if (game.running && !game.paused && cfg.mode === "batting" && game.batState === "WAITING_READY") {
-      startReadyLocking();
-    }
-  };
+  // 純 AI 鏡頭體感限定：停用滑鼠／觸控／空白鍵代打與甩球，避免難度過低
+  document.getElementById("btn-batter-ready").style.display = "none";
 
   const canvas = document.getElementById("game-canvas");
-  canvas.addEventListener("pointerdown", e => {
+  canvas.addEventListener("pointerdown", () => {
     if (!game.running || game.paused) return;
-    if (cfg.mode === "batting") {
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      const rz = getReadyZoneRect(canvas.width, canvas.height);
-      const clickedReady = px >= rz.x && px <= rz.x + rz.w && py >= rz.y && py <= rz.y + rz.h;
-      if (game.batState === "WAITING_READY" && clickedReady) {
-        startReadyLocking();
-      } else if (game.batState === "PITCH_FLIGHT" || game.batState === "PITCHER_WINDUP") {
-        triggerBatSwing();
-      }
-    } else if (!game.thrownBall) {
-      const rect = canvas.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width, ny = (e.clientY - rect.top) / rect.height;
-      game.aimX = nx; game.aimY = ny; game.lockedAimX = nx; game.lockedAimY = ny;
-      game.swipeLastX = e.clientX; game.swipeLastY = e.clientY; game.swipeLastT = performance.now();
-      game.swipePeakPower = 0.12; game.flickPower = 0.12; game.charging = true;
-    }
-  });
-  canvas.addEventListener("pointermove", e => {
-    if (!game.running || game.paused || cfg.mode !== "pitching" || !game.charging || cam.active) return;
-    const now = performance.now(), dtMs = Math.max(8, now - game.swipeLastT);
-    const pwr = Math.min(1, (Math.hypot(e.clientX - game.swipeLastX, e.clientY - game.swipeLastY) / dtMs) / 2.2);
-    if (pwr > game.swipePeakPower) game.swipePeakPower = pwr;
-    game.flickPower = Math.max(game.flickPower * 0.9, pwr);
-    game.swipeLastX = e.clientX; game.swipeLastY = e.clientY; game.swipeLastT = now;
-  });
-  window.addEventListener("pointerup", () => {
-    if (game.running && !game.paused && cfg.mode === "pitching" && game.charging && !cam.active) releasePitch(game.swipePeakPower);
+    addFloat(canvas.width / 2, 110, "📷 請使用鏡頭體感操作！", "#fde047");
   });
 
   window.addEventListener("keydown", e => {
-    if ((e.code === "Space" || e.code === "Enter") && game.running && !game.paused && cfg.mode === "batting") {
+    if ((e.code === "Space" || e.code === "Enter") && game.running && !game.paused) {
       e.preventDefault();
-      if (game.batState === "WAITING_READY") startReadyLocking();
-      else if (game.batState === "PITCH_FLIGHT" || game.batState === "PITCHER_WINDUP") triggerBatSwing();
+      addFloat(canvas.width / 2, 110, "📷 請使用鏡頭體感操作！", "#fde047");
     }
   });
 
