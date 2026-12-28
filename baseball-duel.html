@@ -2081,10 +2081,10 @@ function pickNextTargetCell() {
   const intact = game.gridBoards.map((b, i) => (!b.broken ? i : -1)).filter(i => i >= 0);
   if (!intact.length) { initPitchGrid(); return; }
   game.targetCell = intact[Math.floor(Math.random() * intact.length)];
-  game.targetMoveTimer = cfg.pitDiff === 3 ? 3.2 : 999;
+  game.targetMoveTimer = cfg.pitDiff === 3 ? 6.5 : 999;
   if (cfg.pitDiff === 1) { game.windX = 0; game.windY = 0; }
-  else if (cfg.pitDiff === 2) { game.windX = (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.27); game.windY = 0; }
-  else { game.windX = (Math.random() > 0.5 ? 1 : -1) * (0.70 + Math.random() * 0.40); game.windY = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.25); }
+  else if (cfg.pitDiff === 2) { game.windX = (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.20); game.windY = 0; }
+  else { game.windX = (Math.random() > 0.5 ? 1 : -1) * (0.55 + Math.random() * 0.25); game.windY = (Math.random() > 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.14); }
 }
 function releasePitch(powerInput) {
   if (!game.running || game.paused || cfg.mode !== "pitching" || !game.charging || game.thrownBall) return;
@@ -2369,7 +2369,8 @@ function updatePitching(dt, w, h) {
     game.pitTimeLeft = Math.max(0, game.pitTimeLeft - dt); updateHUD();
     if (game.pitTimeLeft <= 0 && !game.thrownBall) { endGame(); return; }
   }
-  if (cfg.pitDiff === 3 && !game.thrownBall) {
+  // 鎖定目標後暫停跳格，絕不舉手舉到一半目標就跑掉！
+  if (cfg.pitDiff === 3 && !game.thrownBall && !game.charging) {
     game.targetMoveTimer -= dt;
     if (game.targetMoveTimer <= 0) pickNextTargetCell();
   }
