@@ -320,6 +320,66 @@
       border-radius: 999px;
       border: 1px solid rgba(56, 189, 248, 0.5);
     }
+    .cam-test-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 10px;
+    }
+    .cam-test-flex .cam-preview-wrap { margin-top: 0; }
+    .cam-tester-box {
+      display: none;
+      flex: 1 1 240px;
+      background: rgba(3, 16, 36, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .cam-tester-box.show { display: block; }
+    .tester-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #bae6fd;
+      margin-bottom: 7px;
+    }
+    .tester-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .test-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(9, 34, 68, 0.85);
+      border: 1px solid #1f589e;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      transition: all 0.16s ease;
+    }
+    .test-pill.ok {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #6ee7b7;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    .test-pill.amber {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+      color: #fde047;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+    }
+    .test-pill.blue {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+    }
 
     /* ================= 遊戲主舞台 ================= */
     #game-wrap { display: none; }
@@ -726,10 +786,24 @@
         <button class="btn btn-royal" id="btn-cam-toggle">📷 開啟／測試鏡頭</button>
         <button class="btn btn-start" id="btn-start">開始比賽 ▶</button>
       </div>
-      <div class="cam-preview-wrap" id="cam-preview-wrap">
-        <video id="preview-video" playsinline muted autoplay></video>
-        <div id="preview-dot"></div>
-        <div class="preview-state-tag" id="preview-state-tag">未偵測到手掌</div>
+      <div class="cam-test-flex">
+        <div class="cam-preview-wrap" id="cam-preview-wrap">
+          <video id="preview-video" playsinline muted autoplay></video>
+          <div id="preview-dot"></div>
+          <div class="preview-state-tag" id="preview-state-tag">未偵測到手掌</div>
+        </div>
+        <div class="cam-tester-box" id="cam-tester-box">
+          <div class="tester-title" id="tester-title">🧪 開鏡即時動作測試（開賽前先試揮！）</div>
+          <div class="tester-pills" id="tester-batting">
+            <div class="test-pill" id="tb-hand"><span>① ✋ 手掌與預備區</span><span id="tb-hand-v">等待偵測…</span></div>
+            <div class="test-pill" id="tb-swing"><span>② 💥 橫向揮棒測試</span><span id="tb-swing-v">對鏡頭揮一下手</span></div>
+          </div>
+          <div class="tester-pills" id="tester-pitching" style="display:none;">
+            <div class="test-pill" id="tp-lock"><span>① 🎯 停穩瞄準鎖定</span><span id="tp-lock-v">停穩 0.9 秒</span></div>
+            <div class="test-pill" id="tp-pull"><span>② 🏹 往後拉蓄力</span><span id="tp-pull-v">等待鎖定</span></div>
+            <div class="test-pill" id="tp-throw"><span>③ 🚀 往前甩手丟出</span><span id="tp-throw-v">等待蓄力</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -977,6 +1051,7 @@ const cam = {
   hasHand: false,
   stableHandTime: 0,
   lastHandSeenAt: 0,
+  lostAt: 0,
   nx: 0.5, ny: 0.5,
   smoothX: 0.5, smoothY: 0.5,
   prevSmoothX: 0.5, prevSmoothY: 0.5,
@@ -986,13 +1061,21 @@ const cam = {
   isFist: false,
   palmSize: 0.15,
   lockPalmSize: 0.15,
+  lockX: 0.5,
   lockY: 0.5,
   pullMinSize: 0.15,
   pullStartY: 0.5,
   flickHistory: [],
   peakFlickSpeed: 0,
   pushForwardSpeed: 0,
-  trail: []
+  trail: [],
+  test: {
+    lastT: 0,
+    swingFlashUntil: 0, swingText: "", readyAnchorX: 0.5,
+    pStage: "AIM", pHold: 0, pAnchorX: 0.5, pAnchorY: 0.5,
+    pLockSize: 0.15, pLockY: 0.5, pLockX: 0.5, pPullMinSize: 0.15,
+    pResetAt: 0, pKmh: 0
+  }
 };
 
 function setCamStatus(text, cls) {
@@ -1058,6 +1141,7 @@ async function toggleCamera() {
     cam.lastSendAt = 0;
     cam.sendStartedAt = 0;
     document.getElementById("cam-preview-wrap").classList.add("show");
+    document.getElementById("cam-tester-box").classList.add("show");
     document.getElementById("btn-cam-toggle").textContent = "⏹️ 關閉鏡頭";
     syncCamStage();
     setCamStatus("✅ 手部追蹤中", "ready");
@@ -1074,7 +1158,7 @@ async function toggleCamera() {
 function stopCamera() {
   cam.sessionId += 1;
   cam.active = false; cam.hasHand = false; cam.sending = false;
-  cam.stableHandTime = 0; cam.lastHandSeenAt = 0;
+  cam.stableHandTime = 0; cam.lastHandSeenAt = 0; cam.lostAt = 0;
   if (cam.raf) { cancelAnimationFrame(cam.raf); cam.raf = 0; }
   if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; }
   const pv = document.getElementById("preview-video");
@@ -1082,6 +1166,7 @@ function stopCamera() {
   if (pv) pv.srcObject = null;
   if (bv) { bv.srcObject = null; bv.style.opacity = ""; }
   document.getElementById("cam-preview-wrap").classList.remove("show");
+  document.getElementById("cam-tester-box").classList.remove("show");
   document.getElementById("preview-dot").style.display = "none";
   document.getElementById("bg-video").classList.remove("show");
   document.getElementById("btn-cam-toggle").textContent = "📷 開啟／測試鏡頭";
@@ -1102,11 +1187,20 @@ function onHandResults(res) {
   // 過濾太遠／太小的背景雜手（palmSize < 0.08 直接忽略）
   const hands = rawHands.filter(h => Math.hypot(h[9].x - h[0].x, h[9].y - h[0].y) >= 0.08);
   if (hands.length === 0) {
+    if (!cam.lostAt) cam.lostAt = now;
+    // 200ms 動態模糊掉手寬容視窗：快速揮棒 1~2 幀失焦不歸零速度與位置！
+    if (now - cam.lostAt < 200 && cam.hasHand) {
+      dot.style.display = "none";
+      return;
+    }
     cam.hasHand = false; cam.stableHandTime = 0; cam.flickHistory = [];
     cam.peakFlickSpeed = 0; cam.pushForwardSpeed = 0;
     dot.style.display = "none"; tag.textContent = "未偵測到手掌";
+    if (!game.running) updatePreGameTester(now, false);
     return;
   }
+  const wasBriefBlur = cam.lostAt > 0 && (now - cam.lostAt < 200) && cam.hasHand;
+  cam.lostAt = 0;
   // 鎖定主要追蹤手：已有手時選距離上一幀最近者（防止另一隻手搶追蹤）；初抓選離鏡頭最近且最大者
   let lm = hands[0];
   if (hands.length > 1) {
@@ -1132,7 +1226,7 @@ function onHandResults(res) {
   // 九宮格初抓手穩定確認 0.25 秒，避免剛舉手或另一隻手掃過就誤鎖
   const dtMs = cam.lastHandSeenAt ? Math.min(200, now - cam.lastHandSeenAt) : 50;
   cam.lastHandSeenAt = now;
-  if (!cam.hasHand) {
+  if (!cam.hasHand && !wasBriefBlur) {
     if (Math.hypot(newNx - cam.nx, newNy - cam.ny) > 0.22) cam.stableHandTime = 0;
     cam.nx = newNx; cam.ny = newNy; cam.palmSize = palmSize;
     if (cfg.mode === "pitching") {
@@ -1207,6 +1301,119 @@ function onHandResults(res) {
     else if (game.fistHoldTime > 0.05) tag.textContent = "🎯 穩住瞄準鎖定中…";
     else tag.textContent = "🖐️ 張開瞄準格子";
   }
+  if (!game.running) updatePreGameTester(now, true);
+}
+
+function updatePreGameTester(now, hasHand) {
+  const t = cam.test;
+  const dt = t.lastT ? Math.min(0.15, (now - t.lastT) / 1000) : 0.05;
+  t.lastT = now;
+
+  if (cfg.mode === "batting") {
+    const elH = document.getElementById("tb-hand"), vH = document.getElementById("tb-hand-v");
+    const elS = document.getElementById("tb-swing"), vS = document.getElementById("tb-swing-v");
+    if (!elH || !elS) return;
+    if (!hasHand) {
+      elH.className = "test-pill"; vH.textContent = "等待偵測…";
+    } else {
+      const rz = getReadyZoneRect(640, 460);
+      const hx = cam.nx * 640, hy = cam.ny * 460;
+      const inReady = hx >= rz.x && hx <= rz.x + rz.w && hy >= rz.y && hy <= rz.y + rz.h;
+      if (inReady) {
+        elH.className = "test-pill ok"; vH.textContent = "✅ 已在預備區";
+        t.readyAnchorX = cam.nx;
+      } else {
+        elH.className = "test-pill amber"; vH.textContent = "✋ 已偵測（可試揮）";
+      }
+      const vx = cam.rawVx, vy = cam.rawVy, totalSpd = Math.hypot(vx, vy);
+      const correctDir = cfg.batHand === "right" ? vx < -0.75 : vx > 0.75;
+      const strongAnySweep = Math.abs(vx) >= 1.25 || totalSpd >= 1.45;
+      const span = cfg.batHand === "right" ? (t.readyAnchorX - cam.nx) : (cam.nx - t.readyAnchorX);
+      const spanTriggered = span >= 0.18;
+      if (((correctDir && Math.abs(vx) > 0.75) || strongAnySweep || spanTriggered) && now > t.swingFlashUntil) {
+        t.swingFlashUntil = now + 1200;
+        t.swingText = spanTriggered ? "💥 揮棒成功（跨距）！" : "💥 揮棒成功！";
+        t.readyAnchorX = cam.nx;
+        SFX.readyChime();
+      }
+    }
+    if (now < t.swingFlashUntil) {
+      elS.className = "test-pill ok"; vS.textContent = t.swingText || "💥 揮棒成功！";
+    } else {
+      elS.className = "test-pill"; vS.textContent = "對鏡頭橫向一揮測試";
+    }
+    return;
+  }
+
+  // 投球三段即時測試（停穩鎖定 → 往後拉／舉高／側拉 → 往前甩丟出）
+  const elL = document.getElementById("tp-lock"), vL = document.getElementById("tp-lock-v");
+  const elP = document.getElementById("tp-pull"), vP = document.getElementById("tp-pull-v");
+  const elT = document.getElementById("tp-throw"), vT = document.getElementById("tp-throw-v");
+  if (!elL || !elP || !elT) return;
+
+  if (t.pStage === "THROWN") {
+    elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
+    elP.className = "test-pill ok"; vP.textContent = "🏹 蓄力成功";
+    elT.className = "test-pill blue"; vT.textContent = `🚀 投出成功！${t.pKmh} km/h`;
+    if (now >= t.pResetAt) { t.pStage = "AIM"; t.pHold = 0; }
+    return;
+  }
+
+  if (!hasHand) {
+    t.pStage = "AIM"; t.pHold = 0;
+    elL.className = "test-pill"; vL.textContent = "停穩 0.9 秒";
+    elP.className = "test-pill"; vP.textContent = "等待鎖定";
+    elT.className = "test-pill"; vT.textContent = "等待蓄力";
+    return;
+  }
+
+  if (t.pStage === "AIM") {
+    const move = Math.hypot(cam.nx - t.pAnchorX, cam.ny - t.pAnchorY);
+    if (move <= 0.032) {
+      t.pHold = Math.min(0.90, t.pHold + dt);
+    } else {
+      t.pAnchorX = cam.nx; t.pAnchorY = cam.ny;
+      t.pHold = Math.max(0, t.pHold - dt * 2.5);
+    }
+    const pct = Math.round((t.pHold / 0.90) * 100);
+    elL.className = pct > 0 ? "test-pill blue" : "test-pill";
+    vL.textContent = pct > 0 ? `瞄準中 ${pct}%` : "停穩 0.9 秒";
+    elP.className = "test-pill"; vP.textContent = "等待鎖定";
+    elT.className = "test-pill"; vT.textContent = "等待蓄力";
+    if (t.pHold >= 0.90) {
+      t.pStage = "LOCKED";
+      t.pLockSize = cam.palmSize; t.pLockY = cam.ny; t.pLockX = cam.nx;
+      t.pPullMinSize = cam.palmSize;
+      SFX.signTick();
+    }
+  } else if (t.pStage === "LOCKED") {
+    elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定！";
+    elP.className = "test-pill"; vP.textContent = "往後拉／舉高／側拉";
+    elT.className = "test-pill"; vT.textContent = "等待蓄力";
+    if (cam.palmSize < t.pPullMinSize) t.pPullMinSize = cam.palmSize;
+    const pulledFar = cam.palmSize < t.pLockSize * 0.91;
+    const raisedHigh = cam.ny < t.pLockY - 0.065;
+    const pulledSide = Math.abs(cam.nx - t.pLockX) > 0.14;
+    if (pulledFar || raisedHigh || pulledSide) {
+      t.pStage = "PULLED";
+      SFX.readyChime();
+    }
+  } else if (t.pStage === "PULLED") {
+    elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
+    elP.className = "test-pill ok"; vP.textContent = "🏹 蓄力成功！";
+    elT.className = "test-pill blue"; vT.textContent = "往前推／下甩投出！";
+    if (cam.palmSize < t.pPullMinSize) t.pPullMinSize = cam.palmSize;
+    const pushedForward = cam.palmSize > t.pPullMinSize * 1.12;
+    const fastForwardPush = cam.pushForwardSpeed >= 0.75;
+    const fastDownSwing = cam.rawVy > 0.95;
+    const sideSnapBack = Math.abs(cam.nx - t.pLockX) < 0.09 && Math.abs(cam.rawVx) > 0.85;
+    if (pushedForward || fastForwardPush || fastDownSwing || sideSnapBack) {
+      t.pKmh = Math.round(115 + Math.min(1, cam.pushForwardSpeed / 2.2) * 40);
+      t.pStage = "THROWN";
+      t.pResetAt = now + 1800;
+      SFX.batCrack();
+    }
+  }
 }
 
 async function pumpHandLoop(token) {
@@ -1269,6 +1476,7 @@ const game = {
   pitchCurve: 0,
   batAnim: 0,
   handStatusText: "⏸ 等待就定位",
+  pitchStartHandX: 0.5,
   flight: null,
 
   // ===== 投球狀態 =====
@@ -1968,19 +2176,22 @@ function updateBatting(dt, w, h) {
       game.batState = "PITCH_FLIGHT";
       game.pitchT = 0;
       game.swungThisPitch = false;
+      game.pitchStartHandX = cam.hasHand ? cam.nx : (cfg.batHand === "right" ? 0.85 : 0.15);
       game.handStatusText = "🚀 投球中";
     }
   } else if (game.batState === "PITCH_FLIGHT") {
     game.pitchT += dt / game.pitchDur;
     if (cam.active && cam.hasHand && !game.swungThisPitch && performance.now() >= game.lockSwingUntil) {
-      // 使用原始瞬時速度避免平滑壓縮與手機掉幀漏判，並放寬方向與斜揮容錯
+      // 雙軌防漏揮：原始瞬時速度 + 從起點橫跨 18% 跨距（動態模糊掉幀也 100% 必揮棒！）
       const vx = Math.abs(cam.rawVx) > Math.abs(cam.vx) ? cam.rawVx : cam.vx;
       const vy = Math.abs(cam.rawVy) > Math.abs(cam.vy) ? cam.rawVy : cam.vy;
       const totalSpd = Math.hypot(vx, vy);
-      const correctDir = cfg.batHand === "right" ? vx < -0.85 : vx > 0.85;
-      const movedOut = cfg.batHand === "right" ? cam.smoothX < 0.78 : cam.smoothX > 0.22;
-      const strongAnySweep = Math.abs(vx) >= 1.35 || totalSpd >= 1.55;
-      if ((correctDir && movedOut) || strongAnySweep) { triggerBatSwing(); return; }
+      const swingSpan = cfg.batHand === "right" ? (game.pitchStartHandX - cam.nx) : (cam.nx - game.pitchStartHandX);
+      const correctDir = cfg.batHand === "right" ? vx < -0.75 : vx > 0.75;
+      const movedOut = cfg.batHand === "right" ? cam.smoothX < 0.80 : cam.smoothX > 0.20;
+      const strongAnySweep = Math.abs(vx) >= 1.25 || totalSpd >= 1.45;
+      const spanTriggered = swingSpan >= 0.18;
+      if ((correctDir && movedOut) || strongAnySweep || spanTriggered) { triggerBatSwing(); return; }
     }
     if (game.pitchT >= 1.05 && !game.swungThisPitch) {
       // 不揮棒＝選球交給主審判定！
@@ -2071,6 +2282,7 @@ function updatePitching(dt, w, h) {
         game.lockedAimX = game.aimX;
         game.lockedAimY = game.aimY;
         cam.lockPalmSize = cam.palmSize;
+        cam.lockX = cam.nx;
         cam.lockY = cam.ny;
         cam.pullMinSize = cam.palmSize;
         cam.pullStartY = cam.ny;
@@ -2079,31 +2291,34 @@ function updatePitching(dt, w, h) {
       }
     } else {
       game.pullbackTimer += dt;
-      // 階段 ② 往後拉蓄力（手離鏡頭變遠 palmSize 變小，或往上舉高 ny 變小）— 絕不放球！
+      // 階段 ② 往後拉蓄力（變小 9%／舉高／側拉三選一）— 絕不放球！
       if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
       if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
-      const pulledFar = cam.palmSize < cam.lockPalmSize * 0.88;
-      const raisedHigh = cam.ny < cam.lockY - 0.085;
-      if (!game.pitchPulledBack && (pulledFar || raisedHigh)) {
+      const pulledFar = cam.palmSize < cam.lockPalmSize * 0.91;
+      const raisedHigh = cam.ny < cam.lockY - 0.065;
+      const pulledSide = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) > 0.14;
+      if (!game.pitchPulledBack && (pulledFar || raisedHigh || pulledSide)) {
         game.pitchPulledBack = true;
         SFX.readyChime();
+        addFloat(w / 2, Math.max(58, getGridRect(w, h).y - 10), "🏹 蓄力完成！往前丟！", "#6ee7b7");
       }
 
-      // 階段 ③ 只有「已往後拉蓄力」後，偵測到往前推／往下甩臂才真正放球！
+      // 階段 ③ 只有「已往後拉蓄力」後，偵測到往前推／下甩／側拉回甩才真正放球！
       if (game.pitchPulledBack) {
-        const pushedForward = cam.palmSize > cam.pullMinSize * 1.16;
-        const fastForwardPush = cam.pushForwardSpeed >= 0.95;
-        const fastDownSwing = cam.vy > 1.2;
-        if (pushedForward && (fastForwardPush || fastDownSwing || cam.palmSize > cam.lockPalmSize * 0.98)) {
-          const pwr = Math.min(1, Math.max(0.38, cam.pushForwardSpeed / 2.6, Math.abs(cam.vy) / 2.4));
+        const pushedForward = cam.palmSize > cam.pullMinSize * 1.12;
+        const fastForwardPush = cam.pushForwardSpeed >= 0.75;
+        const fastDownSwing = cam.rawVy > 0.95 || cam.vy > 0.95;
+        const sideSnapBack = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) < 0.09 && Math.abs(cam.rawVx) > 0.85;
+        if (pushedForward || fastForwardPush || fastDownSwing || sideSnapBack) {
+          const pwr = Math.min(1, Math.max(0.38, cam.pushForwardSpeed / 2.4, Math.abs(cam.rawVy) / 2.2, Math.abs(cam.vy) / 2.2));
           releasePitch(pwr);
           return;
         }
         game.flickPower = Math.min(1, Math.max(game.flickPower * 0.92, cam.pushForwardSpeed / 2.8));
       }
 
-      // 超過 2.8 秒未出手自動取消鎖定，方便重新瞄準不亂丟
-      if (game.pullbackTimer > 2.8) {
+      // 超過 3.5 秒未出手自動取消鎖定，方便重新瞄準不亂丟
+      if (game.pullbackTimer > 3.5) {
         game.charging = false;
         game.pitchPulledBack = false;
         game.pullbackTimer = 0;
@@ -2793,17 +3008,56 @@ function drawMiniBasesHUD(ctx, cx, cy) {
 function drawPitchingScene(ctx, w, h) {
   const g = getGridRect(w, h);
 
-  // 風向與風速提示牌
+  // 頂部三段投球狀態大提示條（獨立置於九宮格正上方，絕不與風速重疊）
   ctx.save();
-  ctx.fillStyle = "rgba(3,16,36,0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(w / 2 - 84, Math.max(8, g.y - 38), 168, 28, 14); ctx.fill(); ctx.stroke();
+  const isPulled = game.charging && game.pitchPulledBack;
+  const isLocked = game.charging && !game.pitchPulledBack;
+  const lockPct = Math.min(1, game.fistHoldTime / (game.fistLockNeed || 0.90));
+  let stageTxt = lockPct > 0.02
+    ? `① 🎯 停穩鎖定中（${Math.round(lockPct * 100)}%）`
+    : "① 🎯 移動準心到發光目標格";
+  let stageStroke = "#38bdf8", stageColor = "#e0f2fe", stageBg = "rgba(3,16,36,0.92)";
+  if (isPulled) {
+    stageTxt = "③ 🏹 蓄力成功！往前甩手投出 ➡️";
+    stageStroke = "#10b981"; stageColor = "#6ee7b7"; stageBg = "rgba(6,78,59,0.9)";
+  } else if (isLocked) {
+    stageTxt = "② 🔒 已鎖定！往後拉／舉高／側拉蓄力 ⬅️";
+    stageStroke = "#fbbf24"; stageColor = "#fde047"; stageBg = "rgba(69,26,3,0.9)";
+  }
+  const pillW = Math.min(w - 20, isLocked ? 310 : 280);
+  const pillY = Math.max(8, g.y - 44);
+  ctx.fillStyle = stageBg; ctx.strokeStyle = stageStroke; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(w / 2 - pillW / 2, pillY, pillW, 30, 15); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = stageColor;
+  ctx.font = "900 13px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(stageTxt, w / 2, pillY + 15);
+  ctx.restore();
+
+  // 風向與風速提示牌（置於右上角避開大狀態條；窄螢幕移到九宮格正下方）
+  ctx.save();
   const wx = game.windX || 0, wy = game.windY || 0;
   const wMag = Math.hypot(wx, wy);
   const wArrow = wMag < 0.03 ? "無風" : `${wx > 0.08 ? "→" : wx < -0.08 ? "←" : ""}${wy < -0.08 ? "↑" : wy > 0.08 ? "↓" : ""} 風偏 ${Math.round(wMag * 10)}m/s`;
+  const windXPos = w >= 680 ? w - 90 : w / 2;
+  const windYPos = w >= 680 ? 22 : Math.min(h - 20, g.y + g.size + 22);
+  ctx.fillStyle = "rgba(3,16,36,0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(windXPos - 74, windYPos - 13, 148, 26, 13); ctx.fill(); ctx.stroke();
   ctx.fillStyle = wMag < 0.03 ? "#bae6fd" : "#fde047";
-  ctx.font = "800 12px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(`🌬️ ${wArrow}`, w / 2, Math.max(22, g.y - 24));
+  ctx.font = "800 11.5px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(`🌬️ ${wArrow}`, windXPos, windYPos);
   ctx.restore();
+
+  // 蓄力成功時整個九宮格閃爍薄荷綠光框
+  if (isPulled) {
+    ctx.save();
+    const pulse = 0.6 + 0.4 * Math.sin(performance.now() * 0.014);
+    ctx.strokeStyle = `rgba(16,185,129,${0.55 + pulse * 0.45})`;
+    ctx.lineWidth = 5;
+    ctx.shadowColor = "#10b981";
+    ctx.shadowBlur = 16 + pulse * 10;
+    ctx.beginPath(); ctx.roundRect(g.x - 4, g.y - 4, g.size + 8, g.size + 8, 18); ctx.stroke();
+    ctx.restore();
+  }
 
   const hoverX = (game.charging ? game.lockedAimX : cam.smoothX) * w;
   const hoverY = (game.charging ? game.lockedAimY : cam.smoothY) * h;
@@ -3060,6 +3314,17 @@ function switchModeUI(m) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
   document.getElementById("setup-batting").style.display = m === "batting" ? "block" : "none";
   document.getElementById("setup-pitching").style.display = m === "pitching" ? "block" : "none";
+  const tb = document.getElementById("tester-batting");
+  const tp = document.getElementById("tester-pitching");
+  const tt = document.getElementById("tester-title");
+  if (tb && tp && tt) {
+    tb.style.display = m === "batting" ? "flex" : "none";
+    tp.style.display = m === "pitching" ? "flex" : "none";
+    tt.textContent = m === "batting"
+      ? "🧪 開鏡即時動作測試（開賽前先試揮！）"
+      : "🧪 開鏡即時三段投球測試（瞄準→後拉→前丟）";
+  }
+  cam.test.pStage = "AIM"; cam.test.pHold = 0;
 }
 
 function init() {
