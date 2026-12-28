@@ -749,7 +749,7 @@
     <div id="setup-pitching" style="display:none;">
       <div class="section-title">🧢 投球模式：九宮格神投手（用力甩手＝球速飆高）</div>
       <div class="mode-desc-box">
-        <strong>🔥 零握拳自然投球與真實控球：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！<strong>純 AI 鏡頭體感限定</strong>：張開手掌停住瞄準（0.90 秒／移動靶 0.55 秒鎖定）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出</strong>！148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
+        <strong>🔥 高壓式投球（Y 軸精準感應・零誤觸）：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！<strong>純 AI 鏡頭體感限定</strong>：張開手掌停在目標格鎖定（0.90 秒／移動靶 0.55 秒）→ <strong>舉高過頂蓄力線</strong> → <strong>用力往下揮過出手線！</strong>148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
       </div>
 
       <div class="setting-group">
@@ -779,7 +779,7 @@
       <div class="cam-desc" id="cam-mode-desc">
         <strong>📷 純 AI 鏡頭體感限定：</strong>本遊戲<strong>必須開啟鏡頭</strong>才能開始（不支援滑鼠／觸控／鍵盤代打）。<br />
         • <strong>打擊：</strong>手掌放進側邊「預備區」停留 <strong>0.55 秒</strong> 就定位；投手出手後<strong>橫向揮棒</strong>擊球。<br />
-        • <strong>投球（免握拳）：</strong>張開手掌停在目標格鎖定（0.90 秒／移動靶 0.55 秒）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出！</strong>
+        • <strong>投球（高壓式）：</strong>停穩瞄準鎖定（0.90 秒／移動靶 0.55 秒）→ <strong>舉高過頭頂蓄力線</strong> → <strong>用力往下揮過出手線！</strong>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         <button class="btn btn-royal" id="btn-cam-toggle">📷 開啟／測試鏡頭</button>
@@ -799,8 +799,8 @@
           </div>
           <div class="tester-pills" id="tester-pitching" style="display:none;">
             <div class="test-pill" id="tp-lock"><span>① 🎯 停穩瞄準鎖定</span><span id="tp-lock-v">停穩 0.9 秒</span></div>
-            <div class="test-pill" id="tp-pull"><span>② 🏹 往後拉蓄力</span><span id="tp-pull-v">等待鎖定</span></div>
-            <div class="test-pill" id="tp-throw"><span>③ 🚀 往前甩手丟出</span><span id="tp-throw-v">等待蓄力</span></div>
+            <div class="test-pill" id="tp-pull"><span>② 🙋 舉高過頂蓄力線</span><span id="tp-pull-v">等待鎖定</span></div>
+            <div class="test-pill" id="tp-throw"><span>③ 👇 往下揮過出手線</span><span id="tp-throw-v">等待蓄力</span></div>
           </div>
         </div>
       </div>
@@ -1400,37 +1400,27 @@ function updatePreGameTester(now, hasHand) {
     }
   } else if (t.pStage === "LOCKED") {
     elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定！";
-    elP.className = "test-pill"; vP.textContent = "往後拉／舉高／側拉";
-    elT.className = "test-pill"; vT.textContent = "等待蓄力";
-    if (cam.palmSize < t.pPullMinSize) t.pPullMinSize = cam.palmSize;
-    const pulledFar = cam.palmSize < t.pLockSize * 0.91;
-    const raisedHigh = cam.ny < t.pLockY - 0.065;
-    const pulledSide = Math.abs(cam.nx - t.pLockX) > 0.14;
-    if (pulledFar || raisedHigh || pulledSide) {
+    elP.className = "test-pill"; vP.textContent = `請舉高過頂（目前 ${Math.round(cam.ny * 100)}% → 需 ≤30%）`;
+    elT.className = "test-pill"; vT.textContent = "等待舉高蓄力";
+    if (cam.ny <= 0.30) {
       t.pStage = "PULLED";
       t.pPulledAt = now;
-      t.pPullMinSize = cam.palmSize;
-      t.pPullStartY = cam.ny;
       cam.flickHistory = [];
       cam.pushForwardSpeed = 0;
       SFX.readyChime();
     }
   } else if (t.pStage === "PULLED") {
     elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
-    elP.className = "test-pill ok"; vP.textContent = "🏹 蓄力成功！";
-    if (cam.palmSize < t.pPullMinSize) t.pPullMinSize = cam.palmSize;
-    if (cam.ny < (t.pPullStartY ?? cam.ny)) t.pPullStartY = cam.ny;
-    if (now - t.pPulledAt < 350) {
-      elT.className = "test-pill"; vT.textContent = "🏹 蓄力成功！穩住準備甩…";
+    elP.className = "test-pill ok"; vP.textContent = "🙋 舉高蓄力完成！";
+    if (now - t.pPulledAt < 180) {
+      elT.className = "test-pill"; vT.textContent = "準備用力往下揮！";
       return;
     }
-    elT.className = "test-pill blue"; vT.textContent = "往前推／下甩投出！";
-    const pushedForward = cam.palmSize > t.pPullMinSize * 1.15 && cam.pushForwardSpeed >= 0.85;
-    const downThrow = cam.rawVy > 1.05 || (cam.ny - (t.pPullStartY ?? cam.ny)) > 0.16;
-    const sideSnap = Math.abs(cam.nx - t.pLockX) < 0.09 && Math.abs(cam.rawVx) > 1.15;
-    const blurOut = !hasHand && cam.lostAt > 0 && (now - cam.lostAt >= 120);
-    if (pushedForward || downThrow || sideSnap || blurOut) {
-      t.pKmh = Math.round(115 + Math.min(1, Math.max(cam.pushForwardSpeed, Math.abs(cam.rawVy), Math.abs(cam.rawVx), 0.45) / 2.2) * 40);
+    elT.className = "test-pill blue"; vT.textContent = `往下揮過 56%（目前 ${Math.round(cam.ny * 100)}%）`;
+    const crossedDown = cam.ny >= 0.56 && cam.rawVy >= 0.50;
+    const blurDown = !hasHand && cam.lostAt > 0 && (now - cam.lostAt >= 120) && cam.ny >= 0.42 && cam.rawVy > 0.35;
+    if (crossedDown || blurDown) {
+      t.pKmh = Math.round(118 + Math.min(1, Math.max(0.25, cam.rawVy) / 2.2) * 42);
       t.pStage = "THROWN";
       t.pResetAt = now + 1800;
       SFX.batCrack();
@@ -2372,53 +2362,36 @@ function updatePitching(dt, w, h) {
       }
     } else {
       game.pullbackTimer += dt;
-      // 嚴格分離「蓄力」與「投出」：250ms 穩定鎖定期＋清空殘留速度，絕不往後拉瞬間誤丟！
+      // 高壓式投球（Y 軸精準感應・零誤觸）：舉高超過畫面頂部 30% 蓄力線 → 用力往下揮過 56% 出手線！
       if (!game.pitchPulledBack) {
-        if (cam.hasHand) {
-          if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
-          if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
-          const pulledFar = cam.palmSize < cam.lockPalmSize * 0.91;
-          const raisedHigh = cam.ny < cam.lockY - 0.065;
-          const pulledSide = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) > 0.14;
-          if (pulledFar || raisedHigh || pulledSide) {
-            game.pitchPulledBack = true;
-            game.pulledAt = performance.now();
-            cam.pullMinSize = cam.palmSize;
-            cam.pullStartY = cam.ny;
-            cam.flickHistory = [];
-            cam.pushForwardSpeed = 0;
-            SFX.readyChime();
-            addFloat(w / 2, Math.max(58, getGridRect(w, h).y - 10), "🏹 蓄力完成！往前甩出！", "#6ee7b7");
-          }
+        if (cam.hasHand && cam.ny <= 0.30) {
+          game.pitchPulledBack = true;
+          game.pulledAt = performance.now();
+          cam.flickHistory = [];
+          cam.pushForwardSpeed = 0;
+          SFX.readyChime();
+          addFloat(w / 2, Math.max(58, getGridRect(w, h).y - 10), "🙋 舉高蓄力完成！用力往下揮！", "#6ee7b7");
         }
       } else {
-        // 階段 ③ 蓄力穩定 250ms 後：放寬前推／下甩／側拉回甩＋揮出鏡頭外保底，確保球一定投得出！
-        if (cam.hasHand) {
-          if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
-          if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
-        }
         const nowMs = performance.now();
-        if (nowMs - game.pulledAt >= 350) {
+        if (nowMs - game.pulledAt >= 180) {
           if (cam.hasHand) {
-            // 雙條件確認：尺寸變大需搭配前推速度，防止靜止時 MediaPipe 尺寸抖動誤投！
-            const pushedForward = cam.palmSize > cam.pullMinSize * 1.15 && cam.pushForwardSpeed >= 0.85;
-            const downThrow = cam.rawVy > 1.05 || (cam.ny - cam.pullStartY) > 0.16;
-            const sideSnap = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) < 0.09 && Math.abs(cam.rawVx) > 1.15;
-            if (pushedForward || downThrow || sideSnap) {
-              const pwr = Math.min(1, Math.max(0.42, cam.pushForwardSpeed / 2.0, Math.abs(cam.rawVy) / 1.6, Math.abs(cam.rawVx) / 1.8));
+            const crossedDown = cam.ny >= 0.56 && (cam.rawVy >= 0.50 || cam.vy >= 0.50);
+            if (crossedDown) {
+              const pwr = Math.min(1, Math.max(0.35, Math.max(cam.rawVy, cam.vy) / 2.2));
               releasePitch(pwr);
               return;
             }
-            game.flickPower = Math.min(1, Math.max(game.flickPower * 0.92, cam.pushForwardSpeed / 2.4));
-          } else if (cam.lostAt > 0 && nowMs - cam.lostAt >= 120) {
-            releasePitch(Math.min(1, Math.max(0.62, cam.pushForwardSpeed / 1.8)));
+            game.flickPower = Math.min(1, Math.max(game.flickPower * 0.90, Math.max(0, cam.rawVy) / 2.2));
+          } else if (cam.lostAt > 0 && nowMs - cam.lostAt >= 120 && cam.ny >= 0.42 && cam.rawVy > 0.35) {
+            releasePitch(Math.min(1, Math.max(0.65, cam.rawVy / 1.9)));
             return;
           }
         }
       }
 
-      // 超過 4.0 秒未出手自動取消鎖定，方便重新瞄準不亂丟
-      if (game.pullbackTimer > 4.0) {
+      // 超過 4.5 秒未出手自動取消鎖定，方便重新瞄準不亂丟
+      if (game.pullbackTimer > 4.5) {
         game.charging = false;
         game.pitchPulledBack = false;
         game.pullbackTimer = 0; game.pulledAt = 0;
@@ -3160,11 +3133,11 @@ function drawPitchingScene(ctx, w, h) {
     : "① 🎯 移動準心到發光目標格";
   let stageStroke = "#38bdf8", stageColor = "#e0f2fe", stageBg = "rgba(3,16,36,0.92)";
   if (isPulled) {
-    stageTxt = "③ 🏹 蓄力成功！往前甩手投出 ➡️";
-    stageStroke = "#10b981"; stageColor = "#6ee7b7"; stageBg = "rgba(6,78,59,0.9)";
+    stageTxt = "③ 👇 蓄力完成！用力往下揮過藍線投出";
+    stageStroke = "#10b981"; stageColor = "#6ee7b7"; stageBg = "rgba(6,78,59,0.92)";
   } else if (isLocked) {
-    stageTxt = "② 🔒 已鎖定！往後拉／舉高／側拉蓄力 ⬅️";
-    stageStroke = "#fbbf24"; stageColor = "#fde047"; stageBg = "rgba(69,26,3,0.9)";
+    stageTxt = "② 🙋 已鎖定！把整個手掌舉高過黃線蓄力 ▲";
+    stageStroke = "#fbbf24"; stageColor = "#fde047"; stageBg = "rgba(69,26,3,0.92)";
   }
   const pillW = Math.min(w - 20, isLocked ? 310 : 280);
   const pillY = Math.max(8, g.y - 44);
@@ -3188,6 +3161,22 @@ function drawPitchingScene(ctx, w, h) {
   ctx.font = "800 11.5px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(`🌬️ ${wArrow}`, windXPos, windYPos);
   ctx.restore();
+
+  // 高壓式投球實體參考線：上方 30% 舉高蓄力線／中央 56% 往下揮投出手線
+  if (isLocked || isPulled) {
+    ctx.save();
+    const lineY = isLocked ? h * 0.30 : h * 0.56;
+    ctx.strokeStyle = isLocked ? "#fbbf24" : "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(16, lineY); ctx.lineTo(w - 16, lineY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = isLocked ? "#fde047" : "#bae6fd";
+    ctx.font = "900 12px 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(isLocked ? "▲ 舉手過此線蓄力" : "▼ 用力往下揮過此線投出", 20, lineY - 9);
+    ctx.restore();
+  }
 
   // 蓄力成功時整個九宮格閃爍薄荷綠光框
   if (isPulled) {
