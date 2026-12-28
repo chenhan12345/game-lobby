@@ -92,7 +92,7 @@ export const GAMES_CATALOG = [
     name: "決戰好球帶：投打對決",
     icon: "⚾",
     desc: "富邦藍主場打擊實戰 BSO（看暗號／選球保送／全壘打）＋九宮格神投手甩速！支援 AI 手部體感與 4 種實戰道具！",
-    url: "./baseball-duel.html?v=20261228c",
+    url: "./baseball-duel.html?v=20261228d",
     badge: "⚾ 體感・投打雙模式",
     accent: "#38bdf8"
   }

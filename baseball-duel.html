@@ -417,7 +417,8 @@
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
-      opacity: 0.22;
+      opacity: 0.55;
+      filter: brightness(0.62) contrast(1.05);
       pointer-events: none;
       display: none;
       z-index: 2;
@@ -828,7 +829,7 @@ import {
   addPoints,
   updateHighScore,
   renderAvatarSVG
-} from "./wallet.js?v=20261228c";
+} from "./wallet.js?v=20261228d";
 import {
   initAudio,
   playBgm,
@@ -992,7 +993,7 @@ function setCamStatus(text, cls) {
 function syncCamStage() {
   const bv = document.getElementById("bg-video");
   bv.classList.toggle("show", cam.active);
-  bv.style.opacity = cam.showBg ? "0.22" : "0.001";
+  bv.style.opacity = cam.showBg ? "0.55" : "0.001";
   if (cam.active && bv.srcObject && bv.paused) bv.play().catch(() => {});
   document.getElementById("btn-bg-toggle").textContent = cam.showBg ? "👁️ 鏡頭背景：開" : "👁️ 鏡頭背景：關";
 }
@@ -1035,7 +1036,7 @@ async function toggleCamera() {
 
     if (!cam.hands && typeof window.Hands !== "undefined") {
       cam.hands = new window.Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${HAND_CDN_VER}/${f}` });
-      cam.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
+      cam.hands.setOptions({ maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
       cam.hands.onResults(onHandResults);
     }
 
@@ -1078,12 +1079,30 @@ function stopCamera() {
 function onHandResults(res) {
   const dot = document.getElementById("preview-dot");
   const tag = document.getElementById("preview-state-tag");
-  if (!res.multiHandLandmarks || res.multiHandLandmarks.length === 0) {
+  const hands = res.multiHandLandmarks;
+  if (!hands || hands.length === 0) {
     cam.hasHand = false; cam.flickHistory = []; cam.peakFlickSpeed = 0;
     dot.style.display = "none"; tag.textContent = "未偵測到手掌";
     return;
   }
-  const lm = res.multiHandLandmarks[0];
+  // 鎖定主要追蹤手：已有手時選距離上一幀最近者（避免跳到別隻手）；初抓時選離鏡頭最近（palmSize 最大）者
+  let lm = hands[0];
+  if (hands.length > 1) {
+    if (cam.hasHand) {
+      let bestD = Infinity;
+      for (const cand of hands) {
+        const cx = 1 - cand[9].x, cy = cand[9].y;
+        const d = Math.hypot(cx - cam.nx, cy - cam.ny);
+        if (d < bestD) { bestD = d; lm = cand; }
+      }
+    } else {
+      let bestS = -1;
+      for (const cand of hands) {
+        const s = Math.hypot(cand[9].x - cand[0].x, cand[9].y - cand[0].y);
+        if (s > bestS) { bestS = s; lm = cand; }
+      }
+    }
+  }
   cam.nx = 1 - lm[9].x;
   cam.ny = lm[9].y;
 
@@ -1112,8 +1131,28 @@ function onHandResults(res) {
   dot.style.display = "block";
   dot.style.left = (cam.nx * 100) + "%";
   dot.style.top = (cam.ny * 100) + "%";
-  dot.classList.toggle("fist", cam.isFist);
-  tag.textContent = cam.isFist ? "✊ 抓球蓄力" : "🖐️ 張開瞄準";
+  if (cfg.mode === "batting") {
+    dot.classList.remove("fist");
+    const cvEl = document.getElementById("game-canvas");
+    const rz = cvEl ? getReadyZone(cvEl.width || 640, cvEl.height || 460) : null;
+    const hx = cvEl ? cam.nx * (cvEl.width || 640) : 0;
+    const hy = cvEl ? cam.ny * (cvEl.height || 460) : 0;
+    const inReady = rz && hx >= rz.x && hx <= rz.x + rz.w && hy >= rz.y && hy <= rz.y + rz.h;
+    if (game.running && (game.batAnim > 0.25 || Math.abs(cam.vx) > 1.45)) {
+      tag.textContent = "💥 橫向揮棒！";
+    } else if (game.running && (game.batState === "PITCHER_SIGN" || game.batState === "PITCHER_WINDUP" || game.batState === "PITCH_FLIGHT")) {
+      tag.textContent = "🏏 揮棒準備中";
+    } else if (inReady) {
+      tag.textContent = "✅ 已在預備區";
+    } else {
+      tag.textContent = "🖐️ 移入預備區";
+    }
+  } else {
+    dot.classList.toggle("fist", cam.isFist);
+    if (game.charging) tag.textContent = "🔒 鎖定！揮臂投出";
+    else if (cam.isFist) tag.textContent = "✊ 握拳蓄力鎖定中…";
+    else tag.textContent = "🖐️ 張開瞄準";
+  }
 }
 
 async function pumpHandLoop(token) {
@@ -1183,7 +1222,7 @@ const game = {
   pitBullseye: 0, pitHits: 0, pitBingoCount: 0, pitMaxKmh: 0,
   gridBoards: [], completedLines: new Set(), targetCell: 4, targetMoveTimer: 0,
   windX: 0, windY: 0,
-  charging: false, flickPower: 0,
+  charging: false, flickPower: 0, fistHoldTime: 0, fistLockNeed: 0.35,
   aimX: 0.5, aimY: 0.5, lockedAimX: 0.5, lockedAimY: 0.5,
   thrownBall: null,
   swipeLastX: 0, swipeLastY: 0, swipeLastT: 0, swipePeakPower: 0,
@@ -1221,6 +1260,7 @@ function startGame() {
   game.windupCuePlayed = false; game.pitcherStep = 0;
   game.thrownBall = null;
   game.charging = false;
+  game.fistHoldTime = 0;
 
   document.body.classList.add("in-game");
   document.getElementById("setup-panel").style.display = "none";
@@ -1445,10 +1485,10 @@ function triggerBatSwing() {
   const absT = Math.abs(diffT);
   const fireMult = game.combo >= 3 ? 1.5 : 1.0;
   const swingBoost = cam.active ? Math.min(18, Math.max(0, (Math.abs(cam.vx) - 1.4) * 7.5)) : 6;
-  const badPitchPenalty = game.pitchIsStrike ? 0 : 0.045; // 追打壞球較難打好
-  const hrBonus = game.isBSO ? 0 : 0.03; // 10 球全壘打大賽甜蜜點再放寬
+  const badPitchPenalty = game.pitchIsStrike ? 0 : 0.05; // 追打壞球較難打好
+  const hrWindow = game.isBSO ? 0.065 : 0.085; // 精準甜蜜點，不再隨便揮都全壘打
 
-  if (absT <= (0.13 + hrBonus) - badPitchPenalty * 0.4 && game.pitchIsStrike) {
+  if (absT <= hrWindow - badPitchPenalty * 0.4 && game.pitchIsStrike) {
     // 全壘打
     SFX.homeRun();
     game.abCount++; game.hits++; game.hrCount++;
@@ -1472,12 +1512,12 @@ function triggerBatSwing() {
       sub: `得 ${scored} 分｜+${pts} 分${game.combo >= 3 ? " 🔥藍焰" : ""}`,
       color: "#031024", bg: "#fbbf24", life: 2.0, maxLife: 2.0, isStamp: false
     };
-  } else if (absT <= 0.21 - badPitchPenalty * 0.35) {
+  } else if (absT <= (game.isBSO ? 0.15 : 0.17) - badPitchPenalty * 0.35) {
     // 二／三壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
     game.combo++; if (game.combo > game.maxCombo) game.maxCombo = game.combo;
-    const isTriple = absT <= 0.165 && game.pitchIsStrike;
+    const isTriple = absT <= (game.isBSO ? 0.105 : 0.12) && game.pitchIsStrike;
     const scored = advanceBasesWithRuns(isTriple ? 3 : 2);
     const dist = isTriple ? Math.floor(102 + Math.random() * 14) : Math.floor(78 + Math.random() * 20);
     if (dist > game.batMaxDist) game.batMaxDist = dist;
@@ -1495,7 +1535,7 @@ function triggerBatSwing() {
       sub: `${scored > 0 ? `送回 ${scored} 分｜` : ""}+${pts} 分`,
       color: "#031024", bg: "#38bdf8", life: 1.55, maxLife: 1.55, isStamp: false
     };
-  } else if (absT <= 0.30 - badPitchPenalty * 0.25) {
+  } else if (absT <= (game.isBSO ? 0.24 : 0.26) - badPitchPenalty * 0.25) {
     // 一壘安打
     SFX.batCrack();
     game.abCount++; game.hits++;
@@ -1516,7 +1556,7 @@ function triggerBatSwing() {
       sub: `${scored > 0 ? `送回 ${scored} 分｜` : ""}+${pts} 分`,
       color: "#031024", bg: "#6ee7b7", life: 1.4, maxLife: 1.4, isStamp: false
     };
-  } else if (absT <= 0.38) {
+  } else if (absT <= (game.isBSO ? 0.32 : 0.34)) {
     // 界外球（真實規則：兩好球後界外維持兩好球不三振！）
     SFX.batCrack();
     const isTwoStrikeFoul = game.strikes === 2;
@@ -1675,10 +1715,11 @@ function releasePitch(powerInput) {
   if (kmh > game.pitMaxKmh) game.pitMaxKmh = kmh;
   const isFireball = kmh >= 148;
   if (isFireball) SFX.sonicBoom();
-  const spreadRadius = (6 + power * power * 36) * (game.slowLeft > 0 ? 0.5 : 1.0);
+  const spreadRadius = (4 + power * power * 14) * (game.slowLeft > 0 ? 0.5 : 1.0);
   const ang = Math.random() * Math.PI * 2, mag = Math.random() * spreadRadius;
   const windFactor = game.eagleOn ? 0.35 : 1.0;
-  game.charging = false; game.flickPower = 0; game.swipePeakPower = 0;
+  game.charging = false;
+  game.fistHoldTime = 0; game.flickPower = 0; game.swipePeakPower = 0;
   game.thrownBall = {
     x1: cv.width / 2, y1: cv.height - 16,
     x2: game.lockedAimX * cv.width + Math.cos(ang) * mag + game.windX * g.cell * windFactor,
@@ -1922,24 +1963,34 @@ function updatePitching(dt, w, h) {
   if (cam.active && cam.hasHand) {
     game.aimX = cam.smoothX; game.aimY = cam.smoothY;
     const livePower = Math.min(1, cam.peakFlickSpeed / 3.8);
+    const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.22 : 0.35;
+    game.fistLockNeed = lockNeed;
     if (cam.isFist && !game.thrownBall) {
-      if (!game.charging) { game.charging = true; game.lockedAimX = game.aimX; game.lockedAimY = game.aimY; }
-      if (cam.peakFlickSpeed < 1.25) {
-        game.lockedAimX += (game.aimX - game.lockedAimX) * 0.28;
-        game.lockedAimY += (game.aimY - game.lockedAimY) * 0.28;
+      // 自適應握拳蓄力鎖定（一般 0.35s / 移動靶與速投 0.22s），集滿前可微調且不誤投
+      if (!game.charging) {
+        game.fistHoldTime = Math.min(lockNeed, game.fistHoldTime + dt);
+        if (game.fistHoldTime >= lockNeed) {
+          game.charging = true;
+          game.lockedAimX = game.aimX;
+          game.lockedAimY = game.aimY;
+          game.flickPower = 0.2;
+          SFX.signTick();
+        }
+      } else {
+        game.flickPower = Math.max(game.flickPower * 0.9, livePower);
       }
-      game.flickPower = Math.max(game.flickPower * 0.88, livePower);
-      if (cam.peakFlickSpeed > 3.5) { releasePitch(Math.max(0.85, livePower)); return; }
     } else if (!cam.isFist && game.charging) {
-      releasePitch(Math.max(game.flickPower, livePower)); return;
+      // 張開手掌／揮臂完成放球：揮臂速度決定球速，目標鎖定在蓄力完成當下的位置！
+      releasePitch(Math.max(game.flickPower, livePower, 0.32)); return;
     } else {
+      game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.5);
       game.flickPower = livePower * 0.6;
     }
   }
   if (game.charging) {
     const r = game.flickPower;
     game.jitterPhase += dt * (4 + r * 5);
-    const maxR = (6 + r * r * 36) * (game.slowLeft > 0 ? 0.5 : 1.0);
+    const maxR = (4 + r * r * 14) * (game.slowLeft > 0 ? 0.5 : 1.0);
     const curR = maxR * (0.4 + 0.6 * Math.abs(Math.sin(game.jitterPhase * 0.75)));
     game.jitterX = Math.cos(game.jitterPhase) * curR;
     game.jitterY = Math.sin(game.jitterPhase * 1.3) * curR;
@@ -2014,6 +2065,9 @@ function renderScene(ctx, w, h) {
 }
 
 function drawStadium(ctx, w, h) {
+  ctx.save();
+  // 開啟鏡頭背景時，球場採柔和半透明，讓淡暗鏡頭畫面像射擊遊戲一樣透出來
+  if (cam.active && cam.showBg) ctx.globalAlpha = 0.68;
   const skyH = h * 0.34;
   const skyGrad = ctx.createLinearGradient(0, 0, 0, skyH);
   skyGrad.addColorStop(0, "#031024"); skyGrad.addColorStop(0.6, "#092244"); skyGrad.addColorStop(1, "#0f3d7a");
@@ -2084,6 +2138,7 @@ function drawStadium(ctx, w, h) {
     const nx = game.netFlash.side < 0 ? 6 : w - 6;
     ctx.beginPath(); ctx.moveTo(nx, 0); ctx.lineTo(nx, h); ctx.stroke(); ctx.restore();
   }
+  ctx.restore();
 }
 
 function drawBattingScene(ctx, w, h) {
@@ -2188,8 +2243,8 @@ function drawBattingScene(ctx, w, h) {
     const by = (moundY - 22) + (targetY - (moundY - 22)) * p - Math.sin(p * Math.PI) * 14;
     const br = 5 + p * 10;
 
-    // 擊球時機提示環（收縮至目標點，進入甜蜜點轉金色）
-    const inSweet = Math.abs(p - 0.88) <= (0.13 + (game.isBSO ? 0 : 0.03));
+    // 擊球時機提示環（收縮至目標點，進入精準 HR 甜蜜點轉亮金色）
+    const inSweet = Math.abs(p - 0.88) <= (game.isBSO ? 0.065 : 0.085);
     const ringR = 16 + Math.max(0, (0.88 - p) * 58);
     ctx.save();
     ctx.beginPath(); ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
@@ -2228,92 +2283,368 @@ function drawBattingScene(ctx, w, h) {
     drawBaseball(ctx, pos.x, pos.y, pos.r);
   }
 
-  // 揮棒殘影
-  if (game.batAnim > 0) {
+  // 真實木質球棒（依左/右打鏡像）＋蓄力／揮棒金色弧光殘影
+  {
+    const side = cfg.batHand === "right" ? 1 : -1;
+    const pivotX = szCx + side * (sz.w * 0.62);
+    const pivotY = szCy + sz.h * 0.24;
+    const batLen = Math.min(138, Math.max(96, sz.w * 0.92));
+    const nowSec = performance.now() * 0.004;
+
+    // 揮棒金色弧光殘影
+    if (game.batAnim > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, game.batAnim * 1.15);
+      const gradArc = ctx.createLinearGradient(szCx - side * batLen, szCy, szCx + side * batLen, szCy);
+      gradArc.addColorStop(0, "rgba(251,191,36,0)");
+      gradArc.addColorStop(0.55, "rgba(251,191,36,0.92)");
+      gradArc.addColorStop(1, "rgba(254,240,138,0.95)");
+      ctx.strokeStyle = gradArc;
+      ctx.lineWidth = 10 * game.batAnim + 3;
+      ctx.lineCap = "round";
+      const sweep = (1 - game.batAnim) * 2.2 - 1.1;
+      const dir = side === 1 ? -1 : 1;
+      ctx.beginPath();
+      ctx.arc(szCx, szCy + 10, sz.w * 0.78, Math.PI * 0.5 + dir * sweep, Math.PI * 0.5 + dir * (sweep + 0.72), dir < 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 計算球棒角度（以 0 = 向正上方為基準，往外傾斜為 side * 正角）
+    let batAngle;
+    if (game.batAnim > 0) {
+      const p = 1 - game.batAnim; // 0 -> 1
+      const ease = 1 - Math.pow(1 - p, 2.6);
+      // 從身後高舉（side * 0.95）快速掃過好球帶前方到收棒（-side * 1.85）
+      batAngle = side * (0.95 - ease * 2.8);
+    } else if (game.batState === "PITCHER_SIGN" || game.batState === "PITCHER_WINDUP" || game.batState === "PITCH_FLIGHT") {
+      // 蓄力預備：微微往後拉高，帶一點呼吸張力
+      batAngle = side * (0.62 + Math.sin(nowSec * 2.2) * 0.05);
+    } else {
+      // 等待就定位：自然斜扛晃動
+      batAngle = side * (0.42 + Math.sin(nowSec) * 0.07);
+    }
+
     ctx.save();
-    ctx.globalAlpha = Math.min(1, game.batAnim);
-    ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-    const sweep = (1 - game.batAnim) * 2.2 - 1.1;
-    const dir = cfg.batHand === "right" ? -1 : 1;
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(batAngle);
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+
+    // 棒尾圓鈕（Knob）
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath(); ctx.ellipse(0, 6, 7.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 黑色防滑握把（Grip）
+    ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(szCx, szCy + 10, sz.w * 0.72, Math.PI * 0.5 + dir * sweep, Math.PI * 0.5 + dir * (sweep + 0.65), dir < 0);
+    ctx.moveTo(-4.8, 4); ctx.lineTo(4.8, 4);
+    ctx.lineTo(4.2, -batLen * 0.28); ctx.lineTo(-4.2, -batLen * 0.28);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1;
+    for (let g = 1; g < 6; g++) {
+      const gy = -g * (batLen * 0.045);
+      ctx.beginPath(); ctx.moveTo(-4.5, gy); ctx.lineTo(4.5, gy - 2); ctx.stroke();
+    }
+
+    // 楓木漸層棒身（Barrel）
+    const wood = ctx.createLinearGradient(-11, 0, 11, 0);
+    wood.addColorStop(0, "#7c3f14");
+    wood.addColorStop(0.28, "#d99b52");
+    wood.addColorStop(0.5, "#f3c88b");
+    wood.addColorStop(0.75, "#c57d36");
+    wood.addColorStop(1, "#6b3310");
+    ctx.fillStyle = wood;
+    ctx.beginPath();
+    ctx.moveTo(-4.2, -batLen * 0.28);
+    ctx.quadraticCurveTo(-5.8, -batLen * 0.48, -9.8, -batLen * 0.68);
+    ctx.lineTo(-10.5, -batLen * 0.94);
+    ctx.quadraticCurveTo(0, -batLen * 1.03, 10.5, -batLen * 0.94);
+    ctx.lineTo(9.8, -batLen * 0.68);
+    ctx.quadraticCurveTo(5.8, -batLen * 0.48, 4.2, -batLen * 0.28);
+    ctx.closePath(); ctx.fill();
+
+    // 金色品牌環紋＋棒身細亮光
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(-5.8, -batLen * 0.46, 11.6, 3.2);
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(-3.2, -batLen * 0.72, 2.2, batLen * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 外輪廓提亮（弱光背景也清楚）
+    ctx.strokeStyle = "rgba(254,243,199,0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-4.2, -batLen * 0.28);
+    ctx.quadraticCurveTo(-5.8, -batLen * 0.48, -9.8, -batLen * 0.68);
+    ctx.lineTo(-10.5, -batLen * 0.94);
+    ctx.quadraticCurveTo(0, -batLen * 1.03, 10.5, -batLen * 0.94);
+    ctx.lineTo(9.8, -batLen * 0.68);
+    ctx.quadraticCurveTo(5.8, -batLen * 0.48, 4.2, -batLen * 0.28);
     ctx.stroke();
+
     ctx.restore();
   }
 
   drawMiniBasesHUD(ctx, w - 46, 52);
+
+  // 打擊模式即時手部亮點游標（讓玩家清楚看見手有沒有放進預備區！）
+  if (cam.active && cam.hasHand) {
+    const hx = cam.smoothX * w, hy = cam.smoothY * h;
+    const inReady = hx >= rz.x && hx <= rz.x + rz.w && hy >= rz.y && hy <= rz.y + rz.h;
+    ctx.save();
+    for (let i = 1; i < cam.trail.length; i++) {
+      const tp = cam.trail[i];
+      ctx.globalAlpha = Math.max(0, tp.life * 2.2);
+      ctx.strokeStyle = inReady ? "#10b981" : "#38bdf8";
+      ctx.lineWidth = 3 + i * 0.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cam.trail[i - 1].x, cam.trail[i - 1].y);
+      ctx.lineTo(tp.x, tp.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = inReady ? "#10b981" : "#38bdf8";
+    ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = inReady ? "#6ee7b7" : "#38bdf8";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(hx, hy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawAnimatedPitcher(ctx, x, y) {
+  // 實況野球（Power Pros）二頭身 Q 版風格富邦藍投手：大頭圓方臉＋漂浮圓手＋漂浮球鞋＋手套縫線
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x, y + 6);
   const now = performance.now() * 0.005;
   const pace = PACE_CONFIG[cfg.batPace] || PACE_CONFIG.standard;
 
   let bodyTilt = 0;
   let headNod = 0;
   let legLift = 0;
-  let armAngle = 0.5;
-  let gloveY = 0;
+  let backFootX = -10;
+  let frontFootX = 11;
+  let handX = -22, handY = -20;
+  let gloveX = 20, gloveY = -18;
+  let showBall = true;
+  let browTilt = 0.22;
 
   if (game.batState === "WAITING_READY" || game.batState === "READY_LOCKING") {
-    // 待機輕鬆晃動手套等待
-    gloveY = Math.sin(now) * 4;
-    armAngle = 0.35 + Math.sin(now * 0.8) * 0.1;
+    const breathe = Math.sin(now);
+    gloveY = -18 + breathe * 2.5;
+    handY = -18 - breathe * 2;
+    headNod = breathe * 1.2;
   } else if (game.batState === "PITCHER_SIGN") {
-    // 低頭看捕手暗號、點頭、收進胸前手套
     const p = Math.min(1, game.signTimer / pace.sign);
-    headNod = p < 0.7 ? Math.sin(p * Math.PI * 3) * 4 : 0;
-    gloveY = -8;
-    armAngle = -0.25;
+    headNod = p < 0.72 ? Math.sin(p * Math.PI * 3) * 4.5 + 2 : 1.5;
+    gloveX = 9; gloveY = -22;
+    handX = -4; handY = -22;
+    browTilt = 0.34;
   } else if (game.batState === "PITCHER_WINDUP") {
-    // 高抬前腳、扭轉蓄力再前踏揮臂
     const p = Math.min(1, game.windupTimer / pace.windup);
-    if (p < 0.65) {
-      const k = Math.sin((p / 0.65) * Math.PI * 0.5);
-      legLift = k * 18;
-      bodyTilt = -k * 0.22;
-      armAngle = -0.25 - k * 1.4;
+    browTilt = 0.4;
+    if (p < 0.62) {
+      const k = Math.sin((p / 0.62) * Math.PI * 0.5);
+      legLift = k * 24;
+      frontFootX = 11 - k * 3;
+      bodyTilt = -k * 0.20;
+      handX = -22 - k * 6;
+      handY = -18 - k * 26;
+      gloveX = 14 + k * 6;
+      gloveY = -22 - k * 6;
     } else {
-      const k = (p - 0.65) / 0.35;
-      legLift = (1 - k) * 18;
-      bodyTilt = -0.22 + k * 0.45;
-      armAngle = -1.65 + k * 3.1;
+      const k = (p - 0.62) / 0.38;
+      legLift = (1 - k) * 24;
+      frontFootX = 8 + k * 11;
+      bodyTilt = -0.20 + k * 0.42;
+      handX = -28 + k * 42;
+      handY = -44 + k * 24;
+      gloveX = 20 - k * 10;
+      gloveY = -28 + k * 10;
     }
   } else if (game.batState === "PITCH_FLIGHT") {
-    bodyTilt = 0.18;
-    armAngle = 1.3;
+    bodyTilt = 0.16;
+    frontFootX = 17;
+    handX = 18; handY = -10;
+    gloveX = -10; gloveY = -18;
+    showBall = false;
   }
 
+  // 地面陰影（獨立不隨身體旋轉）
+  ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+  ctx.beginPath(); ctx.ellipse(0, 12, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 漂浮球鞋（實況野球經典特徵）
+  const drawCleat = (fx, fy, lift, flip) => {
+    ctx.save();
+    ctx.translate(fx, fy - lift);
+    ctx.scale(flip ? -1 : 1, 1);
+    ctx.fillStyle = "#001f44";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, 11.5, 6.2, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.ellipse(3, -1.2, 5.5, 2.2, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  drawCleat(backFootX, 8, 0, true);
+  drawCleat(frontFootX, 9, legLift, false);
+
   ctx.rotate(bodyTilt);
-  // 影子
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
-  ctx.beginPath(); ctx.ellipse(0, 12, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-  // 雙腿（抬腿動畫）
-  ctx.strokeStyle = "#f0f6ff"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-4, -8); ctx.lineTo(-6, 10); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(4, -8); ctx.lineTo(10, 10 - legLift); ctx.stroke();
-  // 富邦皇家藍球衣軀幹
-  ctx.fillStyle = "#004c97"; ctx.strokeStyle = "#00d4ff"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(-9, -30, 18, 24, 6); ctx.fill(); ctx.stroke();
-  // 投球手臂
-  ctx.save(); ctx.translate(-9, -25); ctx.rotate(armAngle);
-  ctx.strokeStyle = "#f0f6ff"; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-12, 8); ctx.stroke();
-  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-13, 9, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-  // 手套
-  ctx.fillStyle = "#d97706";
-  ctx.beginPath(); ctx.arc(10, -19 + gloveY, 5, 0, Math.PI * 2); ctx.fill();
-  // 頭部與球帽
-  ctx.fillStyle = "#fde68a";
-  ctx.beginPath(); ctx.arc(0, -37 + headNod, 7, 0, Math.PI * 2); ctx.fill();
+
+  // 身體軀幹（錐形 Q 版直條紋富邦藍球衣）
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-13, -30);
+  ctx.lineTo(13, -30);
+  ctx.lineTo(16, -2);
+  ctx.quadraticCurveTo(0, 4, -16, -2);
+  ctx.closePath();
+  const torsoGrad = ctx.createLinearGradient(-15, -30, 15, 0);
+  torsoGrad.addColorStop(0, "#f8fafc");
+  torsoGrad.addColorStop(0.55, "#e2e8f0");
+  torsoGrad.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = torsoGrad;
+  ctx.fill();
+  ctx.strokeStyle = "#001f44";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // 經典球衣直條紋
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "rgba(0, 76, 151, 0.45)";
+  [-9, -3, 3, 9].forEach(sx => ctx.fillRect(sx, -32, 1.8, 38));
+  // 深藍腰帶
   ctx.fillStyle = "#001f44";
-  ctx.beginPath(); ctx.arc(0, -39 + headNod, 7.5, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = "#00d4ff";
-  ctx.fillRect(-2, -39 + headNod, 10, 2.5);
+  ctx.fillRect(-18, -7, 36, 5.5);
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(-4, -7.2, 8, 6);
+  // V 領與皇家藍滾邊
+  ctx.strokeStyle = "#004c97";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-7, -30); ctx.lineTo(0, -18); ctx.lineTo(7, -30); ctx.stroke();
+  ctx.restore();
+  // 胸前金邊隊徽
+  ctx.fillStyle = "#004c97";
+  ctx.font = "900 10px 'Trebuchet MS', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("G", 6, -13);
+  ctx.restore();
+
+  // 實況野球經典大頭（圓潤略方的頭型＋光澤立體感）
+  ctx.save();
+  ctx.translate(0, -49 + headNod);
+  // 雙耳
+  ctx.fillStyle = "#fcd5b4"; ctx.strokeStyle = "#7c4a2d"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(-20.5, 2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(20.5, 2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // 臉部底色
+  const faceGrad = ctx.createRadialGradient(-6, -4, 3, 0, 2, 26);
+  faceGrad.addColorStop(0, "#ffe5cc");
+  faceGrad.addColorStop(0.65, "#f9cfa8");
+  faceGrad.addColorStop(1, "#e6b085");
+  ctx.fillStyle = faceGrad;
+  ctx.strokeStyle = "#3b2314";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-21, -18, 42, 36, [18, 18, 15, 15]);
+  ctx.fill();
+  ctx.stroke();
+
+  // 臉頰柔和紅暈
+  ctx.fillStyle = "rgba(244, 114, 182, 0.25)";
+  ctx.beginPath(); ctx.ellipse(-12, 8, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, 8, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 實況野球招牌直立炯炯有神雙眼＋高光
+  [-8.5, 8.5].forEach((ex) => {
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.ellipse(ex, 2.5, 4.1, 7.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.ellipse(ex, 6.2, 2.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex - 1.3, -1.2, 2.0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + 1.2, 4.5, 1.0, 0, Math.PI * 2); ctx.fill();
+  });
+  // 鬥志濃眉
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-14, -5.5 - browTilt * 5); ctx.lineTo(-4, -3.5 + browTilt * 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, -5.5 - browTilt * 5); ctx.lineTo(4, -3.5 + browTilt * 4); ctx.stroke();
+  // 自信微笑嘴角
+  ctx.strokeStyle = "#7c3f2c";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 10.5, 4.5, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+
+  // 深藍球帽＋立體光澤＋電光藍帽簷＋金色 G 字
+  const capGrad = ctx.createLinearGradient(-22, -30, 22, -8);
+  capGrad.addColorStop(0, "#003875");
+  capGrad.addColorStop(0.5, "#004c97");
+  capGrad.addColorStop(1, "#001f44");
+  ctx.fillStyle = capGrad;
+  ctx.strokeStyle = "#00122a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-22.5, -7);
+  ctx.quadraticCurveTo(-22, -29, 0, -29.5);
+  ctx.quadraticCurveTo(22, -29, 22.5, -7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 帽簷
+  ctx.fillStyle = "#001f44";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(0, -7, 25.5, 6.2, 0, 0, Math.PI, false);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 金色 G 徽章
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "900 13px 'Trebuchet MS', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("G", 0, -14.5);
+  ctx.restore();
+
+  // 漂浮投球圓手＋棒球
+  ctx.save();
+  ctx.translate(handX, handY);
+  const hGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 9);
+  hGrad.addColorStop(0, "#ffe8d6");
+  hGrad.addColorStop(1, "#e5ad82");
+  ctx.fillStyle = hGrad;
+  ctx.strokeStyle = "#3b2314";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(0, 0, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (showBall) drawBaseball(ctx, -4, -3, 5.2);
+  ctx.restore();
+
+  // 漂浮皮革縫線手套
+  ctx.save();
+  ctx.translate(gloveX, gloveY);
+  const gGrad = ctx.createRadialGradient(-3, -3, 1, 0, 0, 12);
+  gGrad.addColorStop(0, "#e59a4b");
+  gGrad.addColorStop(1, "#9a5018");
+  ctx.fillStyle = gGrad;
+  ctx.strokeStyle = "#451a03";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, 0, 11.2, 10.2, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // 手套指節與縫線細節
+  ctx.strokeStyle = "#fde68a";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(-2, 0, 6.2, -0.9, 0.9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-1, -7); ctx.moveTo(-6, 1); ctx.lineTo(0, -1); ctx.stroke();
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -2371,15 +2702,35 @@ function drawPitchingScene(ctx, w, h) {
     ctx.restore();
   }
 
-  // 體感手部瞄準準心
+  // 體感手部瞄準準心（握拳後鎖定 amber 準心不再隨揮臂偏移！）
   if (cam.active && cam.hasHand && !game.thrownBall) {
-    const ax = cam.smoothX * w, ay = cam.smoothY * h;
+    const ax = (game.charging ? game.lockedAimX : cam.smoothX) * w;
+    const ay = (game.charging ? game.lockedAimY : cam.smoothY) * h;
     ctx.save();
-    ctx.strokeStyle = cam.isFist ? "#fbbf24" : "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(ax, ay, cam.isFist ? 14 : 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = game.charging ? "#fbbf24" : "#38bdf8";
+    ctx.lineWidth = game.charging ? 3.5 : 3;
+    ctx.beginPath(); ctx.arc(ax, ay, game.charging ? 18 : 20, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ax - 24, ay); ctx.lineTo(ax - 8, ay); ctx.moveTo(ax + 8, ay); ctx.lineTo(ax + 24, ay);
     ctx.moveTo(ax, ay - 24); ctx.lineTo(ax, ay - 8); ctx.moveTo(ax, ay + 8); ctx.lineTo(ax, ay + 24); ctx.stroke();
+    if (game.charging) {
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 11.5px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🔒 鎖定！揮臂投出", ax, ay - 26);
+    } else if (game.fistHoldTime > 0) {
+      const pct = Math.min(1, game.fistHoldTime / (game.fistLockNeed || 0.35));
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(ax, ay, 27, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(ax, ay, 27, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "900 11px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("握拳鎖定中…", ax, ay - 33);
+    }
     ctx.restore();
   }
 
@@ -2510,7 +2861,7 @@ function stopGame(backToSetup) {
 async function endGame() {
   stopGame(false);
   sfx.win();
-  let pts = game.score >= 120 ? Math.min(25, Math.max(2, Math.round(game.score / 120))) : 0;
+  let pts = game.score >= 400 ? Math.min(10, Math.floor(game.score / 400)) : 0;
   if (game.doubleOn) pts *= 2;
 
   const grid = document.getElementById("res-grid");
