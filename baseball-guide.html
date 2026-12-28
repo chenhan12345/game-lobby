@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚾ 決戰好球帶：投打對決｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="blue"] {
+      --bg: #eef4ff; --surface: #ffffff; --surface-2: #f4f8ff; --border: #c7d9f7;
+      --text: #0f294d; --muted: #4b6a94; --primary: #004c97; --primary-hover: #003875; --primary-soft: #e0f2fe;
+      --shadow: 0 6px 24px rgba(0, 76, 151, 0.12);
+    }
+    html[data-theme="peach"] {
+      --bg: #fff7f2; --surface: #ffffff; --surface-2: #fdf0f5; --border: #f2dbe5;
+      --text: #5b4760; --muted: #8a7290; --primary: #f59ec0; --primary-hover: #e2779f; --primary-soft: #fff0f5;
+      --shadow: 0 6px 24px rgba(226, 119, 159, 0.12);
+    }
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700; border-radius: 10px; padding: 7px 13px;
+      text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 980px; margin: 24px auto 60px; padding: 0 18px; }
+    .hero { background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    h2 { margin: 0 0 14px; font-size: 1.28rem; display: flex; align-items: center; gap: 8px; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mode-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+    .mode-box strong { display: block; margin-bottom: 5px; color: var(--primary); font-size: 1.02rem; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .g-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .g-card img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto 8px; }
+    .g-card strong { display: block; font-size: 0.96rem; }
+    .g-card .price { font-size: 0.82rem; font-weight: 800; color: #d97706; }
+    .g-card p { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .callout { background: var(--primary-soft); border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 0.94rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface-2); }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 16px; line-height: 1.85; }
+    footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    @media print { .topbar { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong style="font-size:1.05rem;">⚾ 決戰好球帶：投打對決｜圖文使用說明書</strong>
+    <div class="topbar-links">
+      <select id="themeSelect" aria-label="切換配色主題">
+        <option value="blue">💙 富邦晴空藍</option>
+        <option value="peach">🌸 馬卡龍粉</option>
+        <option value="purple">💜 馬卡龍紫</option>
+        <option value="mint">💚 薄荷綠</option>
+        <option value="warm">🧡 奶油暖黃</option>
+      </select>
+      <button onclick="window.print()" type="button">🖨 列印／PDF</button>
+      <a href="./index.html">← 返回道具大廳</a>
+      <a class="btn-primary" href="./baseball-duel.html?v=20261228a">開始比賽 ▶</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>⚾ 決戰好球帶：投打對決 — 完整圖文使用說明</h1>
+      <p>收錄於大廳 <strong>⚾ 體感休閒</strong> 分類！結合 <strong>實戰 BSO 打擊對決</strong> 與 <strong>九宮格神投手甩速</strong> 雙模式，支援 <strong>AI 手部體感偵測</strong>、手指滑動／空白鍵操作，並與課堂點數銀行及 4 種實戰道具完整連動！</p>
+    </section>
+
+    <section class="card">
+      <h2>🏟️ 一、雙模式玩法介紹</h2>
+      <div class="modes">
+        <div class="mode-box">
+          <strong>⚾ 打擊模式：實戰好壞球（BSO）</strong>
+          每球開投前先<strong>進入預備區就定位</strong>（絕不偷丟！），投手依序「👀 看暗號 → 🦵 抬腿蓄力 → 🚀 出手」。<br />
+          • 看準好球帶出棒擊出安打或全壘打（HR）！<br />
+          • 不揮棒放掉壞球累積 <strong>4 壞球保送（BB）</strong>，滿壘擠回得 1 分；3 好球三振記 1 出局，兩好球後界外不三振。
+        </div>
+        <div class="mode-box">
+          <strong>🧢 投球模式：九宮格神投手</strong>
+          每球指定 <strong>1 個發光目標格</strong>（含 🎯 黃金紅心 +250 分），連成 BINGO 線再加分！<br />
+          • 支援 12 球控球挑戰或 45 秒限時搶分。<br />
+          • 甩手／滑動速度越快球速越高，飆破 <strong>148 km/h</strong> 觸發富邦藍焰火球音爆！
+        </div>
+      </div>
+      <div class="callout">
+        <strong>🏏 節奏與難度自訂：</strong>打擊模式支援「右打／左打」、「三出局實戰制／10 球全壘打挑戰」、「慢速暖身／標準實戰／緊湊對決」與 3 段投手難度（直球、二縫線、滑球、曲球、變速球）。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✋ 二、AI 手部體感操作＆無鏡頭操作對照</h2>
+      <table>
+        <thead><tr><th>模式</th><th>AI 手部體感（前鏡頭）</th><th>無鏡頭（滑鼠／手機觸控／鍵盤）</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>⚾ 打擊模式</strong></td>
+            <td>手掌放進側邊預備區停留 <strong>0.55 秒</strong> 就定位；看到投手出手後<strong>橫向一揮</strong>擊球，不揮棒即可選壞球。</td>
+            <td>點擊下方黃色 <code>🏏 準備就定位</code> 按鈕（或按 <code>空白鍵</code>）開始投球；出手時再點畫面或按 <code>空白鍵</code> 揮棒。</td>
+          </tr>
+          <tr>
+            <td><strong>🧢 投球模式</strong></td>
+            <td>張開手掌移動準心瞄準目標格 → <strong>✊ 握拳抓球</strong> → 用力往前／往下<strong>甩手張開</strong>投出！</td>
+            <td>按住目標格快速<strong>滑動甩球</strong>，放開瞬間即依滑動速度飆出球速。</td>
+          </tr>
+          <tr>
+            <td><strong>🔒 隱私與防卡頓</strong></td>
+            <td colspan="2">按需載入 MediaPipe Hands，純本機端運算、影像絕不上傳；已套用 50ms 節流與手機自動保活機制，關閉鏡頭或切換分頁立刻停止攝影機。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🎒 三、支援 4 種課堂點數銀行實戰道具</h2>
+      <div class="gallery">
+        <div class="g-card"><img src="./img-item-hint.webp" alt="通用提示卡" /><strong>🔍 鷹眼預測（通用提示卡）</strong><div class="price">20 點（全站通用）</div><p>打擊時提前預覽進壘落點與球種；投球時目標判定圈擴大！</p></div>
+        <div class="g-card"><img src="./img-item-slow.webp" alt="棒球子彈時間卡" /><strong>❄️ 棒球子彈時間卡</strong><div class="price">25 點（本遊戲專屬）</div><p>來球飛行時間拉長（變慢），從容選球與抓準揮棒時機（持續 3 球）！</p></div>
+        <div class="g-card"><img src="./img-item-double.webp" alt="雙倍點數卡" /><strong>⚡ 雙倍點數卡</strong><div class="price">30 點（全站通用）</div><p>本局結算獲得的銀行點數直接 <strong>×2</strong>！</p></div>
+        <div class="g-card"><img src="./img-item-life.webp" alt="九局續命加碼卡" /><strong>❤️ 九局續命加碼卡</strong><div class="price">35 點（本遊戲專屬）</div><p>三出局制減少 2 出局數、10 球制／投球制加碼 +2 球（限時制 +10 秒）！</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎵 四、音樂與音效說明</h2>
+      <ul>
+        <li>停留於設定頁時不播音樂；按下「<strong>開始比賽 ▶</strong>」才播放熱血遊戲背景音樂（<code>volume 0.35</code>），暫停、結束或回設定立即停止，讓安打／全壘打／三振／音爆音效清晰呈現。</li>
+        <li>頂部可獨立切換 <code>🎵 音樂</code> 與 <code>🔊 音效</code>，並與道具大廳共用記憶設定。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    由大墩國中 Hank 老師 設計製作｜⚾ 體感休閒分類｜
+    <a href="./index.html">返回課堂點數銀行與道具大廳</a>｜
+    <a href="./baseball-duel.html?v=20261228a">開啟《決戰好球帶：投打對決》</a>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("baseball_guide_theme") || "blue";
+    document.documentElement.dataset.theme = saved;
+    sel.value = saved;
+    sel.onchange = () => {
+      document.documentElement.dataset.theme = sel.value;
+      try { localStorage.setItem("baseball_guide_theme", sel.value); } catch {}
+    };
+  </script>
+</body>
+</html>

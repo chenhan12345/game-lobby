@@ -25,7 +25,8 @@ import {
 export const GAME_GROUPS = [
   { id: "all", label: "🌟 全部遊戲" },
   { id: "junior_science", label: "🔬 國中理化" },
-  { id: "preschool", label: "🧸 幼教" }
+  { id: "preschool", label: "🧸 幼教" },
+  { id: "sports_fun", label: "⚾ 體感休閒" }
 ];
 
 export const GAMES_CATALOG = [
@@ -83,6 +84,17 @@ export const GAMES_CATALOG = [
     url: "./bopomofo-shooter.html?v=20261227q",
     badge: "🧸 幼教・支援體感",
     accent: "#f59ec0"
+  },
+  {
+    id: "baseball_duel",
+    group: "sports_fun",
+    groupLabel: "⚾ 體感休閒",
+    name: "決戰好球帶：投打對決",
+    icon: "⚾",
+    desc: "富邦藍主場打擊實戰 BSO（看暗號／選球保送／全壘打）＋九宮格神投手甩速！支援 AI 手部體感與 4 種實戰道具！",
+    url: "./baseball-duel.html?v=20261228a",
+    badge: "⚾ 體感・投打雙模式",
+    accent: "#38bdf8"
   }
 ];
 
@@ -252,6 +264,30 @@ export const SHOP_CATALOG = [
     gameId: "bopomofo_shooter",
     type: "consumable",
     desc: "挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），開心地繼續認識注音！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：決戰好球帶：投打對決（體感休閒） ----
+  {
+    id: "baseball_slow",
+    name: "棒球子彈時間卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "baseball_duel",
+    type: "consumable",
+    desc: "投打對決中發動：來球速度減慢（持續 3 球），從容看準好壞球與揮棒時機！"
+  },
+  {
+    id: "baseball_heal",
+    name: "九局續命加碼卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "baseball_duel",
+    type: "consumable",
+    desc: "比賽緊要關頭發動：減少 2 出局數、10 球／投球制加碼 +2 球（限時制 +10 秒）！"
   },
 
   // ---- 👗 角色外觀與寵物：🐾 寵物夥伴 ----
