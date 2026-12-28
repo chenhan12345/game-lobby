@@ -828,7 +828,7 @@ import {
   addPoints,
   updateHighScore,
   renderAvatarSVG
-} from "./wallet.js?v=20261228a";
+} from "./wallet.js?v=20261228b";
 import {
   initAudio,
   playBgm,
@@ -1188,6 +1188,8 @@ const game = {
   thrownBall: null,
   swipeLastX: 0, swipeLastY: 0, swipeLastT: 0, swipePeakPower: 0,
   particles: [], floats: [], dustRings: [],
+  crowdLights: Array.from({ length: 48 }, () => ({ rx: Math.random(), ry: Math.random(), phase: Math.random() * Math.PI * 2, color: Math.random() > 0.35 ? "#38bdf8" : "#fbbf24" })),
+  autoCountdown: 0, jitterPhase: 0, jitterX: 0, jitterY: 0, lastLandingDot: null, pitchDur: 1.1, pitchT: 0, signTickPlayed: false,
   raf: 0, lastTime: 0
 };
 
@@ -1213,6 +1215,10 @@ function startGame() {
   game.particles = [];
   game.floats = [];
   game.dustRings = [];
+  game.lastLandingDot = null;
+  game.jitterPhase = 0; game.jitterX = 0; game.jitterY = 0;
+  game.pitchT = 0; game.signTimer = 0; game.windupTimer = 0;
+  game.windupCuePlayed = false; game.pitcherStep = 0;
   game.thrownBall = null;
   game.charging = false;
 
@@ -1279,36 +1285,57 @@ function getStrikeZoneRect(w, h) {
   return { x: w / 2 - zw / 2, y: h * 0.72 - zh / 2, w: zw, h: zh };
 }
 
-function enterWaitingReady(isNewPA = false) {
+function enterWaitingReady(isNewPA = false, fromTimeout = false) {
   if (isGameOverCheck()) return;
   game.batState = "WAITING_READY";
   game.isNewPA = isNewPA;
   game.readyHoldTime = 0;
+  game.signTimer = 0;
+  game.windupTimer = 0;
+  game.windupCuePlayed = false;
+  game.pitcherStep = 0;
   game.flight = null;
   game.swungThisPitch = false;
   game.autoCountdown = cfg.batPace === "auto" ? 2.5 : 0;
-  game.handStatusText = "⏸ 等待就定位";
+  game.handStatusText = fromTimeout ? "⏱️ 喊暫停" : "⏸ 等待就定位";
   const btn = document.getElementById("btn-batter-ready");
   btn.classList.add("show");
   btn.textContent = cfg.batPace === "auto"
     ? "🏏 立即就定位（或等待 2.5s 自動開投）"
     : "🏏 準備就定位（點此或按空白鍵）";
-  document.getElementById("strip-tip").textContent = isNewPA
-    ? `⚾ 第 ${game.paCount} 打席上場｜請先就打擊位置（${cam.active ? "手放預備區 0.55s" : "點下方按鈕或按空白鍵"}）`
-    : `🏏 喘息準備｜目前球數 ${game.balls}壞 ${game.strikes}好｜請就定位開始下一球`;
+  document.getElementById("strip-tip").textContent = fromTimeout
+    ? "⏱️ 喊暫停！請把手放回預備區重新鎖定"
+    : isNewPA
+      ? `⚾ 第 ${game.paCount} 打席上場｜請先就打擊位置（${cam.active ? "手放預備區 0.55s" : "點下方按鈕或按空白鍵"}）`
+      : `🏏 喘息準備｜目前球數 ${game.balls}壞 ${game.strikes}好｜請就定位開始下一球`;
   updateHUD();
 }
 
-function startSignAndWindup() {
+function startReadyLocking() {
   if (!game.running || game.batState !== "WAITING_READY") return;
-  game.batState = "SIGN_AND_WINDUP";
-  game.windupTimer = 0;
-  game.signTickPlayed = false;
-  game.lockSwingUntil = performance.now() + 400; // 前 0.4s 鎖定防誤揮
+  game.batState = "READY_LOCKING";
+  game.readyHoldTime = 0;
+  game.handStatusText = "⏳ 預備鎖定";
+}
+
+function startPitcherSign() {
+  if (!game.running) return;
+  game.batState = "PITCHER_SIGN";
+  game.signTimer = 0;
+  game.pitcherStep = 1;
+  game.lockSwingUntil = performance.now() + 350;
   document.getElementById("btn-batter-ready").classList.remove("show");
-  game.handStatusText = "👀 看暗號";
+  game.handStatusText = "✅ 預備完成";
   SFX.signTick();
   preparePitchPlan();
+}
+
+function startPitcherWindup() {
+  game.batState = "PITCHER_WINDUP";
+  game.windupTimer = 0;
+  game.windupCuePlayed = false;
+  game.pitcherStep = 2;
+  SFX.signTick();
 }
 
 function preparePitchPlan() {
@@ -1392,7 +1419,7 @@ function triggerBatSwing() {
   if (!game.running || game.paused || cfg.mode !== "batting") return;
   if (performance.now() < game.lockSwingUntil) return;
 
-  if (game.batState === "SIGN_AND_WINDUP") {
+  if (game.batState === "SIGN_AND_WINDUP" || game.batState === "PITCHER_SIGN" || game.batState === "PITCHER_WINDUP") {
     addFloat(document.getElementById("game-canvas").width / 2, 120, "⚠️ 太早揮了！等出手！", "#fde047");
     return;
   }
@@ -1748,9 +1775,11 @@ function updateBatting(dt, w, h) {
   const pace = PACE_CONFIG[cfg.batPace] || PACE_CONFIG.standard;
 
   if (game.batState === "WAITING_READY") {
-    // 絕不自動投球！無限期等待打擊手進入預備區
     if (cam.active && inReadyZone) {
       startReadyLocking();
+    } else if (cfg.batPace === "auto") {
+      game.autoCountdown = Math.max(0, game.autoCountdown - dt);
+      if (game.autoCountdown <= 0) startReadyLocking();
     } else if (game.timeoutMsgTimer <= 0) {
       game.handStatusText = cam.hasHand ? "✋ 移動中" : "✋ 等待就定位";
     }
