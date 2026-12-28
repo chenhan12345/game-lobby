@@ -1361,6 +1361,17 @@ function updatePreGameTester(now, hasHand) {
   }
 
   if (!hasHand) {
+    // 測試儀高速下揮掉手保底（只有在明顯朝下加速時才觸發）
+    if (t.pStage === "PULLED" && now - t.pPulledAt >= 180 && ((t.pPeakDownVy || 0) >= 0.85 || (cam.ny >= 0.36 && cam.rawVy >= 0.45))) {
+      t.pKmh = Math.round(132 + Math.min(1, Math.max(0.65, t.pPeakDownVy || cam.rawVy) / 2.0) * 30);
+      t.pStage = "THROWN";
+      t.pResetAt = now + 1800;
+      SFX.batCrack();
+      elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
+      elP.className = "test-pill ok"; vP.textContent = "🙋 舉高蓄力完成";
+      elT.className = "test-pill blue"; vT.textContent = `🚀 投出成功！${t.pKmh} km/h`;
+      return;
+    }
     t.pStage = "AIM"; t.pHold = 0;
     elL.className = "test-pill"; vL.textContent = "停穩 0.9 秒";
     elP.className = "test-pill"; vP.textContent = "等待鎖定";
@@ -1394,6 +1405,7 @@ function updatePreGameTester(now, hasHand) {
     if (cam.ny <= 0.42 || (t.pLockY - cam.ny) >= 0.20) {
       t.pStage = "PULLED";
       t.pPulledAt = now;
+      t.pPeakDownVy = 0;
       cam.flickHistory = [];
       cam.pushForwardSpeed = 0;
       SFX.readyChime();
@@ -1405,10 +1417,11 @@ function updatePreGameTester(now, hasHand) {
       elT.className = "test-pill"; vT.textContent = "準備用力往下揮！";
       return;
     }
+    t.pPeakDownVy = Math.max(t.pPeakDownVy || 0, Math.max(0, cam.rawVy));
     elT.className = "test-pill blue"; vT.textContent = `往下揮過 64%（目前 ${Math.round(cam.ny * 100)}%）`;
-    const crossedDown = cam.ny >= 0.64 && cam.rawVy >= 0.25;
+    const crossedDown = cam.ny >= 0.64 && cam.rawVy >= 0.15;
     if (crossedDown) {
-      t.pKmh = Math.round(118 + Math.min(1, Math.max(0.25, cam.rawVy) / 2.2) * 42);
+      t.pKmh = Math.round(118 + Math.min(1, Math.max(0.25, t.pPeakDownVy) / 2.0) * 42);
       t.pStage = "THROWN";
       t.pResetAt = now + 1800;
       SFX.batCrack();
@@ -1487,7 +1500,7 @@ const game = {
   gridBoards: [], completedLines: new Set(), targetCell: 4, targetMoveTimer: 0,
   windX: 0, windY: 0,
   charging: false, flickPower: 0, fistHoldTime: 0, fistLockNeed: 0.45,
-  pitchPulledBack: false, pulledAt: 0, pullbackTimer: 0, aimAnchorX: 0.5, aimAnchorY: 0.5,
+  pitchPulledBack: false, pulledAt: 0, peakDownVy: 0, pullbackTimer: 0, aimAnchorX: 0.5, aimAnchorY: 0.5,
   aimX: 0.5, aimY: 0.5, lockedAimX: 0.5, lockedAimY: 0.5,
   thrownBall: null,
   swipeLastX: 0, swipeLastY: 0, swipeLastT: 0, swipePeakPower: 0,
@@ -2350,11 +2363,13 @@ function updatePitching(dt, w, h) {
       }
     } else {
       game.pullbackTimer += dt;
-      // 純可視跨線判定（移除黑箱出框自動投出，絕不莫名亂丟！）
+      // 純可視跨線判定＋方向鎖定高速下揮失焦保底（絕不亂丟，甩太快也 100% 投出！）
       if (!game.pitchPulledBack) {
         if (cam.hasHand && (cam.ny <= 0.42 || (cam.lockY - cam.ny) >= 0.20)) {
           game.pitchPulledBack = true;
           game.pulledAt = performance.now();
+          game.peakDownVy = 0;
+          cam.pullStartY = cam.ny;
           cam.flickHistory = [];
           cam.pushForwardSpeed = 0;
           SFX.readyChime();
@@ -2362,14 +2377,23 @@ function updatePitching(dt, w, h) {
         }
       } else {
         const nowMs = performance.now();
-        if (nowMs - game.pulledAt >= 180 && cam.hasHand) {
-          const crossedDown = cam.ny >= 0.64 && (cam.rawVy >= 0.25 || cam.vy >= 0.25);
-          if (crossedDown) {
-            const pwr = Math.min(1, Math.max(0.35, Math.max(cam.rawVy, cam.vy) / 2.2));
+        if (nowMs - game.pulledAt >= 180) {
+          if (cam.hasHand) {
+            const curDown = Math.max(0, cam.rawVy, cam.vy);
+            if (curDown > game.peakDownVy) game.peakDownVy = curDown;
+            const crossedDown = cam.ny >= 0.64 && (cam.rawVy >= 0.15 || cam.vy >= 0.15 || (cam.ny - cam.pullStartY) >= 0.22);
+            if (crossedDown) {
+              const pwr = Math.min(1, Math.max(0.38, game.peakDownVy / 2.0));
+              releasePitch(pwr);
+              return;
+            }
+            game.flickPower = Math.min(1, Math.max(game.flickPower * 0.90, curDown / 2.0));
+          } else if (cam.lostAt > 0 && (nowMs - cam.lostAt >= 60) && (game.peakDownVy >= 0.85 || (cam.ny >= 0.36 && cam.rawVy >= 0.45))) {
+            // 高速下揮動態模糊掉手：確認剛才確實朝下高速飆出才觸發！
+            const pwr = Math.min(1, Math.max(0.68, (game.peakDownVy || cam.rawVy) / 2.0));
             releasePitch(pwr);
             return;
           }
-          game.flickPower = Math.min(1, Math.max(game.flickPower * 0.90, Math.max(0, cam.rawVy) / 2.2));
         }
       }
 
@@ -3131,40 +3155,61 @@ function drawPitchingScene(ctx, w, h) {
   ctx.fillText(stageTxt, w / 2, pillY + 15);
   ctx.restore();
 
-  // 放大版醒目風向儀（藍=無風／黃=強風／紅=烈風）＋九宮格內流動風線！
+  // 超高對比風向看板（實底黃/紅＋粗大字）＋九宮格邊緣閃動大箭頭＋粗風線箭頭！
   ctx.save();
   const wx = game.windX || 0, wy = game.windY || 0;
   const wMag = Math.hypot(wx, wy);
-  const arrowStr = wMag < 0.03 ? "" : `${wx > 0.12 ? "➡" : wx < -0.12 ? "⬅" : ""}${wy < -0.12 ? "⬆" : wy > 0.12 ? "⬇" : ""} `;
-  const wLabel = wMag < 0.03 ? "無風 0 m/s" : `${arrowStr}風偏 ${Math.round(wMag * 12)} m/s`;
-  const windColor = wMag < 0.03 ? "#bae6fd" : (wMag >= 0.72 ? "#fca5a5" : "#fde047");
-  const windBorder = wMag < 0.03 ? "#38bdf8" : (wMag >= 0.72 ? "#ef4444" : "#fbbf24");
-  const windBg = wMag < 0.03 ? "rgba(3,16,36,0.9)" : (wMag >= 0.72 ? "rgba(127,29,29,0.88)" : "rgba(113,63,18,0.88)");
-  const windXPos = w >= 720 ? w - 114 : w / 2;
-  const windYPos = w >= 720 ? 28 : Math.min(h - 26, g.y + g.size + 26);
-  ctx.fillStyle = windBg; ctx.strokeStyle = windBorder; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(windXPos - 100, windYPos - 22, 200, 44, 22); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = windColor;
-  ctx.font = "900 15px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(`🌬️ ${wLabel}`, windXPos, windYPos);
+  const tSec = performance.now() * 0.001;
+  const dirLabel = wMag < 0.03 ? "無風" : `${wx > 0.12 ? "➡ 吹右" : wx < -0.12 ? "⬅ 吹左" : ""}${wy < -0.12 ? " ⬆ 吹上" : wy > 0.12 ? " ⬇ 吹下" : ""}`;
+  const strengthLabel = wMag < 0.03 ? "0.0 格" : (wMag >= 0.72 ? `烈風 ${wMag.toFixed(1)} 格` : `強風 ${wMag.toFixed(1)} 格`);
+  const windBg = wMag < 0.03 ? "rgba(3,16,36,0.92)" : (wMag >= 0.72 ? "#ef4444" : "#facc15");
+  const windTxt = wMag < 0.03 ? "#bae6fd" : (wMag >= 0.72 ? "#ffffff" : "#0b1120");
+  const windBorder = wMag < 0.03 ? "#38bdf8" : (wMag >= 0.72 ? "#fecaca" : "#fef08a");
+  const windXPos = w >= 740 ? w - 122 : w / 2;
+  const windYPos = w >= 740 ? 30 : Math.min(h - 26, g.y + g.size + 26);
+  ctx.fillStyle = windBg; ctx.strokeStyle = windBorder; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(windXPos - 110, windYPos - 23, 220, 46, 23); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = windTxt;
+  ctx.font = "900 15.5px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(`🌬️ ${dirLabel}｜${strengthLabel}`, windXPos, windYPos);
   ctx.restore();
 
-  // 九宮格上流動白色風線（強風更明顯）
+  // 九宮格兩側超大閃動粗箭頭（餘光一眼就懂風往哪吹！）
   if (wMag >= 0.05) {
+    const pulseA = 0.55 + 0.45 * Math.sin(tSec * 7);
+    ctx.save();
+    ctx.globalAlpha = pulseA;
+    ctx.fillStyle = wMag >= 0.72 ? "#f87171" : "#facc15";
+    ctx.font = "900 32px 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (Math.abs(wx) > 0.12) {
+      const gx = wx > 0 ? Math.min(w - 28, g.x + g.size + 30) : Math.max(28, g.x - 30);
+      const sym = wx > 0 ? "»" : "«";
+      ctx.fillText(sym, gx, g.y + g.size * 0.3);
+      ctx.fillText(sym, gx, g.y + g.size * 0.5);
+      ctx.fillText(sym, gx, g.y + g.size * 0.7);
+    }
+    ctx.restore();
+
+    // 加粗高對比流動風線（含箭頭尖端）
     ctx.save();
     ctx.beginPath(); ctx.roundRect(g.x, g.y, g.size, g.size, 14); ctx.clip();
-    const tSec = performance.now() * 0.001;
     const vx = wx / wMag, vy = wy / wMag;
-    ctx.strokeStyle = wMag >= 0.72 ? "rgba(254,202,202,0.42)" : "rgba(254,240,138,0.34)";
-    ctx.lineWidth = wMag >= 0.72 ? 2.5 : 1.8;
+    const perpX = -vy, perpY = vx;
+    ctx.strokeStyle = wMag >= 0.72 ? "rgba(254,202,202,0.72)" : "rgba(254,240,138,0.68)";
+    ctx.lineWidth = wMag >= 0.72 ? 4.2 : 3.2;
     ctx.lineCap = "round";
     for (let k = 0; k < 6; k++) {
-      const phase = ((tSec * (0.9 + wMag * 0.8) + k * 0.37) % 1);
-      const sx = g.x + ((k * 0.21 + phase * wx * 0.7 + 10) % 1) * g.size;
-      const sy = g.y + ((k * 0.17 + phase * wy * 0.7 + 10) % 1) * g.size;
+      const phase = ((tSec * (1.05 + wMag * 0.9) + k * 0.37) % 1);
+      const sx = g.x + ((k * 0.21 + phase * wx * 0.8 + 10) % 1) * g.size;
+      const sy = g.y + ((k * 0.17 + phase * wy * 0.8 + 10) % 1) * g.size;
+      const ex = sx + vx * 28, ey = sy + vy * 28;
       ctx.beginPath();
-      ctx.moveTo(sx - vx * 18, sy - vy * 18);
-      ctx.lineTo(sx + vx * 22, sy + vy * 22);
+      ctx.moveTo(sx - vx * 20, sy - vy * 20);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(ex - vx * 9 + perpX * 6, ey - vy * 9 + perpY * 6);
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - vx * 9 - perpX * 6, ey - vy * 9 - perpY * 6);
       ctx.stroke();
     }
     ctx.restore();
