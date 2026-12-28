@@ -690,7 +690,7 @@
     <div id="setup-pitching" style="display:none;">
       <div class="section-title">🧢 投球模式：九宮格神投手（用力甩手＝球速飆高）</div>
       <div class="mode-desc-box">
-        <strong>🔥 零握拳自然投球與真實控球：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！<strong>純 AI 鏡頭體感限定</strong>：張開手掌停住瞄準（0.45 秒／移動靶 0.28 秒鎖定）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出</strong>！148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
+        <strong>🔥 零握拳自然投球與真實控球：</strong>每球指定 <strong>1 個發光目標格（含 🎯 黃金紅心 +250）</strong>！<strong>純 AI 鏡頭體感限定</strong>：張開手掌停住瞄準（0.90 秒／移動靶 0.55 秒鎖定）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出</strong>！148+ km/h 觸發<strong>富邦藍焰火球音爆</strong>！
       </div>
 
       <div class="setting-group">
@@ -720,7 +720,7 @@
       <div class="cam-desc" id="cam-mode-desc">
         <strong>📷 純 AI 鏡頭體感限定：</strong>本遊戲<strong>必須開啟鏡頭</strong>才能開始（不支援滑鼠／觸控／鍵盤代打）。<br />
         • <strong>打擊：</strong>手掌放進側邊「預備區」停留 <strong>0.55 秒</strong> 就定位；投手出手後<strong>橫向揮棒</strong>擊球。<br />
-        • <strong>投球（免握拳）：</strong>張開手掌停在目標格鎖定（0.45 秒／移動靶 0.28 秒）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出！</strong>
+        • <strong>投球（免握拳）：</strong>張開手掌停在目標格鎖定（0.90 秒／移動靶 0.55 秒）→ <strong>手往後拉蓄力</strong> → <strong>往前甩手丟出！</strong>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         <button class="btn btn-royal" id="btn-cam-toggle">📷 開啟／測試鏡頭</button>
@@ -981,6 +981,8 @@ const cam = {
   smoothX: 0.5, smoothY: 0.5,
   prevSmoothX: 0.5, prevSmoothY: 0.5,
   vx: 0, vy: 0,
+  rawVx: 0, rawVy: 0,
+  prevNx: 0.5, prevNy: 0.5, lastRawT: 0,
   isFist: false,
   palmSize: 0.15,
   lockPalmSize: 0.15,
@@ -1145,7 +1147,13 @@ function onHandResults(res) {
     }
     cam.smoothX = cam.nx; cam.smoothY = cam.ny;
     cam.prevSmoothX = cam.nx; cam.prevSmoothY = cam.ny;
+    cam.prevNx = cam.nx; cam.prevNy = cam.ny; cam.lastRawT = now;
+    cam.rawVx = 0; cam.rawVy = 0;
   } else {
+    const rawDtSec = Math.max(0.016, (now - (cam.lastRawT || now)) / 1000);
+    cam.rawVx = (newNx - cam.prevNx) / rawDtSec;
+    cam.rawVy = (newNy - cam.prevNy) / rawDtSec;
+    cam.prevNx = newNx; cam.prevNy = newNy; cam.lastRawT = now;
     cam.nx = newNx; cam.ny = newNy; cam.palmSize = palmSize;
   }
 
@@ -1965,9 +1973,14 @@ function updateBatting(dt, w, h) {
   } else if (game.batState === "PITCH_FLIGHT") {
     game.pitchT += dt / game.pitchDur;
     if (cam.active && cam.hasHand && !game.swungThisPitch && performance.now() >= game.lockSwingUntil) {
-      const correctDir = cfg.batHand === "right" ? cam.vx < -1.45 : cam.vx > 1.45;
-      const pastTrigger = cfg.batHand === "right" ? cam.smoothX < 0.68 : cam.smoothX > 0.32;
-      if (correctDir && pastTrigger) { triggerBatSwing(); return; }
+      // 使用原始瞬時速度避免平滑壓縮與手機掉幀漏判，並放寬方向與斜揮容錯
+      const vx = Math.abs(cam.rawVx) > Math.abs(cam.vx) ? cam.rawVx : cam.vx;
+      const vy = Math.abs(cam.rawVy) > Math.abs(cam.vy) ? cam.rawVy : cam.vy;
+      const totalSpd = Math.hypot(vx, vy);
+      const correctDir = cfg.batHand === "right" ? vx < -0.85 : vx > 0.85;
+      const movedOut = cfg.batHand === "right" ? cam.smoothX < 0.78 : cam.smoothX > 0.22;
+      const strongAnySweep = Math.abs(vx) >= 1.35 || totalSpd >= 1.55;
+      if ((correctDir && movedOut) || strongAnySweep) { triggerBatSwing(); return; }
     }
     if (game.pitchT >= 1.05 && !game.swungThisPitch) {
       // 不揮棒＝選球交給主審判定！
@@ -2034,18 +2047,21 @@ function updatePitching(dt, w, h) {
   }
   if (cam.active && cam.hasHand && !game.thrownBall) {
     game.aimX = cam.smoothX; game.aimY = cam.smoothY;
-    const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.28 : 0.45;
+    const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.55 : 0.90;
     game.fistLockNeed = lockNeed;
 
     if (!game.charging) {
-      // 階段 ① 零握拳瞄準：張開手掌穩住停在目標上（位移 < 0.045）即可自動鎖定座標
+      // 階段 ① 零握拳瞄準：必須在「九宮格內」且真的停穩（位移 <= 0.028）才開始倒數鎖定！
+      const g = getGridRect(w, h);
+      const ax = game.aimX * w, ay = game.aimY * h;
+      const inGrid = ax >= g.x && ax <= g.x + g.size && ay >= g.y && ay <= g.y + g.size;
       const moveFromAnchor = Math.hypot(game.aimX - game.aimAnchorX, game.aimY - game.aimAnchorY);
-      if (moveFromAnchor <= 0.048) {
+      if (inGrid && moveFromAnchor <= 0.028) {
         game.fistHoldTime = Math.min(lockNeed, game.fistHoldTime + dt);
       } else {
         game.aimAnchorX = game.aimX;
         game.aimAnchorY = game.aimY;
-        game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.2);
+        game.fistHoldTime = inGrid ? Math.max(0, game.fistHoldTime - dt * 2.8) : 0;
       }
       game.flickPower = 0;
       if (game.fistHoldTime >= lockNeed) {
@@ -2789,10 +2805,20 @@ function drawPitchingScene(ctx, w, h) {
   ctx.fillText(`🌬️ ${wArrow}`, w / 2, Math.max(22, g.y - 24));
   ctx.restore();
 
+  const hoverX = (game.charging ? game.lockedAimX : cam.smoothX) * w;
+  const hoverY = (game.charging ? game.lockedAimY : cam.smoothY) * h;
+  let hoverCell = -1;
+  if (cam.active && cam.hasHand && !game.thrownBall && hoverX >= g.x && hoverX < g.x + g.size && hoverY >= g.y && hoverY < g.y + g.size) {
+    const hc = Math.min(2, Math.max(0, Math.floor((hoverX - g.x) / g.cell)));
+    const hr = Math.min(2, Math.max(0, Math.floor((hoverY - g.y) / g.cell)));
+    hoverCell = hr * 3 + hc;
+  }
+
   for (let i = 0; i < 9; i++) {
     const col = i % 3, row = Math.floor(i / 3);
     const x = g.x + col * g.cell + 4, y = g.y + row * g.cell + 4, s = g.cell - 8;
     const b = game.gridBoards[i], isTarget = i === game.targetCell && !b.broken;
+    const isHover = i === hoverCell;
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 14);
     if (b.broken) {
       ctx.fillStyle = "rgba(16,185,129,0.35)"; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
@@ -2808,6 +2834,11 @@ function drawPitchingScene(ctx, w, h) {
       ctx.fillStyle = "rgba(9,34,68,0.68)"; ctx.strokeStyle = "#1f589e"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(186,230,253,0.75)"; ctx.font = "800 24px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(String(i + 1), x + s / 2, y + s / 2 + 1);
+    }
+    if (isHover) {
+      ctx.strokeStyle = game.charging ? "#fde047" : "#38bdf8";
+      ctx.lineWidth = game.charging ? 4.5 : 3.5;
+      ctx.beginPath(); ctx.roundRect(x + 2, y + 2, s - 4, s - 4, 12); ctx.stroke();
     }
     ctx.restore();
   }
