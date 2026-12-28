@@ -1218,7 +1218,9 @@ function onHandResults(res) {
       }
     }
   }
-  const newNx = 1 - lm[9].x;
+  // 左右邊緣延伸映射：把鏡頭舒服可達的 0.14~0.86 映射至畫面完整 0~1，左打/右打輕鬆碰到預備區！
+  const rawMirrorX = 1 - lm[9].x;
+  const newNx = Math.max(0, Math.min(1, (rawMirrorX - 0.14) / 0.72));
   const newNy = lm[9].y;
   const palmSize = Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y) || 0.1;
 
@@ -1609,9 +1611,9 @@ window.addEventListener("resize", () => { if (game.running) resizeCanvas(); });
 
 /* ---------- 打擊 BSO 與實戰狀態流轉 ---------- */
 function getReadyZoneRect(w, h) {
-  const zw = Math.min(118, w * 0.24);
-  const zh = h * 0.42;
-  const zy = h * 0.46;
+  const zw = Math.min(190, w * 0.28);
+  const zh = h * 0.46;
+  const zy = h * 0.42;
   const zx = cfg.batHand === "right" ? w - zw - 12 : 12;
   return { x: zx, y: zy, w: zw, h: zh };
 }
