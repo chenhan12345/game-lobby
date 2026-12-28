@@ -739,8 +739,8 @@
         <div class="chip-row" id="bat-diff-chips">
           <div class="chip" data-val="1">Lv.1 🐢 新手暖身（115 km/h・純直球）</div>
           <div class="chip selected" data-val="2">Lv.2 ⚾ 標準實戰（132 km/h・直球＋滑球）</div>
-          <div class="chip" data-val="3">Lv.3 🔥 職棒王牌（148 km/h・直／滑／曲／變速）</div>
-          <div class="chip" data-val="4">Lv.4 ⚡ 地獄終結者（160 km/h 火球＋指叉／大曲球）</div>
+          <div class="chip" data-val="3">Lv.3 🔥 職棒王牌（148 km/h・無落點提示）</div>
+          <div class="chip" data-val="4">Lv.4 ⚡ 地獄終結者（160 km/h・無落點提示）</div>
         </div>
       </div>
     </div>
@@ -1187,8 +1187,8 @@ function onHandResults(res) {
   const hands = rawHands.filter(h => Math.hypot(h[9].x - h[0].x, h[9].y - h[0].y) >= 0.08);
   if (hands.length === 0) {
     if (!cam.lostAt) cam.lostAt = now;
-    // 200ms 動態模糊掉手寬容視窗：快速揮棒 1~2 幀失焦不歸零速度與位置！
-    if (now - cam.lostAt < 200 && cam.hasHand) {
+    // 320ms 動態模糊掉手寬容視窗：高速揮棒／快速投出 1~3 幀失焦不歸零速度與位置！
+    if (now - cam.lostAt < 320 && cam.hasHand) {
       dot.style.display = "none";
       return;
     }
@@ -1198,7 +1198,7 @@ function onHandResults(res) {
     if (!game.running) updatePreGameTester(now, false);
     return;
   }
-  const wasBriefBlur = cam.lostAt > 0 && (now - cam.lostAt < 200) && cam.hasHand;
+  const wasBriefBlur = cam.lostAt > 0 && (now - cam.lostAt < 320) && cam.hasHand;
   cam.lostAt = 0;
   // 鎖定主要追蹤手：已有手時選距離上一幀最近者（防止另一隻手搶追蹤）；初抓選離鏡頭最近且最大者
   let lm = hands[0];
@@ -1359,6 +1359,17 @@ function updatePreGameTester(now, hasHand) {
   }
 
   if (!hasHand) {
+    // 蓄力完成後快速揮手出框也視為成功投出！
+    if (t.pStage === "PULLED" && now - t.pPulledAt >= 250) {
+      t.pKmh = Math.round(125 + Math.min(1, Math.max(cam.pushForwardSpeed, 0.5) / 2.2) * 35);
+      t.pStage = "THROWN";
+      t.pResetAt = now + 1800;
+      SFX.batCrack();
+      elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
+      elP.className = "test-pill ok"; vP.textContent = "🏹 蓄力成功";
+      elT.className = "test-pill blue"; vT.textContent = `🚀 投出成功！${t.pKmh} km/h`;
+      return;
+    }
     t.pStage = "AIM"; t.pHold = 0;
     elL.className = "test-pill"; vL.textContent = "停穩 0.9 秒";
     elP.className = "test-pill"; vP.textContent = "等待鎖定";
@@ -1397,6 +1408,7 @@ function updatePreGameTester(now, hasHand) {
       t.pStage = "PULLED";
       t.pPulledAt = now;
       t.pPullMinSize = cam.palmSize;
+      t.pPullStartY = cam.ny;
       cam.flickHistory = [];
       cam.pushForwardSpeed = 0;
       SFX.readyChime();
@@ -1405,16 +1417,18 @@ function updatePreGameTester(now, hasHand) {
     elL.className = "test-pill amber"; vL.textContent = "🔒 已鎖定";
     elP.className = "test-pill ok"; vP.textContent = "🏹 蓄力成功！";
     if (cam.palmSize < t.pPullMinSize) t.pPullMinSize = cam.palmSize;
-    if (now - t.pPulledAt < 280) {
+    if (cam.ny < (t.pPullStartY ?? cam.ny)) t.pPullStartY = cam.ny;
+    if (now - t.pPulledAt < 250) {
       elT.className = "test-pill"; vT.textContent = "🏹 蓄力成功！準備往前甩…";
       return;
     }
     elT.className = "test-pill blue"; vT.textContent = "往前推／下甩投出！";
-    const pushedForward = cam.palmSize > t.pPullMinSize * 1.18 && cam.pushForwardSpeed >= 0.90;
-    const fastDownSwing = cam.rawVy > 1.35;
-    const sideSnapBack = Math.abs(cam.nx - t.pLockX) < 0.08 && Math.abs(cam.rawVx) > 1.25;
-    if (pushedForward || fastDownSwing || sideSnapBack) {
-      t.pKmh = Math.round(115 + Math.min(1, Math.max(cam.pushForwardSpeed, Math.abs(cam.rawVy), Math.abs(cam.rawVx)) / 2.4) * 40);
+    const pushedForward = cam.palmSize > t.pPullMinSize * 1.09;
+    const downThrow = cam.rawVy > 0.58 || (cam.ny - (t.pPullStartY ?? cam.ny)) > 0.12;
+    const sideSnap = Math.abs(cam.rawVx) > 0.65;
+    const blurOut = !hasHand && cam.lostAt > 0 && (now - cam.lostAt >= 120);
+    if (pushedForward || downThrow || sideSnap || blurOut) {
+      t.pKmh = Math.round(115 + Math.min(1, Math.max(cam.pushForwardSpeed, Math.abs(cam.rawVy), Math.abs(cam.rawVx), 0.45) / 2.2) * 40);
       t.pStage = "THROWN";
       t.pResetAt = now + 1800;
       SFX.batCrack();
@@ -2231,17 +2245,26 @@ function updateBatting(dt, w, h) {
     }
   } else if (game.batState === "PITCH_FLIGHT") {
     game.pitchT += dt / game.pitchDur;
-    if (cam.active && cam.hasHand && !game.swungThisPitch && performance.now() >= game.lockSwingUntil) {
-      // 雙軌防漏揮：原始瞬時速度 + 從起點橫跨 18% 跨距（動態模糊掉幀也 100% 必揮棒！）
+    if (cam.active && !game.swungThisPitch && performance.now() >= game.lockSwingUntil) {
+      const nowMs = performance.now();
       const vx = Math.abs(cam.rawVx) > Math.abs(cam.vx) ? cam.rawVx : cam.vx;
       const vy = Math.abs(cam.rawVy) > Math.abs(cam.vy) ? cam.rawVy : cam.vy;
       const totalSpd = Math.hypot(vx, vy);
       const swingSpan = cfg.batHand === "right" ? (game.pitchStartHandX - cam.nx) : (cam.nx - game.pitchStartHandX);
-      const correctDir = cfg.batHand === "right" ? vx < -0.75 : vx > 0.75;
-      const movedOut = cfg.batHand === "right" ? cam.smoothX < 0.80 : cam.smoothX > 0.20;
-      const strongAnySweep = Math.abs(vx) >= 1.25 || totalSpd >= 1.45;
-      const spanTriggered = swingSpan >= 0.18;
-      if ((correctDir && movedOut) || strongAnySweep || spanTriggered) { triggerBatSwing(); return; }
+      if (cam.hasHand) {
+        // 雙軌防漏揮：原始瞬時速度 + 從起點橫跨 18% 跨距（動態模糊掉幀也 100% 必揮棒！）
+        const correctDir = cfg.batHand === "right" ? vx < -0.75 : vx > 0.75;
+        const movedOut = cfg.batHand === "right" ? cam.smoothX < 0.80 : cam.smoothX > 0.20;
+        const strongAnySweep = Math.abs(vx) >= 1.25 || totalSpd >= 1.45;
+        const spanTriggered = swingSpan >= 0.18;
+        if ((correctDir && movedOut) || strongAnySweep || spanTriggered) { triggerBatSwing(); return; }
+      }
+      // 超高速揮棒失焦保底：已朝好球帶啟動且因甩太快掉手 >= 80ms 立刻觸發揮棒！
+      const correctDirSoft = cfg.batHand === "right" ? vx < -0.35 : vx > 0.35;
+      if (cam.lostAt > 0 && (nowMs - cam.lostAt >= 80) && (correctDirSoft || swingSpan >= 0.06)) {
+        triggerBatSwing();
+        return;
+      }
     }
     if (game.pitchT >= 1.05 && !game.swungThisPitch) {
       // 不揮棒＝選球交給主審判定！
@@ -2306,70 +2329,88 @@ function updatePitching(dt, w, h) {
     game.targetMoveTimer -= dt;
     if (game.targetMoveTimer <= 0) pickNextTargetCell();
   }
-  if (cam.active && cam.hasHand && !game.thrownBall) {
-    game.aimX = cam.smoothX; game.aimY = cam.smoothY;
+  if (cam.active && !game.thrownBall) {
+    if (cam.hasHand) {
+      game.aimX = cam.smoothX; game.aimY = cam.smoothY;
+    }
     const lockNeed = (cfg.pitDiff === 3 || game.pitRush) ? 0.55 : 0.90;
     game.fistLockNeed = lockNeed;
 
     if (!game.charging) {
-      // 階段 ① 零握拳瞄準：必須在「九宮格內」且真的停穩（位移 <= 0.028）才開始倒數鎖定！
-      const g = getGridRect(w, h);
-      const ax = game.aimX * w, ay = game.aimY * h;
-      const inGrid = ax >= g.x && ax <= g.x + g.size && ay >= g.y && ay <= g.y + g.size;
-      const moveFromAnchor = Math.hypot(game.aimX - game.aimAnchorX, game.aimY - game.aimAnchorY);
-      if (inGrid && moveFromAnchor <= 0.028) {
-        game.fistHoldTime = Math.min(lockNeed, game.fistHoldTime + dt);
+      if (cam.hasHand) {
+        // 階段 ① 零握拳瞄準：必須在「九宮格內」且真的停穩（位移 <= 0.028）才開始倒數鎖定！
+        const g = getGridRect(w, h);
+        const ax = game.aimX * w, ay = game.aimY * h;
+        const inGrid = ax >= g.x && ax <= g.x + g.size && ay >= g.y && ay <= g.y + g.size;
+        const moveFromAnchor = Math.hypot(game.aimX - game.aimAnchorX, game.aimY - game.aimAnchorY);
+        if (inGrid && moveFromAnchor <= 0.028) {
+          game.fistHoldTime = Math.min(lockNeed, game.fistHoldTime + dt);
+        } else {
+          game.aimAnchorX = game.aimX;
+          game.aimAnchorY = game.aimY;
+          game.fistHoldTime = inGrid ? Math.max(0, game.fistHoldTime - dt * 2.8) : 0;
+        }
+        game.flickPower = 0;
+        if (game.fistHoldTime >= lockNeed) {
+          game.charging = true;
+          game.pitchPulledBack = false;
+          game.pullbackTimer = 0; game.pulledAt = 0;
+          game.lockedAimX = game.aimX;
+          game.lockedAimY = game.aimY;
+          cam.lockPalmSize = cam.palmSize;
+          cam.lockX = cam.nx;
+          cam.lockY = cam.ny;
+          cam.pullMinSize = cam.palmSize;
+          cam.pullStartY = cam.ny;
+          game.flickPower = 0.25;
+          SFX.signTick();
+        }
       } else {
-        game.aimAnchorX = game.aimX;
-        game.aimAnchorY = game.aimY;
-        game.fistHoldTime = inGrid ? Math.max(0, game.fistHoldTime - dt * 2.8) : 0;
-      }
-      game.flickPower = 0;
-      if (game.fistHoldTime >= lockNeed) {
-        game.charging = true;
-        game.pitchPulledBack = false;
-        game.pullbackTimer = 0; game.pulledAt = 0;
-        game.lockedAimX = game.aimX;
-        game.lockedAimY = game.aimY;
-        cam.lockPalmSize = cam.palmSize;
-        cam.lockX = cam.nx;
-        cam.lockY = cam.ny;
-        cam.pullMinSize = cam.palmSize;
-        cam.pullStartY = cam.ny;
-        game.flickPower = 0.25;
-        SFX.signTick();
+        game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.0);
       }
     } else {
       game.pullbackTimer += dt;
-      // 嚴格分離「蓄力」與「投出」：280ms 穩定鎖定期＋清空殘留速度，絕不往後拉瞬間誤丟！
+      // 嚴格分離「蓄力」與「投出」：250ms 穩定鎖定期＋清空殘留速度，絕不往後拉瞬間誤丟！
       if (!game.pitchPulledBack) {
-        if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
-        if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
-        const pulledFar = cam.palmSize < cam.lockPalmSize * 0.91;
-        const raisedHigh = cam.ny < cam.lockY - 0.065;
-        const pulledSide = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) > 0.14;
-        if (pulledFar || raisedHigh || pulledSide) {
-          game.pitchPulledBack = true;
-          game.pulledAt = performance.now();
-          cam.pullMinSize = cam.palmSize;
-          cam.flickHistory = [];
-          cam.pushForwardSpeed = 0;
-          SFX.readyChime();
-          addFloat(w / 2, Math.max(58, getGridRect(w, h).y - 10), "🏹 蓄力完成！往前甩出！", "#6ee7b7");
+        if (cam.hasHand) {
+          if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
+          if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
+          const pulledFar = cam.palmSize < cam.lockPalmSize * 0.91;
+          const raisedHigh = cam.ny < cam.lockY - 0.065;
+          const pulledSide = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) > 0.14;
+          if (pulledFar || raisedHigh || pulledSide) {
+            game.pitchPulledBack = true;
+            game.pulledAt = performance.now();
+            cam.pullMinSize = cam.palmSize;
+            cam.pullStartY = cam.ny;
+            cam.flickHistory = [];
+            cam.pushForwardSpeed = 0;
+            SFX.readyChime();
+            addFloat(w / 2, Math.max(58, getGridRect(w, h).y - 10), "🏹 蓄力完成！往前甩出！", "#6ee7b7");
+          }
         }
       } else {
-        // 階段 ③ 只有「往後拉蓄力並穩定 280ms」後，偵測到真正往前加速／下甩／回甩才放球！
-        if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
-        if (performance.now() - game.pulledAt >= 280) {
-          const pushedForward = cam.palmSize > cam.pullMinSize * 1.18 && cam.pushForwardSpeed >= 0.90;
-          const fastDownSwing = cam.rawVy > 1.35 || cam.vy > 1.35;
-          const sideSnapBack = Math.abs(cam.nx - (cam.lockX ?? game.lockedAimX)) < 0.08 && Math.abs(cam.rawVx) > 1.25;
-          if (pushedForward || fastDownSwing || sideSnapBack) {
-            const pwr = Math.min(1, Math.max(0.38, cam.pushForwardSpeed / 2.4, Math.abs(cam.rawVy) / 2.2, Math.abs(cam.vy) / 2.2));
-            releasePitch(pwr);
+        // 階段 ③ 蓄力穩定 250ms 後：放寬前推／下甩／側拉回甩＋揮出鏡頭外保底，確保球一定投得出！
+        if (cam.hasHand) {
+          if (cam.palmSize < cam.pullMinSize) cam.pullMinSize = cam.palmSize;
+          if (cam.ny < cam.pullStartY) cam.pullStartY = cam.ny;
+        }
+        const nowMs = performance.now();
+        if (nowMs - game.pulledAt >= 250) {
+          if (cam.hasHand) {
+            const pushedForward = cam.palmSize > cam.pullMinSize * 1.09;
+            const downThrow = cam.rawVy > 0.58 || cam.vy > 0.58 || (cam.ny - cam.pullStartY) > 0.12;
+            const sideSnap = Math.abs(cam.rawVx) > 0.65 || Math.abs(cam.vx) > 0.65;
+            if (pushedForward || downThrow || sideSnap) {
+              const pwr = Math.min(1, Math.max(0.42, cam.pushForwardSpeed / 2.0, Math.abs(cam.rawVy) / 1.6, Math.abs(cam.rawVx) / 1.8));
+              releasePitch(pwr);
+              return;
+            }
+            game.flickPower = Math.min(1, Math.max(game.flickPower * 0.92, cam.pushForwardSpeed / 2.4));
+          } else if (cam.lostAt > 0 && nowMs - cam.lostAt >= 120) {
+            releasePitch(Math.min(1, Math.max(0.62, cam.pushForwardSpeed / 1.8)));
             return;
           }
-          game.flickPower = Math.min(1, Math.max(game.flickPower * 0.92, cam.pushForwardSpeed / 2.8));
         }
       }
 
@@ -2381,8 +2422,6 @@ function updatePitching(dt, w, h) {
         game.fistHoldTime = 0;
       }
     }
-  } else if (!cam.hasHand && !game.thrownBall) {
-    game.fistHoldTime = Math.max(0, game.fistHoldTime - dt * 2.0);
   }
   if (game.charging) {
     const r = game.flickPower;
@@ -2640,19 +2679,21 @@ function drawBattingScene(ctx, w, h) {
     const by = (moundY - 22) + (targetY - (moundY - 22)) * p - Math.sin(p * Math.PI) * 14 + Math.pow(p, 2.2) * (game.pitchDrop || 0);
     const br = 5 + p * 10;
 
-    // 擊球時機提示環（收縮至目標點，進入精準 HR 甜蜜點轉亮金色）
-    const inSweet = Math.abs(p - 0.88) <= (game.isBSO ? 0.065 : 0.085);
-    const ringR = 16 + Math.max(0, (0.88 - p) * 58);
-    ctx.save();
-    ctx.beginPath(); ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
-    ctx.strokeStyle = inSweet ? "#fbbf24" : "rgba(255,255,255,0.45)";
-    ctx.lineWidth = inSweet ? 3.5 : 1.5;
-    ctx.stroke();
-    ctx.beginPath(); ctx.arc(targetX, targetY, ringR, 0, Math.PI * 2);
-    ctx.strokeStyle = inSweet ? "#fde047" : "rgba(56,189,248,0.8)";
-    ctx.lineWidth = inSweet ? 4.5 : 2.5;
-    ctx.stroke();
-    ctx.restore();
+    // 擊球時機提示環（Lv.1/Lv.2 或鷹眼開啟時顯示；Lv.3/Lv.4 隱藏落點提升難度！）
+    if (cfg.batDiff <= 2 || game.eagleOn) {
+      const inSweet = Math.abs(p - 0.88) <= (game.isBSO ? 0.065 : 0.085);
+      const ringR = 16 + Math.max(0, (0.88 - p) * 58);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = inSweet ? "#fbbf24" : "rgba(255,255,255,0.45)";
+      ctx.lineWidth = inSweet ? 3.5 : 1.5;
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(targetX, targetY, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = inSweet ? "#fde047" : "rgba(56,189,248,0.8)";
+      ctx.lineWidth = inSweet ? 4.5 : 2.5;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.28)";
