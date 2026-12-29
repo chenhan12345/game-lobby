@@ -907,7 +907,7 @@ import {
   addPoints,
   updateHighScore,
   renderAvatarSVG
-} from "./wallet.js?v=20261228d";
+} from "./wallet.js?v=20261229a";
 import {
   initAudio,
   playBgm,
@@ -1120,7 +1120,7 @@ async function toggleCamera() {
   if (cam.active) { stopCamera(); return; }
   if (cam.loading) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setCamStatus("⚠️ 此環境不支援鏡頭，改用滑鼠／觸控", "error");
+    setCamStatus("⚠️ 此環境不支援鏡頭（本遊戲僅限 AI 體感遊玩）", "error");
     return;
   }
   cam.loading = true;
@@ -1160,7 +1160,7 @@ async function toggleCamera() {
     cam.raf = requestAnimationFrame(() => pumpHandLoop(token));
   } catch (err) {
     stopCamera();
-    setCamStatus("⚠️ 無法存取鏡頭，改用滑鼠／觸控", "error");
+    setCamStatus("⚠️ 無法存取鏡頭，請允許攝影機權限後重試（僅限體感）", "error");
   } finally {
     cam.loading = false;
     document.getElementById("btn-cam-toggle").disabled = false;

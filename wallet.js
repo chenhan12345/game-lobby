@@ -37,7 +37,7 @@ export const GAMES_CATALOG = [
     name: "元素週期表練功坊",
     icon: "🧪",
     desc: "元素認識、隕石射擊挑戰、AI 手部體感、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
-    url: "./periodic-table.html?v=20261227m",
+    url: "./periodic-table.html?v=20261229a",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
   },
@@ -48,7 +48,7 @@ export const GAMES_CATALOG = [
     name: "化學式射擊練功坊",
     icon: "⚗️",
     desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、AI 手部體感、背誦閃卡、填空測驗與 4 種實戰道具！",
-    url: "./chemical-formula.html?v=20261227r",
+    url: "./chemical-formula.html?v=20261229a",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
   },
@@ -81,7 +81,7 @@ export const GAMES_CATALOG = [
     name: "注音符號體感射擊練功坊",
     icon: "🎈",
     desc: "專為幼教啟蒙設計！預設隕石落下 5 段調速（可切漂浮不扣血）、階段一「符號找一樣」、預錄標準台灣女聲零延遲發音、10 組易混字形對照與 AI 手部體感 0.4 秒懸停射擊！",
-    url: "./bopomofo-shooter.html?v=20261227q",
+    url: "./bopomofo-shooter.html?v=20261229a",
     badge: "🧸 幼教・支援體感",
     accent: "#f59ec0"
   },
@@ -92,7 +92,7 @@ export const GAMES_CATALOG = [
     name: "決戰好球帶：投打對決",
     icon: "⚾",
     desc: "富邦藍主場打擊實戰 BSO（看暗號／選球保送／全壘打）＋九宮格神投手甩速！支援 AI 手部體感與 4 種實戰道具！",
-    url: "./baseball-duel.html?v=20261228s",
+    url: "./baseball-duel.html?v=20261229a",
     badge: "⚾ 體感・投打雙模式",
     accent: "#38bdf8"
   }
@@ -479,7 +479,7 @@ export const GAME_MAP = Object.fromEntries(GAMES_CATALOG.map((g) => [g.id, g]));
 export const STARTING_POINTS = 10;
 export const SINGLE_ROUND_BASE_CAP = 30;
 
-export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleActive = false } = {}) {
+export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleActive = false, motionHits = null, manualHits = null } = {}) {
   const safeCorrect = Math.max(0, Math.floor(Number(correct) || 0));
   const safeTotal = Math.max(safeCorrect, Math.floor(Number(total) || 0));
   const safeCombo = Math.max(0, Math.floor(Number(maxCombo) || 0));
@@ -502,7 +502,33 @@ export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleAct
   const accBonus = safeTotal >= 15 && safeCorrect / safeTotal >= 0.9 ? 5 : 0;
   const sum = base + comboBonus + accBonus;
   const capped = sum > SINGLE_ROUND_BASE_CAP;
-  const raw = Math.min(SINGLE_ROUND_BASE_CAP, sum);
+  const baseRaw = Math.min(SINGLE_ROUND_BASE_CAP, sum);
+
+  // 體感 vs. 鍵鼠加權倍率：體感 100%，鍵鼠 1/6（依逐次命中比例防作弊！）
+  let inputMult = 1;
+  let inputMode = "standard";
+  let inputLabel = "";
+  if (motionHits !== null || manualHits !== null) {
+    const mHits = Math.max(0, Number(motionHits) || 0);
+    const kHits = Math.max(0, Number(manualHits) || 0);
+    const totalHits = mHits + kHits;
+    if (totalHits === 0 || mHits === 0) {
+      inputMult = 1 / 6;
+      inputMode = "manual";
+      inputLabel = "🖱️ 鍵鼠練習模式（1/6，開啟鏡頭體感享 100% 全額！）";
+    } else if (kHits === 0) {
+      inputMult = 1;
+      inputMode = "motion";
+      inputLabel = "📷 體感全額回饋（100%）";
+    } else {
+      const ratio = mHits / totalHits;
+      inputMult = ratio * 1 + (1 - ratio) * (1 / 6);
+      inputMode = "mixed";
+      inputLabel = `⚖️ 混合操作（體感 ${Math.round(ratio * 100)}%，加權 ${Math.round(inputMult * 100)}%）`;
+    }
+  }
+
+  const raw = baseRaw > 0 ? Math.max(1, Math.floor(baseRaw * inputMult)) : 0;
   const multiplier = doubleActive ? 2 : 1;
   const points = raw * multiplier;
 
@@ -512,6 +538,10 @@ export function calcGameReward({ correct = 0, total = 0, maxCombo = 0, doubleAct
     comboBonus,
     accBonus,
     raw,
+    baseRaw,
+    inputMult,
+    inputMode,
+    inputLabel,
     capped,
     multiplier,
     reason: ""

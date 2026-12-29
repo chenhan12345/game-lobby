@@ -550,7 +550,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227q";
+} from "./wallet.js?v=20261229a";
 import {
   initAudio,
   toggleBgm,
@@ -1004,7 +1004,7 @@ function startGame(customPool = null) {
     G.total = Number(getSel("count-chips") || 8);
   }
 
-  G.asked = 0; G.correct = 0; G.score = 0; G.lives = 3;
+  G.asked = 0; G.correct = 0; G.motionHits = 0; G.manualHits = 0; G.score = 0; G.lives = 3;
   G.combo = 0; G.maxCombo = 0; G.slowRounds = 0; G.doubleActive = false;
   G.wrongMap.clear(); G.prevS = null;
   G.running = true; G.paused = false; G.locked = false;
@@ -1124,7 +1124,7 @@ function updateHud(isSlowed = false) {
   refreshWalletBar();
 }
 
-function shootBubble(b) {
+function shootBubble(b, src = "manual") {
   if (!G.running || G.paused || G.locked || !b.alive) return;
   const r = b.el.getBoundingClientRect();
   const ar = $("arena").getBoundingClientRect();
@@ -1138,6 +1138,7 @@ function shootBubble(b) {
     b.alive = false;
     b.el.classList.add("hit-ok");
     G.correct += 1;
+    if (src === "motion") G.motionHits = (G.motionHits || 0) + 1; else G.manualHits = (G.manualHits || 0) + 1;
     G.combo += 1;
     if (G.accel && G.stageMode === "fall") G.speedStep += 1;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
@@ -1243,14 +1244,14 @@ async function endGame() {
     $("res-reward").textContent = "💡 請先回道具大廳登入，才能儲存點數與最高分！";
     return;
   }
-  const reward = calcGameReward({ correct: G.correct, total: G.asked, maxCombo: G.maxCombo, doubleActive: G.doubleActive });
+  const reward = calcGameReward({ correct: G.correct, total: G.asked, maxCombo: G.maxCombo, doubleActive: G.doubleActive, motionHits: G.motionHits || 0, manualHits: G.manualHits || 0 });
   try {
     if (reward.points > 0) await addPoints(reward.points, "bopomofo_shooter");
     const hs = await updateHighScore("bopomofo_shooter", G.score, { max_combo: G.maxCombo });
     refreshWalletBar();
     $("res-reward").textContent = reward.points <= 0
       ? `💡 ${reward.reason}（再玩一次吧！）`
-      : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+      : `🪙 本局獲得 +${reward.points} 點（已存入銀行）${reward.inputLabel ? " · " + reward.inputLabel : ""}${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
   } catch (err) {
     console.warn("結算同步失敗:", err);
     $("res-reward").textContent = reward.points > 0
@@ -1465,7 +1466,7 @@ function updateHandAim(dt) {
     HandCam.hover += dt;
     const pct = Math.min(1, HandCam.hover / HOVER_FIRE_SEC);
     $("hand-ring").style.strokeDashoffset = String(RING_LEN * (1 - pct));
-    if (HandCam.hover >= HOVER_FIRE_SEC) { clearHandTarget(); shootBubble(best); }
+    if (HandCam.hover >= HOVER_FIRE_SEC) { clearHandTarget(); shootBubble(best, "motion"); }
   } else {
     clearHandTarget(); HandCam.target = best; best.el.classList.add("locked"); HandCam.hover = 0;
   }

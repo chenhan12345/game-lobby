@@ -500,7 +500,7 @@ function startGame(customPool){
  cancelAnimationFrame(G.raf);
  const types=vals('gType','t');
  G.pool=customPool||poolOf('rp-game');G.types=types;G.total=+val('gCount');G.speedMul=+val('gSpeed');G.numSet=val('gNum');
- G.lives=3;G.score=0;G.combo=0;G.maxCombo=0;G.speedStep=0;G.asked=0;G.correct=0;G.wrong={};G.weight={};G.running=true;G.paused=false;G.prev=null;G.maxPace=0;
+ G.lives=3;G.score=0;G.combo=0;G.maxCombo=0;G.speedStep=0;G.asked=0;G.correct=0;G.motionHits=0;G.manualHits=0;G.wrong={};G.weight={};G.running=true;G.paused=false;G.prev=null;G.maxPace=0;
  G.meteors=[];G.parts=[];G.lasers=[];G.floats=[];G.lock=false;G.aim=-Math.PI/2;G.shake=0;G.slowRounds=0;G.doublePts=false;
  document.getElementById('gameSetup').style.display='none';document.getElementById('gameStage').style.display='block';
  document.getElementById('gOver').style.display='none';
@@ -537,7 +537,7 @@ function newRound(){
  G.meteors=opts.map((oz,i)=>({z:oz,label:type==='s2n'?NAME[oz]:S(oz),x:pad+lane*(i%cols+.5)+(Math.random()-.5)*lane*(pad?0.22:0.25),y:y0-Math.floor(i/cols)*r*2.8-Math.random()*r*.6,r,vy:v,alive:true,lane:i,rot:Math.random()*6,hl:0,seed:Math.random()}));
  G.lock=false;G.delay=0;G.elapsed=0;
 }
-function shoot(m){
+function shoot(m, src = "manual"){
  if(G.lock||!m.alive||G.paused||!G.running)return;
  const sx=W/2,sy=H-40;G.aim=Math.atan2(m.y-sy,m.x-sx);
  G.lasers.push({x1:sx,y1:sy,x2:m.x,y2:m.y,t:.18,ok:m.z===G.q.z});
@@ -546,6 +546,7 @@ function shoot(m){
  if(m.z===q.z){
   G.lock=true;m.alive=false;boom(m.x,m.y,'#f59ec0',40);
   G.combo++;G.speedStep=(G.speedStep||0)+1;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;
+  if(src==="motion")G.motionHits=(G.motionHits||0)+1;else G.manualHits=(G.manualHits||0)+1;
   const fast=Math.max(0,Math.round(50-G.elapsed*10));
   const milestone=G.combo%5===0;
   const pts=100+(G.combo-1)*20+fast+(milestone?100:0);G.score+=pts;
@@ -655,7 +656,7 @@ function endGame(){
  ${wz.length?`<button class="btn r" onclick="startGame([${wz}])">🎯 只練錯題</button>`:''}
  <button class="btn y" onclick="startGame()">再玩一次</button><button class="btn g" onclick="quitGame()">回設定</button><a class="btn y" style="text-decoration:none;display:inline-flex;align-items:center" href="./index.html">🛒 回大廳買道具</a></div>`;
  const rBox=document.createElement('div');rBox.className='wallet-reward-box';rBox.textContent='🪙 正在計算並存入點數銀行...';o.insertBefore(rBox,o.lastElementChild);
- if(window.WalletBridge){window.WalletBridge.onGameEnd({correct:G.correct,total:G.asked,maxCombo:G.maxCombo,score:G.score,doubleActive:!!G.doublePts}).then(txt=>{rBox.textContent=txt;}).catch(()=>{rBox.textContent='💡 請先回大廳登入以儲存點數';});}
+ if(window.WalletBridge){window.WalletBridge.onGameEnd({correct:G.correct,total:G.asked,maxCombo:G.maxCombo,score:G.score,doubleActive:!!G.doublePts,motionHits:G.motionHits||0,manualHits:G.manualHits||0}).then(txt=>{rBox.textContent=txt;}).catch(()=>{rBox.textContent='💡 請先回大廳登入以儲存點數';});}
 }
 
 /* ================= TEACHER ================= */
@@ -951,7 +952,7 @@ function updateHandAim(dt){
   if(HandCam.hover>=HOVER_FIRE_SEC){
    HandCam.hover=0;
    HandCam.target=null;
-   shoot(best);
+   shoot(best, "motion");
   }
  }else{
   HandCam.target=best;
@@ -1001,7 +1002,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227h";
+} from "./wallet.js?v=20261229a";
 import { initAudio, playBgm, pauseBgm, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
 window.GameAudio = { playBgm, pauseBgm, sfx };
@@ -1098,15 +1099,15 @@ window.WalletBridge = {
     sfx.itemLife();
     refreshBar();
   },
-  async onGameEnd({ correct, total, maxCombo, score, doubleActive }) {
+  async onGameEnd({ correct, total, maxCombo, score, doubleActive, motionHits, manualHits }) {
     const snap = getCurrentState();
     if (!snap?.loggedIn) return "💡 請先回道具大廳登入，才能儲存點數與最高分！";
-    const reward = calcGameReward({ correct, total, maxCombo, doubleActive });
+    const reward = calcGameReward({ correct, total, maxCombo, doubleActive, motionHits, manualHits });
     if (reward.points > 0) await addPoints(reward.points, "periodic_table");
     const hs = await updateHighScore("periodic_table", score, { max_combo: maxCombo });
     refreshBar();
     if (reward.points <= 0) return `💡 ${reward.reason}（再挑戰一次吧！）`;
-    return `🪙 本局獲得 +${reward.points} 點（已存入銀行）${doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+    return `🪙 本局獲得 +${reward.points} 點（已存入銀行）${reward.inputLabel ? " · " + reward.inputLabel : ""}${doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
   }
 };
 

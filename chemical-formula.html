@@ -992,7 +992,7 @@ import {
   updateHighScore,
   calcGameReward,
   renderAvatarSVG
-} from "./wallet.js?v=20261227r";
+} from "./wallet.js?v=20261229a";
 import {
   initAudio,
   playBgm,
@@ -1247,6 +1247,8 @@ function startGame(customPool = null) {
   G.speedStep = 0;
   G.asked = 0;
   G.correct = 0;
+  G.motionHits = 0;
+  G.manualHits = 0;
   G.wrongMap = new Map();
   G.prevId = null;
   G.slowRounds = 0;
@@ -1370,7 +1372,7 @@ function nextRound() {
   updateHud();
 }
 
-function shootMeteor(m) {
+function shootMeteor(m, src = "manual") {
   if (!G.running || G.paused || G.locked || !m.alive) return;
   const rect = m.el.getBoundingClientRect();
   const aRect = $("arena").getBoundingClientRect();
@@ -1384,6 +1386,7 @@ function shootMeteor(m) {
     m.alive = false;
     m.el.classList.add("hit-correct");
     G.correct += 1;
+    if (src === "motion") G.motionHits = (G.motionHits || 0) + 1; else G.manualHits = (G.manualHits || 0) + 1;
     G.combo += 1;
     G.speedStep += 1;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
@@ -1491,7 +1494,9 @@ async function endGame() {
     correct: G.correct,
     total: G.asked,
     maxCombo: G.maxCombo,
-    doubleActive: G.doubleActive
+    doubleActive: G.doubleActive,
+    motionHits: G.motionHits || 0,
+    manualHits: G.manualHits || 0
   });
   if (reward.points > 0) await addPoints(reward.points, "chemical_formula");
   const hs = await updateHighScore("chemical_formula", G.score, { max_combo: G.maxCombo });
@@ -1499,7 +1504,7 @@ async function endGame() {
   if (reward.points <= 0) {
     $("res-reward").textContent = `💡 ${reward.reason}（再接再厲！）`;
   } else {
-    $("res-reward").textContent = `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新最高分！" : ""}`;
+    $("res-reward").textContent = `🪙 本局獲得 +${reward.points} 點（已存入銀行）${reward.inputLabel ? " · " + reward.inputLabel : ""}${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新最高分！" : ""}`;
   }
 }
 
@@ -1822,7 +1827,7 @@ function updateHandAim(dt) {
     $("hand-ring").style.strokeDashoffset = String(RING_LEN * (1 - pct));
     if (HandCam.hover >= HOVER_FIRE_SEC) {
       clearHandTarget();
-      shootMeteor(best);
+      shootMeteor(best, "motion");
     }
   } else {
     clearHandTarget();
