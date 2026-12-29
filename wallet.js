@@ -1112,13 +1112,8 @@ async function attachFirebaseProfile(userObj, onReady) {
   });
 }
 
-function redirectToLobbyIfMustChangePassword(session) {
-  if (session?.mustChangePassword === true && isMiniGamePage()) {
-    try {
-      window.location.replace("./index.html");
-      return true;
-    } catch {}
-  }
+function redirectToLobbyIfMustChangePassword() {
+  // 已改為僅於大廳溫馨提醒可自行修改密碼，不強制攔截跳轉
   return false;
 }
 
@@ -1504,7 +1499,9 @@ export async function loginWithStudentId({ school, enrollmentYear = "", studentI
     ok: true,
     mustChangePassword: session.mustChangePassword,
     user: buildStudentUserFromSession(session),
-    message: session.mustChangePassword ? "初次登入，請立即設定新密碼" : `歡迎回來，${displayName}！`
+    message: session.mustChangePassword
+      ? "登入成功！提醒您可至大廳修改個人密碼"
+      : `歡迎回來，${displayName}！`
   };
 }
 
@@ -2045,7 +2042,7 @@ export async function adminCreateStudentAccount({
 export async function adminBatchImportStudents({
   school,
   enrollmentYear,
-  defaultPassword,
+  defaultPassword = "",
   duplicateMode = "info_only", // "info_only" | "reset_all"
   rows = []
 }) {
@@ -2054,18 +2051,25 @@ export async function adminBatchImportStudents({
 
   const sc = String(school || "").trim();
   const yr = String(enrollmentYear || "").trim();
-  const pwd = String(defaultPassword ?? "");
+  const defPwd = String(defaultPassword ?? "").trim();
 
   if (!sc) return { ok: false, message: "請填寫學校名稱" };
   if (!yr) return { ok: false, message: "請填寫入學年（例如 114）" };
-  if (!pwd || pwd.length < 4) return { ok: false, message: "本批預設密碼必填且至少 4 碼" };
+  if (defPwd && defPwd.length < 4) return { ok: false, message: "本批預設密碼若填寫，至少需要 4 碼" };
   if (!Array.isArray(rows) || !rows.length) return { ok: false, message: "沒有可匯入的資料列" };
 
   const existingList = await adminListStudentAccounts();
   const existingMap = {};
   for (const a of existingList) existingMap[a.accountKey || a.uid] = a;
 
-  const pwdHash = await hashStudentPassword(pwd);
+  const hashCache = new Map();
+  async function getHash(plainPwd) {
+    if (!hashCache.has(plainPwd)) {
+      hashCache.set(plainPwd, await hashStudentPassword(plainPwd));
+    }
+    return hashCache.get(plainPwd);
+  }
+
   const now = Date.now();
   let created = 0;
   let updated = 0;
@@ -2082,6 +2086,7 @@ export async function adminBatchImportStudents({
     const nm = String(r.name || "").trim();
     const gd = String(r.gender || "男").trim() || "男";
     const sid = String(r.studentId || "").trim();
+    const rowPwd = String(r.password ?? "").trim() || defPwd;
     if (!gr || !cl || !se || !nm || !sid) {
       skipped++;
       continue;
@@ -2092,6 +2097,11 @@ export async function adminBatchImportStudents({
     let record;
 
     if (!prev) {
+      if (!rowPwd || rowPwd.length < 4) {
+        skipped++;
+        continue;
+      }
+      const pwdHash = await getHash(rowPwd);
       record = {
         accountKey,
         uid: accountKey,
@@ -2111,6 +2121,11 @@ export async function adminBatchImportStudents({
       };
       created++;
     } else if (duplicateMode === "reset_all") {
+      if (!rowPwd || rowPwd.length < 4) {
+        skipped++;
+        continue;
+      }
+      const pwdHash = await getHash(rowPwd);
       record = {
         ...prev,
         school: sc,
@@ -2235,7 +2250,7 @@ export async function adminResetStudentPassword(accountKey, newDefaultPassword) 
       saveLocalStudentAccountsMap(map);
     }
   }
-  return { ok: true, message: `已將「${prev.name}（${prev.studentId}）」的密碼還原為預設密碼，下次登入將強制改密` };
+  return { ok: true, message: `已將「${prev.name}（${prev.studentId}）」的密碼還原為預設密碼，下次登入將提醒可自行修改密碼` };
 }
 
 export async function adminBatchResetStudentPasswords(accountKeys, newDefaultPassword) {

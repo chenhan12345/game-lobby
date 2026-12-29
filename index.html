@@ -678,8 +678,8 @@
           <strong class="co-head">📢 同學請直接使用「學號登入」</strong>
           <ol>
             <li>學校 <code>st</code> 帳號無法使用 Google 登入，<strong>所有學生請一律使用此處的「學號登入」</strong>。</li>
-            <li><strong>第一次登入請先向老師詢問「預設密碼」</strong>。</li>
-            <li>初次登入成功後，系統會<strong>強制要求立即修改為個人新密碼</strong>，修改完成即可開始累積點數與兌換道具！</li>
+            <li><strong>第一次登入請輸入「st 學習帳號密碼」或向老師詢問「預設密碼」</strong>。</li>
+            <li>登入後即可開始累積點數與兌換道具，系統也會<strong>提醒您可以隨時修改為個人新密碼</strong>！</li>
             <li>若不慎忘記密碼，請找老師協助「還原預設密碼」。</li>
           </ol>
         </div>
@@ -708,7 +708,7 @@
             <div class="field-group">
               <label for="stuPwdInput">密碼</label>
               <div class="pwd-wrap">
-                <input id="stuPwdInput" class="input" type="password" placeholder="請輸入密碼或老師給的預設密碼" required />
+                <input id="stuPwdInput" class="input" type="password" placeholder="請輸入st學習帳號密碼或老師給的預設密碼" required />
                 <button id="btnToggleStuPwd" class="pwd-toggle" type="button">顯示</button>
               </div>
             </div>
@@ -753,6 +753,13 @@
               <button id="btnBaseBoy" class="base-btn" type="button"><img src="./img-boy.webp" alt="" class="base-thumb" />陽光男學生</button>
               <button id="btnBaseGirl" class="base-btn" type="button"><img src="./img-girl.webp?v=2" alt="" class="base-thumb" />活力女學生</button>
             </div>
+          </div>
+        </div>
+        <div id="pwdRemindNotice" class="notice-bar hidden" style="background:#eef2ff;border-color:#c7d2fe;color:#3730a3;">
+          <span>💡 <strong>溫馨提醒：</strong>您目前使用的是預設／初始密碼，建議修改為個人專屬密碼（不改也能直接開始遊玩喔！）。</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnRemindChangePwd" class="btn btn-sm btn-primary" type="button">🔐 修改個人密碼</button>
+            <button id="btnRemindDismiss" class="btn btn-sm" type="button">暫時關閉</button>
           </div>
         </div>
         <div id="localNotice" class="notice-bar hidden">
@@ -924,21 +931,21 @@
             <input id="impYear" class="input" type="text" placeholder="例：114" />
           </div>
           <div class="field-group">
-            <label for="impDefaultPwd">本批預設密碼（必填，至少 4 碼）</label>
-            <input id="impDefaultPwd" class="input" type="text" placeholder="例：ddjh1234" />
+            <label for="impDefaultPwd">本批預設密碼（選填；若留空則每列必含密碼）</label>
+            <input id="impDefaultPwd" class="input" type="text" placeholder="例：ddjh1234（可留空）" />
           </div>
         </div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:-4px;">💡 學生第一次登入需使用此預設密碼，登入後系統將強制要求改密。</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:-4px;">💡 若留空，下方貼上的每筆資料都必須包含第 7 欄「密碼」（至少 4 碼）；若已填寫，未填密碼的列將自動套用此預設密碼。登入後會提醒學生可自行改密。</div>
 
         <div class="radio-row">
           <div style="font-weight:800;color:var(--text);">重複學號處理方式：</div>
           <label><input type="radio" name="impDupMode" value="info_only" checked /> 僅更新基本資料（年級／班級／座號／姓名），保留學生已修改的密碼與點數（預設）</label>
-          <label><input type="radio" name="impDupMode" value="reset_all" /> 覆蓋基本資料並重設為本次預設密碼（點數仍保留）</label>
+          <label><input type="radio" name="impDupMode" value="reset_all" /> 覆蓋基本資料並重設為本次預設／匯入密碼（點數仍保留）</label>
         </div>
 
         <div class="field-group">
-          <label for="impTextarea">Excel / Google Sheets 6 欄貼上區（固定順序：<code>年級 | 班級 | 座號 | 姓名 | 性別 | 學號</code>，支援 Tab 或逗號分隔）</label>
-          <textarea id="impTextarea" class="input" rows="5" style="font-family:Consolas,monospace;font-size:0.84rem;resize:vertical;" placeholder="年級&#9;班級&#9;座號&#9;姓名&#9;性別&#9;學號&#10;8&#9;6&#9;1&#9;王小明&#9;男&#9;1140165&#10;8&#9;6&#9;2&#9;林小華&#9;女&#9;1140166"></textarea>
+          <label for="impTextarea">Excel / Google Sheets 6~7 欄貼上區（固定順序：<code>年級 | 班級 | 座號 | 姓名 | 性別 | 學號 | 密碼</code>，支援 Tab 或逗號分隔）</label>
+          <textarea id="impTextarea" class="input" rows="5" style="font-family:Consolas,monospace;font-size:0.84rem;resize:vertical;" placeholder="年級&#9;班級&#9;座號&#9;姓名&#9;性別&#9;學號&#9;密碼&#10;8&#9;6&#9;1&#9;王小明&#9;男&#9;1140165&#9;abc12345&#10;8&#9;6&#9;2&#9;林小華&#9;女&#9;1140166&#9;xyz67890"></textarea>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
@@ -948,7 +955,7 @@
         <div id="impPreviewWrap" class="adm-table-wrap hidden">
           <table class="adm-table">
             <thead>
-              <tr><th>列</th><th>年級</th><th>班級</th><th>座號</th><th>姓名</th><th>性別</th><th>學號</th><th>狀態</th></tr>
+              <tr><th>列</th><th>年級</th><th>班級</th><th>座號</th><th>姓名</th><th>性別</th><th>學號</th><th>密碼</th><th>狀態</th></tr>
             </thead>
             <tbody id="impPreviewBody"></tbody>
           </table>
@@ -1150,7 +1157,7 @@
       adminResetStudentPassword,
       adminBatchResetStudentPasswords,
       adminDeleteStudentAccount
-    } from "./wallet.js?v=20261229b";
+    } from "./wallet.js?v=20261229c";
     import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
     const $ = (id) => document.getElementById(id);
@@ -1559,6 +1566,8 @@
       setTimeout(() => $("forceNewPwd").focus(), 60);
     }
 
+    let pwdRemindDismissed = false;
+
     function renderAll(snap) {
       currentSnap = snap;
       const modeBadge = $("modeBadge");
@@ -1571,7 +1580,9 @@
       }
 
       if (!snap.loggedIn || !snap.profile) {
+        pwdRemindDismissed = false;
         $("forcePwdModal").classList.add("hidden");
+        $("pwdRemindNotice").classList.add("hidden");
         $("loginGate").classList.remove("hidden");
         $("lobbyMain").classList.add("hidden");
         $("pointsPill").classList.add("hidden");
@@ -1583,25 +1594,14 @@
         return;
       }
 
-      // 只要尚未修改預設密碼，強制攔截並不可進入大廳
-      if (snap.mustChangePassword) {
-        $("loginGate").classList.add("hidden");
-        $("lobbyMain").classList.add("hidden");
-        $("pointsPill").classList.add("hidden");
-        $("btnAdminPanel").classList.add("hidden");
-        $("btnChangePwdTop").classList.add("hidden");
-        $("btnLogin").classList.add("hidden");
-        $("btnLogout").classList.remove("hidden");
-        showForcePwdModal(snap.user);
-        return;
-      }
-
+      // 不再強制改密攔截，僅於大廳內溫馨提醒可隨時修改密碼
       $("forcePwdModal").classList.add("hidden");
       $("loginGate").classList.add("hidden");
       $("lobbyMain").classList.remove("hidden");
       $("pointsPill").classList.remove("hidden");
       $("btnAdminPanel").classList.toggle("hidden", !isTeacherAdmin(snap.user));
       $("btnChangePwdTop").classList.toggle("hidden", snap.user?.loginType !== "student_id");
+      $("pwdRemindNotice").classList.toggle("hidden", !(snap.mustChangePassword && !pwdRemindDismissed));
       $("btnLogin").classList.add("hidden");
       $("btnLogout").classList.remove("hidden");
       $("localNotice").classList.toggle("hidden", snap.isFirebase);
@@ -1701,6 +1701,11 @@
     }
     $("btnChangePwdTop").onclick = openChangePwdModal;
     $("btnChangePwdHero").onclick = openChangePwdModal;
+    $("btnRemindChangePwd").onclick = openChangePwdModal;
+    $("btnRemindDismiss").onclick = () => {
+      pwdRemindDismissed = true;
+      $("pwdRemindNotice").classList.add("hidden");
+    };
     $("btnChangePwdCancel").onclick = () => $("changePwdModal").classList.add("hidden");
     $("changePwdForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -1913,12 +1918,14 @@
       });
     }
 
-    // Tab 2：Excel 6 欄貼上即時解析
+    // Tab 2：Excel 6~7 欄貼上即時解析（第 7 欄為選填密碼）
     function parseImportTextarea() {
       const raw = $("impTextarea").value || "";
       const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const school = $("impSchool").value.trim();
       const year = $("impYear").value.trim();
+      const defaultPwd = ($("impDefaultPwd").value || "").trim();
+      const dupMode = document.querySelector('input[name="impDupMode"]:checked')?.value || "info_only";
 
       const existingKeys = new Set(cachedStudentAccounts.map((a) => a.accountKey || a.uid));
       const rows = [];
@@ -1933,10 +1940,10 @@
             continue;
           }
         }
-        const [grade = "", className = "", seatNo = "", name = "", gender = "男", studentId = ""] = cols;
-        const missing = !grade || !className || !seatNo || !name || !studentId;
+        const [grade = "", className = "", seatNo = "", name = "", gender = "男", studentId = "", password = ""] = cols;
+        const missingCols = !grade || !className || !seatNo || !name || !studentId;
         let isDup = false;
-        if (!missing && school && year) {
+        if (!missingCols && school && year) {
           const slug = school.includes("大墩") ? "ddjh" : "";
           const match = cachedStudentAccounts.find(
             (a) => a.school === school && String(a.enrollmentYear) === year && String(a.studentId) === studentId
@@ -1945,7 +1952,34 @@
             isDup = true;
           }
         }
-        rows.push({ grade, className, seatNo, name, gender: gender || "男", studentId, missing, isDup });
+        const needPwd = !isDup || dupMode === "reset_all";
+        const effPwd = password || defaultPwd;
+        let pwdError = "";
+        if (!missingCols && needPwd) {
+          if (!effPwd) pwdError = "缺少密碼";
+          else if (effPwd.length < 4) pwdError = "密碼不足4碼";
+        }
+        const hasError = missingCols || Boolean(pwdError);
+        let pwdLabel = "🔒 保留原密碼";
+        if (needPwd) {
+          if (password && password.length >= 4) pwdLabel = "🔑 個別密碼";
+          else if (!password && defaultPwd && defaultPwd.length >= 4) pwdLabel = "📌 套用預設";
+          else if (pwdError) pwdLabel = `❌ ${pwdError}`;
+        }
+        rows.push({
+          grade,
+          className,
+          seatNo,
+          name,
+          gender: gender || "男",
+          studentId,
+          password,
+          missing: hasError,
+          missingCols,
+          pwdError,
+          pwdLabel,
+          isDup
+        });
       }
       return rows;
     }
@@ -1969,13 +2003,15 @@
       const dupCount = valid.filter((r) => r.isDup).length;
       const newCount = valid.length - dupCount;
 
-      stats.textContent = `共解析 ${rows.length} 筆（新增 ${newCount}、已存在 ${dupCount}${errCount ? `、異常缺欄 ${errCount}` : ""}）`;
+      stats.textContent = `共解析 ${rows.length} 筆（新增 ${newCount}、已存在 ${dupCount}${errCount ? `、異常 ${errCount}` : ""}）`;
       wrap.classList.remove("hidden");
       btn.disabled = valid.length === 0;
 
       $("impPreviewBody").innerHTML = rows.map((r, idx) => {
         const cls = r.missing ? "row-err" : (r.isDup ? "row-dup" : "");
-        const st = r.missing ? "❌ 欄位缺漏" : (r.isDup ? "⚠️ 已存在" : "🆕 新增");
+        const st = r.missingCols
+          ? "❌ 欄位缺漏"
+          : (r.pwdError ? `❌ ${r.pwdError}` : (r.isDup ? "⚠️ 已存在" : "🆕 新增"));
         return `
           <tr class="${cls}">
             <td>${idx + 1}</td>
@@ -1985,6 +2021,7 @@
             <td>${esc(r.name)}</td>
             <td>${esc(r.gender)}</td>
             <td>${esc(r.studentId)}</td>
+            <td>${esc(r.pwdLabel)}</td>
             <td>${st}</td>
           </tr>`;
       }).join("");
@@ -1993,20 +2030,22 @@
     $("impTextarea").addEventListener("input", renderImportPreview);
     $("impSchool").addEventListener("input", renderImportPreview);
     $("impYear").addEventListener("input", renderImportPreview);
+    $("impDefaultPwd").addEventListener("input", renderImportPreview);
+    document.querySelectorAll('input[name="impDupMode"]').forEach((r) => r.addEventListener("change", renderImportPreview));
 
     $("btnImpConfirm").onclick = async () => {
       const school = $("impSchool").value.trim();
       const year = $("impYear").value.trim();
-      const pwd = $("impDefaultPwd").value;
+      const pwd = ($("impDefaultPwd").value || "").trim();
       const dupMode = document.querySelector('input[name="impDupMode"]:checked')?.value || "info_only";
       const validRows = parsedImportRows.filter((r) => !r.missing);
-      if (!school || !year || !pwd) {
-        return showToast("請填寫學校、入學年與本批預設密碼");
+      if (!school || !year) {
+        return showToast("請填寫學校與入學年");
       }
-      if (pwd.length < 4) {
-        return showToast("本批預設密碼至少需要 4 碼");
+      if (pwd && pwd.length < 4) {
+        return showToast("本批預設密碼若填寫，至少需要 4 碼");
       }
-      if (!validRows.length) return showToast("沒有有效可匯入的資料列");
+      if (!validRows.length) return showToast("沒有有效可匯入的資料列（請確認欄位與密碼皆已填妥）");
 
       const btn = $("btnImpConfirm");
       btn.disabled = true;
