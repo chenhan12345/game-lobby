@@ -826,6 +826,10 @@ export function renderAvatarSVG(profile, size = 120) {
 const LOCAL_KEY = "student_wallet_demo_v1";
 const BC_CHANNEL = "student_wallet_sync";
 const BG_OFFLINE_MS = 60_000; // 切背景超過 60 秒自動 goOffline 釋放 Spark 連線名額
+export const STUDENT_SESSION_KEY = "ddjh_lobby_student_session";
+const STUDENT_PWD_SALT = "ddjh-lobby-stu-pwd-v1:";
+const LOCAL_STUDENT_ACCOUNTS_KEY = "student_accounts_demo_v1";
+const LOCAL_STUDENT_WALLET_PREFIX = "student_wallet_demo_stu_";
 
 let initialized = false;
 let initPromise = null;
@@ -838,13 +842,141 @@ let fbProfileUnsub = null;
 let bc = null;
 let bgTimer = null;
 
-function defaultProfile(user = null) {
+function sanitizeKeyPart(s) {
+  return String(s || "")
+    .trim()
+    .replace(/[.#$/[\]\s]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "");
+}
+
+export function slugifySchool(school) {
+  const raw = String(school || "").trim();
+  if (!raw) return "school";
+  if (raw.includes("大墩")) return "ddjh";
+  const ascii = raw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  if (ascii && ascii.length >= 2) return ascii.slice(0, 16);
+  // 穩定的 FNV-1a 短雜湊（供其他中文校名產生跨屆一致代碼）
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "s" + (h >>> 0).toString(16).slice(0, 8);
+}
+
+export function buildStudentUid(school, enrollmentYear, studentId) {
+  const slug = slugifySchool(school);
+  const year = sanitizeKeyPart(enrollmentYear || "0");
+  const sid = sanitizeKeyPart(studentId);
+  return `stu_${slug}_${year}_${sid}`;
+}
+
+export function formatStudentDisplayName(acc) {
+  const grade = String(acc?.grade || "").trim();
+  const cls = String(acc?.className || "").trim();
+  const clsPad = /^\d$/.test(cls) ? `0${cls}` : cls;
+  const seat = String(acc?.seatNo || "").trim();
+  const name = String(acc?.name || "").trim();
+  if (grade && clsPad && seat && name) return `${grade}${clsPad} ${seat}號 ${name}`;
+  if (name && acc?.studentId) return `${name} (${acc.studentId})`;
+  return name || String(acc?.studentId || "同學");
+}
+
+export async function hashStudentPassword(plain) {
+  const text = STUDENT_PWD_SALT + String(plain ?? "");
+  const bytes = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function isMiniGamePage() {
+  try {
+    const p = String(window.location?.pathname || "").toLowerCase();
+    if (!p || p.endsWith("/") || p.endsWith("/index.html") || p.endsWith("/guide.html") || p.endsWith("/baseball-guide.html")) {
+      return false;
+    }
+    return p.endsWith(".html");
+  } catch {
+    return false;
+  }
+}
+
+function loadStudentSession() {
+  try {
+    const raw = localStorage.getItem(STUDENT_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.uid || !parsed.accountKey) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveStudentSession(session) {
+  try {
+    localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(session));
+  } catch {}
+}
+
+function clearStudentSession() {
+  try {
+    localStorage.removeItem(STUDENT_SESSION_KEY);
+  } catch {}
+}
+
+function buildStudentUserFromSession(s) {
   return {
+    uid: s.uid,
+    accountKey: s.accountKey,
+    displayName: s.displayName || formatStudentDisplayName(s),
+    email: s.email || `${s.studentId || "student"}@${s.schoolSlug || "stu"}.local`,
+    loginType: "student_id",
+    school: s.school || "",
+    schoolSlug: s.schoolSlug || slugifySchool(s.school),
+    enrollmentYear: s.enrollmentYear || "",
+    grade: s.grade || "",
+    className: s.className || "",
+    seatNo: s.seatNo || "",
+    name: s.name || "",
+    gender: s.gender || "",
+    studentId: s.studentId || "",
+    mustChangePassword: Boolean(s.mustChangePassword)
+  };
+}
+
+function buildProfileMeta(user) {
+  if (!user || user.loginType !== "student_id") return null;
+  return {
+    displayName: user.displayName || formatStudentDisplayName(user),
+    loginType: "student_id",
+    school: String(user.school || ""),
+    enrollmentYear: String(user.enrollmentYear || ""),
+    grade: String(user.grade || ""),
+    className: String(user.className || ""),
+    seatNo: String(user.seatNo || ""),
+    name: String(user.name || ""),
+    gender: String(user.gender || ""),
+    studentId: String(user.studentId || "")
+  };
+}
+
+function getLocalWalletKey(user = currentUser) {
+  if (user?.loginType === "student_id" && user.uid) {
+    return `${LOCAL_STUDENT_WALLET_PREFIX}${user.uid}`;
+  }
+  return LOCAL_KEY;
+}
+
+function defaultProfile(user = null) {
+  const meta = buildProfileMeta(user);
+  const p = {
     name: user?.displayName || "體驗同學",
     email: user?.email || "demo@school.edu.tw",
     points: STARTING_POINTS,
     avatar: {
-      base: "boy",
+      base: user?.gender === "女" ? "girl" : "boy",
       hat: "",
       outfit: "",
       accessory: "",
@@ -859,12 +991,17 @@ function defaultProfile(user = null) {
     },
     last_updated: Date.now()
   };
+  if (meta) p.profile = meta;
+  return p;
 }
 
 function normalizeProfile(raw, user = null) {
   const base = defaultProfile(user);
   if (!raw || typeof raw !== "object") return base;
-  return {
+  const meta = raw.profile && typeof raw.profile === "object"
+    ? { ...(base.profile || {}), ...raw.profile }
+    : base.profile;
+  const out = {
     name: typeof raw.name === "string" && raw.name ? raw.name : base.name,
     email: typeof raw.email === "string" ? raw.email : base.email,
     points: Math.max(0, Math.floor(Number(raw.points ?? base.points) || 0)),
@@ -881,6 +1018,8 @@ function normalizeProfile(raw, user = null) {
     games: raw.games && typeof raw.games === "object" ? JSON.parse(JSON.stringify(raw.games)) : base.games,
     last_updated: Number(raw.last_updated || Date.now())
   };
+  if (meta) out.profile = meta;
+  return out;
 }
 
 function getSnapshot() {
@@ -889,7 +1028,8 @@ function getSnapshot() {
     isFirebase: mode === "firebase",
     user: currentUser,
     profile: currentProfile,
-    loggedIn: Boolean(currentUser && currentProfile)
+    loggedIn: Boolean(currentUser && currentProfile),
+    mustChangePassword: Boolean(currentUser?.loginType === "student_id" && currentUser?.mustChangePassword)
   };
 }
 
@@ -900,25 +1040,27 @@ function emit() {
   });
 }
 
-function loadLocalProfile() {
+function loadLocalProfile(user = currentUser) {
+  const key = getLocalWalletKey(user);
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) {
-      const p = defaultProfile();
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(p));
+      const p = defaultProfile(user);
+      localStorage.setItem(key, JSON.stringify(p));
       return p;
     }
-    return normalizeProfile(JSON.parse(raw));
+    return normalizeProfile(JSON.parse(raw), user);
   } catch {
-    return defaultProfile();
+    return defaultProfile(user);
   }
 }
 
-function saveLocalProfile(p) {
+function saveLocalProfile(p, user = currentUser) {
+  const key = getLocalWalletKey(user);
   p.last_updated = Date.now();
   currentProfile = p;
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(p)); } catch {}
-  try { if (bc) bc.postMessage({ type: "profile_update", profile: p }); } catch {}
+  try { localStorage.setItem(key, JSON.stringify(p)); } catch {}
+  try { if (bc) bc.postMessage({ type: "profile_update", key, profile: p }); } catch {}
   emit();
 }
 
@@ -935,6 +1077,77 @@ function setupBgAutoOffline() {
       try { fb.goOnline(fb.db); } catch {}
     }
   });
+}
+
+async function ensureAnonymousAuth() {
+  if (mode !== "firebase" || !fb) return null;
+  if (fb.auth.currentUser) return fb.auth.currentUser;
+  const cred = await fb.signInAnonymously(fb.auth);
+  return cred.user;
+}
+
+async function attachFirebaseProfile(userObj, onReady) {
+  if (fbProfileUnsub) { fbProfileUnsub(); fbProfileUnsub = null; }
+  currentUser = userObj;
+  try { fb.goOnline(fb.db); } catch {}
+  const userRef = fb.ref(fb.db, `users/${userObj.uid}`);
+  await fb.runTransaction(userRef, (curr) => {
+    if (!curr) return defaultProfile(userObj);
+    if (userObj.loginType === "student_id") {
+      const next = { ...curr };
+      next.name = userObj.displayName || curr.name;
+      next.profile = { ...(curr.profile || {}), ...(buildProfileMeta(userObj) || {}) };
+      return next;
+    }
+    return curr;
+  });
+  let fired = false;
+  fbProfileUnsub = fb.onValue(userRef, (snap) => {
+    currentProfile = normalizeProfile(snap.val(), currentUser);
+    emit();
+    if (!fired) { fired = true; if (onReady) onReady(); }
+  }, (err) => {
+    console.error("[wallet] read error:", err);
+    if (!fired) { fired = true; if (onReady) onReady(); }
+  });
+}
+
+function redirectToLobbyIfMustChangePassword(session) {
+  if (session?.mustChangePassword === true && isMiniGamePage()) {
+    try {
+      window.location.replace("./index.html");
+      return true;
+    } catch {}
+  }
+  return false;
+}
+
+function loadLocalStudentAccountsMap() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STUDENT_ACCOUNTS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLocalStudentAccountsMap(map) {
+  try {
+    localStorage.setItem(LOCAL_STUDENT_ACCOUNTS_KEY, JSON.stringify(map || {}));
+  } catch {}
+}
+
+async function fetchStudentAccountByKey(accountKey) {
+  if (!accountKey) return null;
+  if (mode === "firebase") {
+    await ensureAnonymousAuth();
+    const snap = await fb.get(fb.ref(fb.db, `studentAccounts/${accountKey}`));
+    return snap.exists() ? snap.val() : null;
+  }
+  const map = loadLocalStudentAccountsMap();
+  return map[accountKey] || null;
 }
 
 export async function initWallet() {
@@ -962,6 +1175,7 @@ export async function initWallet() {
         db,
         provider,
         signInWithPopup: authMod.signInWithPopup,
+        signInAnonymously: authMod.signInAnonymously,
         signOut: authMod.signOut,
         onAuthStateChanged: authMod.onAuthStateChanged,
         ref: dbMod.ref,
@@ -969,6 +1183,7 @@ export async function initWallet() {
         remove: dbMod.remove,
         onValue: dbMod.onValue,
         set: dbMod.set,
+        update: dbMod.update,
         runTransaction: dbMod.runTransaction,
         goOffline: dbMod.goOffline,
         goOnline: dbMod.goOnline
@@ -978,56 +1193,130 @@ export async function initWallet() {
 
       await new Promise((resolve) => {
         let first = true;
-        fb.onAuthStateChanged(fb.auth, async (user) => {
-          if (fbProfileUnsub) { fbProfileUnsub(); fbProfileUnsub = null; }
-          currentUser = user
-            ? { uid: user.uid, displayName: user.displayName || "同學", email: user.email || "" }
-            : null;
+        const done = () => { if (first) { first = false; resolve(); } };
 
-          if (user) {
-            try { fb.goOnline(fb.db); } catch {}
-            const userRef = fb.ref(fb.db, `users/${user.uid}`);
-            // 確保首次登入建立預設帳號結構（起始 50 點）
-            await fb.runTransaction(userRef, (curr) => {
-              if (!curr) return defaultProfile(currentUser);
-              return curr;
-            });
-            fbProfileUnsub = fb.onValue(userRef, (snap) => {
-              currentProfile = normalizeProfile(snap.val(), currentUser);
-              emit();
-              if (first) { first = false; resolve(); }
-            }, (err) => {
-              console.error("[wallet] read error:", err);
-              if (first) { first = false; resolve(); }
-            });
-          } else {
-            currentProfile = null;
-            emit();
-            if (first) { first = false; resolve(); }
+        fb.onAuthStateChanged(fb.auth, async (user) => {
+          // 1. Google 非匿名登入優先（老師後台 / 個人 Gmail）
+          if (user && !user.isAnonymous) {
+            clearStudentSession();
+            const googleUser = {
+              uid: user.uid,
+              displayName: user.displayName || "同學",
+              email: user.email || "",
+              loginType: "google"
+            };
+            await attachFirebaseProfile(googleUser, done);
+            return;
           }
+
+          // 2. 偵測是否有學號登入 shared session
+          const stuSession = loadStudentSession();
+          if (stuSession) {
+            if (redirectToLobbyIfMustChangePassword(stuSession)) {
+              done();
+              return;
+            }
+            if (!user) {
+              try {
+                await fb.signInAnonymously(fb.auth);
+              } catch (err) {
+                console.error("[wallet] signInAnonymously error:", err);
+                currentUser = null;
+                currentProfile = null;
+                emit();
+                done();
+              }
+              return;
+            }
+            // 已匿名連線：驗證帳號是否仍存在並同步最新 mustChangePassword 狀態
+            try {
+              const acc = await fetchStudentAccountByKey(stuSession.accountKey);
+              if (!acc) {
+                clearStudentSession();
+                currentUser = null;
+                currentProfile = null;
+                emit();
+                done();
+                return;
+              }
+              const mergedSession = {
+                ...stuSession,
+                school: acc.school || stuSession.school,
+                schoolSlug: slugifySchool(acc.school || stuSession.school),
+                enrollmentYear: acc.enrollmentYear || stuSession.enrollmentYear,
+                grade: acc.grade || stuSession.grade,
+                className: acc.className || stuSession.className,
+                seatNo: acc.seatNo || stuSession.seatNo,
+                name: acc.name || stuSession.name,
+                gender: acc.gender || stuSession.gender,
+                studentId: acc.studentId || stuSession.studentId,
+                displayName: formatStudentDisplayName(acc),
+                mustChangePassword: Boolean(acc.mustChangePassword)
+              };
+              saveStudentSession(mergedSession);
+              if (redirectToLobbyIfMustChangePassword(mergedSession)) {
+                done();
+                return;
+              }
+              await attachFirebaseProfile(buildStudentUserFromSession(mergedSession), done);
+            } catch (err) {
+              console.error("[wallet] verify student session error:", err);
+              await attachFirebaseProfile(buildStudentUserFromSession(stuSession), done);
+            }
+            return;
+          }
+
+          // 3. 未登入
+          if (fbProfileUnsub) { fbProfileUnsub(); fbProfileUnsub = null; }
+          currentUser = null;
+          currentProfile = null;
+          emit();
+          done();
         });
       });
     } else {
-      // 本機體驗模式（不需金鑰即可完整測試大廳與遊戲連動）
+      // 本機體驗模式（不需金鑰即可完整測試大廳、學號登入與遊戲連動）
       mode = "local";
-      currentUser = { uid: "demo_student", displayName: "體驗同學", email: "demo@school.edu.tw" };
-      currentProfile = loadLocalProfile();
+      const stuSession = loadStudentSession();
+      if (stuSession) {
+        if (redirectToLobbyIfMustChangePassword(stuSession)) {
+          initialized = true;
+          return getSnapshot();
+        }
+        currentUser = buildStudentUserFromSession(stuSession);
+        currentProfile = loadLocalProfile(currentUser);
+      } else {
+        currentUser = { uid: "demo_student", displayName: "體驗同學", email: "demo@school.edu.tw", loginType: "demo" };
+        currentProfile = loadLocalProfile(currentUser);
+      }
 
       if (typeof BroadcastChannel !== "undefined") {
         bc = new BroadcastChannel(BC_CHANNEL);
         bc.onmessage = (e) => {
-          if (e.data?.type === "profile_update" && e.data.profile) {
+          if (e.data?.type === "profile_update" && e.data.profile && e.data.key === getLocalWalletKey()) {
             currentProfile = normalizeProfile(e.data.profile, currentUser);
             emit();
           }
         };
       }
       window.addEventListener("storage", (e) => {
-        if (e.key === LOCAL_KEY && e.newValue) {
+        if (e.key === getLocalWalletKey() && e.newValue) {
           try {
             currentProfile = normalizeProfile(JSON.parse(e.newValue), currentUser);
             emit();
           } catch {}
+        }
+        if (e.key === STUDENT_SESSION_KEY) {
+          const nextS = loadStudentSession();
+          if (!nextS && currentUser?.loginType === "student_id") {
+            currentUser = null;
+            currentProfile = null;
+            emit();
+          } else if (nextS) {
+            currentUser = buildStudentUserFromSession(nextS);
+            currentProfile = loadLocalProfile(currentUser);
+            emit();
+          }
         }
       });
       emit();
@@ -1052,23 +1341,236 @@ export function getCurrentState() {
   return getSnapshot();
 }
 
+export async function getCurrentUser() {
+  await initWallet();
+  if (mode === "firebase") {
+    const authUser = fb?.auth?.currentUser;
+    if (authUser && !authUser.isAnonymous) {
+      return {
+        uid: authUser.uid,
+        displayName: authUser.displayName || "同學",
+        email: authUser.email || "",
+        loginType: "google"
+      };
+    }
+    const stuSession = loadStudentSession();
+    if (stuSession) {
+      await ensureAnonymousAuth();
+      return buildStudentUserFromSession(stuSession);
+    }
+    return null;
+  }
+  return currentUser ? { ...currentUser } : null;
+}
+
 export async function loginWithGoogle() {
   await initWallet();
+  clearStudentSession();
   if (mode === "firebase") {
     const res = await fb.signInWithPopup(fb.auth, fb.provider);
     return res.user;
   }
-  currentUser = { uid: "demo_student", displayName: "體驗同學", email: "demo@school.edu.tw" };
-  currentProfile = loadLocalProfile();
+  currentUser = { uid: "demo_student", displayName: "體驗同學", email: "demo@school.edu.tw", loginType: "demo" };
+  currentProfile = loadLocalProfile(currentUser);
   emit();
   return currentUser;
 }
 
+export async function listStudentSchools() {
+  await initWallet();
+  let list = [];
+  if (mode === "firebase") {
+    try {
+      await ensureAnonymousAuth();
+      const snap = await fb.get(fb.ref(fb.db, "studentAccounts"));
+      const val = snap.exists() ? snap.val() : {};
+      list = Object.values(val || {});
+    } catch (err) {
+      console.error("[wallet] listStudentSchools error:", err);
+      return { schools: [], yearsBySchool: {} };
+    }
+  } else {
+    list = Object.values(loadLocalStudentAccountsMap());
+  }
+  const schoolSet = new Set();
+  const yearsMap = {};
+  for (const acc of list) {
+    const sc = String(acc?.school || "").trim();
+    const yr = String(acc?.enrollmentYear || "").trim();
+    if (!sc) continue;
+    schoolSet.add(sc);
+    if (!yearsMap[sc]) yearsMap[sc] = new Set();
+    if (yr) yearsMap[sc].add(yr);
+  }
+  const schools = [...schoolSet].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  const yearsBySchool = {};
+  for (const sc of schools) {
+    yearsBySchool[sc] = [...yearsMap[sc]].sort((a, b) => b.localeCompare(a, "zh-Hant"));
+  }
+  return { schools, yearsBySchool };
+}
+
+export async function loginWithStudentId({ school, enrollmentYear = "", studentId, password }) {
+  await initWallet();
+  const sc = String(school || "").trim();
+  const yr = String(enrollmentYear || "").trim();
+  const sid = String(studentId || "").trim();
+  const pwd = String(password ?? "");
+
+  if (!sc) return { ok: false, message: "請先選擇學校" };
+  if (!sid) return { ok: false, message: "請輸入學號" };
+  if (!pwd) return { ok: false, message: "請輸入密碼" };
+
+  let allAccounts = [];
+  if (mode === "firebase") {
+    try {
+      await ensureAnonymousAuth();
+      const snap = await fb.get(fb.ref(fb.db, "studentAccounts"));
+      const val = snap.exists() ? snap.val() : {};
+      allAccounts = Object.values(val || {});
+    } catch (err) {
+      console.error("[wallet] loginWithStudentId read error:", err);
+      return { ok: false, message: "連線資料庫失敗，請確認網路與 Firebase 安全規則設定" };
+    }
+  } else {
+    allAccounts = Object.values(loadLocalStudentAccountsMap());
+  }
+
+  let matches = allAccounts.filter(
+    (a) => a && String(a.school || "").trim() === sc && String(a.studentId || "").trim() === sid
+  );
+  if (yr) {
+    matches = matches.filter((a) => String(a.enrollmentYear || "").trim() === yr);
+  }
+
+  if (!matches.length) {
+    return { ok: false, message: "查無此學號，請確認學校與學號是否輸入正確" };
+  }
+  if (matches.length > 1) {
+    return {
+      ok: false,
+      needEnrollmentYear: true,
+      years: [...new Set(matches.map((m) => String(m.enrollmentYear || "")))].sort(),
+      message: "此學校有多個入學年使用相同學號，請選擇您的「入學年」後再登入"
+    };
+  }
+
+  const acc = matches[0];
+  const pwdHash = await hashStudentPassword(pwd);
+  if (String(acc.passwordHash || "").toLowerCase() !== pwdHash.toLowerCase()) {
+    return { ok: false, message: "密碼錯誤，若忘記密碼請找老師還原預設密碼" };
+  }
+
+  const now = Date.now();
+  const displayName = formatStudentDisplayName(acc);
+  const session = {
+    accountKey: acc.accountKey || acc.uid,
+    uid: acc.uid || acc.accountKey,
+    school: acc.school,
+    schoolSlug: slugifySchool(acc.school),
+    enrollmentYear: String(acc.enrollmentYear || ""),
+    grade: String(acc.grade || ""),
+    className: String(acc.className || ""),
+    seatNo: String(acc.seatNo || ""),
+    name: String(acc.name || ""),
+    gender: String(acc.gender || ""),
+    studentId: String(acc.studentId || ""),
+    displayName,
+    email: `${acc.studentId}@${slugifySchool(acc.school)}.stu`,
+    loginType: "student_id",
+    mustChangePassword: Boolean(acc.mustChangePassword),
+    loginAt: now
+  };
+
+  if (mode === "firebase") {
+    try {
+      await fb.update(fb.ref(fb.db, `studentAccounts/${session.accountKey}`), { lastLoginAt: now });
+    } catch {}
+    saveStudentSession(session);
+    await attachFirebaseProfile(buildStudentUserFromSession(session));
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    if (map[session.accountKey]) {
+      map[session.accountKey].lastLoginAt = now;
+      saveLocalStudentAccountsMap(map);
+    }
+    saveStudentSession(session);
+    currentUser = buildStudentUserFromSession(session);
+    currentProfile = loadLocalProfile(currentUser);
+    emit();
+  }
+
+  return {
+    ok: true,
+    mustChangePassword: session.mustChangePassword,
+    user: buildStudentUserFromSession(session),
+    message: session.mustChangePassword ? "初次登入，請立即設定新密碼" : `歡迎回來，${displayName}！`
+  };
+}
+
+export async function changeStudentPassword({ oldPassword = "", newPassword, skipOldCheck = false }) {
+  await initWallet();
+  const session = loadStudentSession();
+  if (!session || currentUser?.loginType !== "student_id") {
+    return { ok: false, message: "目前不是學號登入狀態" };
+  }
+  const nextPwd = String(newPassword ?? "");
+  if (nextPwd.length < 4) {
+    return { ok: false, message: "新密碼至少需要 4 碼" };
+  }
+
+  const acc = await fetchStudentAccountByKey(session.accountKey);
+  if (!acc) {
+    return { ok: false, message: "找不到您的學生帳號資料" };
+  }
+
+  if (!skipOldCheck) {
+    const oldH = await hashStudentPassword(oldPassword);
+    if (String(acc.passwordHash || "").toLowerCase() !== oldH.toLowerCase()) {
+      return { ok: false, message: "目前的密碼輸入錯誤" };
+    }
+  }
+
+  const nextH = await hashStudentPassword(nextPwd);
+  if (String(acc.passwordHash || "").toLowerCase() === nextH.toLowerCase()) {
+    return { ok: false, message: "新密碼不可與目前（預設）密碼相同，請換一組密碼" };
+  }
+
+  const now = Date.now();
+  if (mode === "firebase") {
+    await fb.update(fb.ref(fb.db, `studentAccounts/${session.accountKey}`), {
+      passwordHash: nextH,
+      mustChangePassword: false,
+      updatedAt: now
+    });
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    if (map[session.accountKey]) {
+      map[session.accountKey].passwordHash = nextH;
+      map[session.accountKey].mustChangePassword = false;
+      map[session.accountKey].updatedAt = now;
+      saveLocalStudentAccountsMap(map);
+    }
+  }
+
+  const updatedSession = { ...session, mustChangePassword: false };
+  saveStudentSession(updatedSession);
+  currentUser = buildStudentUserFromSession(updatedSession);
+  emit();
+
+  return { ok: true, message: "密碼修改成功！請牢記您的新密碼" };
+}
+
 export async function logout() {
   await initWallet();
+  clearStudentSession();
+  if (fbProfileUnsub) { fbProfileUnsub(); fbProfileUnsub = null; }
   if (mode === "firebase") {
-    await fb.signOut(fb.auth);
+    currentUser = null;
+    currentProfile = null;
+    try { await fb.signOut(fb.auth); } catch {}
     try { fb.goOffline(fb.db); } catch {}
+    emit();
   } else {
     currentUser = null;
     currentProfile = null;
@@ -1374,4 +1876,418 @@ export async function adminDeleteInactiveUsers(days) {
     await adminDeleteUser(t.uid);
   }
   return { ok: true, deleted: targets.length, message: `已清理 ${targets.length} 個超過 ${minDays} 天未活動的帳號` };
+}
+
+/* =========================================================================
+   8. 老師後台：學生學號帳號管理 API（整批匯入 / 單筆建立 / 還原密碼 / 刪除）
+   ========================================================================= */
+function requireTeacherAdmin() {
+  if (!isTeacherAdmin(currentUser)) {
+    throw new Error(`僅限老師帳號（${TEACHER_ADMIN_EMAIL}）存取`);
+  }
+}
+
+async function syncStudentUserProfile(acc) {
+  const uid = acc.uid || acc.accountKey;
+  const displayName = formatStudentDisplayName(acc);
+  const meta = {
+    displayName,
+    loginType: "student_id",
+    school: String(acc.school || ""),
+    enrollmentYear: String(acc.enrollmentYear || ""),
+    grade: String(acc.grade || ""),
+    className: String(acc.className || ""),
+    seatNo: String(acc.seatNo || ""),
+    name: String(acc.name || ""),
+    gender: String(acc.gender || ""),
+    studentId: String(acc.studentId || "")
+  };
+  const stuEmail = `${acc.studentId}@${slugifySchool(acc.school)}.stu`;
+
+  if (mode === "firebase") {
+    const userRef = fb.ref(fb.db, `users/${uid}`);
+    await fb.runTransaction(userRef, (curr) => {
+      if (!curr) {
+        return {
+          name: displayName,
+          email: stuEmail,
+          points: STARTING_POINTS,
+          avatar: { base: acc.gender === "女" ? "girl" : "boy", hat: "", outfit: "", accessory: "", pet: "", bg: "", frame: "" },
+          inventory: {},
+          games: { periodic_table: { high_score: 0, max_combo: 0 }, chemical_formula: { high_score: 0, max_combo: 0 } },
+          profile: meta,
+          last_updated: Date.now()
+        };
+      }
+      return {
+        ...curr,
+        name: displayName,
+        email: curr.email || stuEmail,
+        profile: { ...(curr.profile || {}), ...meta }
+      };
+    });
+  } else {
+    const key = `${LOCAL_STUDENT_WALLET_PREFIX}${uid}`;
+    let existing = null;
+    try { existing = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+    const next = existing
+      ? { ...existing, name: displayName, profile: { ...(existing.profile || {}), ...meta } }
+      : defaultProfile(buildStudentUserFromSession({ ...acc, displayName, email: stuEmail }));
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+  }
+}
+
+export async function adminListStudentAccounts() {
+  await initWallet();
+  requireTeacherAdmin();
+  let val = {};
+  if (mode === "firebase") {
+    const snap = await fb.get(fb.ref(fb.db, "studentAccounts"));
+    val = snap.exists() ? snap.val() : {};
+  } else {
+    val = loadLocalStudentAccountsMap();
+  }
+  return Object.values(val || {})
+    .filter((a) => a && typeof a === "object")
+    .sort((a, b) => {
+      const s = String(a.school || "").localeCompare(String(b.school || ""), "zh-Hant");
+      if (s !== 0) return s;
+      const y = String(b.enrollmentYear || "").localeCompare(String(a.enrollmentYear || ""), "zh-Hant");
+      if (y !== 0) return y;
+      const g = (Number(a.grade) || 0) - (Number(b.grade) || 0);
+      if (g !== 0) return g;
+      const c = String(a.className || "").localeCompare(String(b.className || ""), "zh-Hant", { numeric: true });
+      if (c !== 0) return c;
+      return (Number(a.seatNo) || 0) - (Number(b.seatNo) || 0);
+    });
+}
+
+export async function adminCreateStudentAccount({
+  school,
+  enrollmentYear,
+  grade,
+  className,
+  seatNo,
+  name,
+  gender = "男",
+  studentId,
+  defaultPassword,
+  overwrite = false
+}) {
+  await initWallet();
+  requireTeacherAdmin();
+
+  const sc = String(school || "").trim();
+  const yr = String(enrollmentYear || "").trim();
+  const gr = String(grade || "").trim();
+  const cl = String(className || "").trim();
+  const se = String(seatNo || "").trim();
+  const nm = String(name || "").trim();
+  const gd = String(gender || "男").trim() || "男";
+  const sid = String(studentId || "").trim();
+  const pwd = String(defaultPassword ?? "");
+
+  if (!sc || !yr || !gr || !cl || !se || !nm || !sid || !pwd) {
+    return { ok: false, message: "請填寫所有必填欄位（學校、入學年、年級、班級、座號、姓名、學號、預設密碼）" };
+  }
+  if (pwd.length < 4) {
+    return { ok: false, message: "預設密碼至少需要 4 碼" };
+  }
+
+  const accountKey = buildStudentUid(sc, yr, sid);
+  const existing = await fetchStudentAccountByKey(accountKey);
+  if (existing && !overwrite) {
+    return {
+      ok: false,
+      exists: true,
+      accountKey,
+      message: `同校同入學年已存在學號「${sid}」（${existing.name || ""}），請確認是否覆蓋`
+    };
+  }
+
+  const now = Date.now();
+  const pwdHash = await hashStudentPassword(pwd);
+  const record = {
+    accountKey,
+    uid: accountKey,
+    school: sc,
+    enrollmentYear: yr,
+    grade: gr,
+    className: cl,
+    seatNo: se,
+    name: nm,
+    gender: gd,
+    studentId: sid,
+    passwordHash: pwdHash,
+    mustChangePassword: true,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+    lastLoginAt: existing?.lastLoginAt || null
+  };
+
+  if (mode === "firebase") {
+    await fb.set(fb.ref(fb.db, `studentAccounts/${accountKey}`), record);
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    map[accountKey] = record;
+    saveLocalStudentAccountsMap(map);
+  }
+  await syncStudentUserProfile(record);
+
+  return {
+    ok: true,
+    created: !existing,
+    record,
+    message: existing ? `已覆蓋更新學生「${nm}（${sid}）」並重設密碼` : `已建立學生帳號「${nm}（${sid}）」`
+  };
+}
+
+export async function adminBatchImportStudents({
+  school,
+  enrollmentYear,
+  defaultPassword,
+  duplicateMode = "info_only", // "info_only" | "reset_all"
+  rows = []
+}) {
+  await initWallet();
+  requireTeacherAdmin();
+
+  const sc = String(school || "").trim();
+  const yr = String(enrollmentYear || "").trim();
+  const pwd = String(defaultPassword ?? "");
+
+  if (!sc) return { ok: false, message: "請填寫學校名稱" };
+  if (!yr) return { ok: false, message: "請填寫入學年（例如 114）" };
+  if (!pwd || pwd.length < 4) return { ok: false, message: "本批預設密碼必填且至少 4 碼" };
+  if (!Array.isArray(rows) || !rows.length) return { ok: false, message: "沒有可匯入的資料列" };
+
+  const existingList = await adminListStudentAccounts();
+  const existingMap = {};
+  for (const a of existingList) existingMap[a.accountKey || a.uid] = a;
+
+  const pwdHash = await hashStudentPassword(pwd);
+  const now = Date.now();
+  let created = 0;
+  let updated = 0;
+  let resetPwd = 0;
+  let skipped = 0;
+  const localMap = mode === "local" ? loadLocalStudentAccountsMap() : null;
+  const fbUpdates = {};
+  const toSyncProfiles = [];
+
+  for (const r of rows) {
+    const gr = String(r.grade || "").trim();
+    const cl = String(r.className || "").trim();
+    const se = String(r.seatNo || "").trim();
+    const nm = String(r.name || "").trim();
+    const gd = String(r.gender || "男").trim() || "男";
+    const sid = String(r.studentId || "").trim();
+    if (!gr || !cl || !se || !nm || !sid) {
+      skipped++;
+      continue;
+    }
+
+    const accountKey = buildStudentUid(sc, yr, sid);
+    const prev = existingMap[accountKey];
+    let record;
+
+    if (!prev) {
+      record = {
+        accountKey,
+        uid: accountKey,
+        school: sc,
+        enrollmentYear: yr,
+        grade: gr,
+        className: cl,
+        seatNo: se,
+        name: nm,
+        gender: gd,
+        studentId: sid,
+        passwordHash: pwdHash,
+        mustChangePassword: true,
+        createdAt: now,
+        updatedAt: now,
+        lastLoginAt: null
+      };
+      created++;
+    } else if (duplicateMode === "reset_all") {
+      record = {
+        ...prev,
+        school: sc,
+        enrollmentYear: yr,
+        grade: gr,
+        className: cl,
+        seatNo: se,
+        name: nm,
+        gender: gd,
+        studentId: sid,
+        passwordHash: pwdHash,
+        mustChangePassword: true,
+        updatedAt: now
+      };
+      updated++;
+      resetPwd++;
+    } else {
+      // 僅更新基本資料，保留密碼與點數
+      record = {
+        ...prev,
+        school: sc,
+        enrollmentYear: yr,
+        grade: gr,
+        className: cl,
+        seatNo: se,
+        name: nm,
+        gender: gd,
+        studentId: sid,
+        updatedAt: now
+      };
+      updated++;
+    }
+
+    if (mode === "firebase") {
+      fbUpdates[`studentAccounts/${accountKey}`] = record;
+    } else {
+      localMap[accountKey] = record;
+    }
+    toSyncProfiles.push(record);
+  }
+
+  if (mode === "firebase") {
+    if (Object.keys(fbUpdates).length) {
+      await fb.update(fb.ref(fb.db), fbUpdates);
+    }
+  } else {
+    saveLocalStudentAccountsMap(localMap);
+  }
+
+  for (const rec of toSyncProfiles) {
+    await syncStudentUserProfile(rec);
+  }
+
+  return {
+    ok: true,
+    created,
+    updated,
+    resetPwd,
+    skipped,
+    total: created + updated,
+    message: `匯入完成：新增 ${created} 筆、更新 ${updated} 筆${resetPwd ? `（含重設密碼 ${resetPwd} 筆）` : ""}${skipped ? `、略過異常 ${skipped} 筆` : ""}`
+  };
+}
+
+export async function adminUpdateStudentAccount(accountKey, patch) {
+  await initWallet();
+  requireTeacherAdmin();
+  const prev = await fetchStudentAccountByKey(accountKey);
+  if (!prev) return { ok: false, message: "找不到該學生帳號" };
+
+  const updated = {
+    ...prev,
+    grade: patch.grade !== undefined ? String(patch.grade).trim() : prev.grade,
+    className: patch.className !== undefined ? String(patch.className).trim() : prev.className,
+    seatNo: patch.seatNo !== undefined ? String(patch.seatNo).trim() : prev.seatNo,
+    name: patch.name !== undefined ? String(patch.name).trim() : prev.name,
+    gender: patch.gender !== undefined ? String(patch.gender).trim() : prev.gender,
+    updatedAt: Date.now()
+  };
+
+  if (mode === "firebase") {
+    await fb.update(fb.ref(fb.db, `studentAccounts/${accountKey}`), {
+      grade: updated.grade,
+      className: updated.className,
+      seatNo: updated.seatNo,
+      name: updated.name,
+      gender: updated.gender,
+      updatedAt: updated.updatedAt
+    });
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    map[accountKey] = updated;
+    saveLocalStudentAccountsMap(map);
+  }
+  await syncStudentUserProfile(updated);
+  return { ok: true, record: updated, message: `已更新「${updated.name}」的資料` };
+}
+
+export async function adminResetStudentPassword(accountKey, newDefaultPassword) {
+  await initWallet();
+  requireTeacherAdmin();
+  const pwd = String(newDefaultPassword ?? "");
+  if (pwd.length < 4) return { ok: false, message: "還原密碼至少需要 4 碼" };
+
+  const prev = await fetchStudentAccountByKey(accountKey);
+  if (!prev) return { ok: false, message: "找不到該學生帳號" };
+
+  const pwdHash = await hashStudentPassword(pwd);
+  const now = Date.now();
+  if (mode === "firebase") {
+    await fb.update(fb.ref(fb.db, `studentAccounts/${accountKey}`), {
+      passwordHash: pwdHash,
+      mustChangePassword: true,
+      updatedAt: now
+    });
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    if (map[accountKey]) {
+      map[accountKey].passwordHash = pwdHash;
+      map[accountKey].mustChangePassword = true;
+      map[accountKey].updatedAt = now;
+      saveLocalStudentAccountsMap(map);
+    }
+  }
+  return { ok: true, message: `已將「${prev.name}（${prev.studentId}）」的密碼還原為預設密碼，下次登入將強制改密` };
+}
+
+export async function adminBatchResetStudentPasswords(accountKeys, newDefaultPassword) {
+  await initWallet();
+  requireTeacherAdmin();
+  const pwd = String(newDefaultPassword ?? "");
+  if (pwd.length < 4) return { ok: false, message: "還原密碼至少需要 4 碼" };
+  if (!Array.isArray(accountKeys) || !accountKeys.length) {
+    return { ok: false, message: "請先勾選或篩選要還原密碼的學生" };
+  }
+  const pwdHash = await hashStudentPassword(pwd);
+  const now = Date.now();
+  if (mode === "firebase") {
+    const updates = {};
+    for (const k of accountKeys) {
+      updates[`studentAccounts/${k}/passwordHash`] = pwdHash;
+      updates[`studentAccounts/${k}/mustChangePassword`] = true;
+      updates[`studentAccounts/${k}/updatedAt`] = now;
+    }
+    await fb.update(fb.ref(fb.db), updates);
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    for (const k of accountKeys) {
+      if (map[k]) {
+        map[k].passwordHash = pwdHash;
+        map[k].mustChangePassword = true;
+        map[k].updatedAt = now;
+      }
+    }
+    saveLocalStudentAccountsMap(map);
+  }
+  return { ok: true, count: accountKeys.length, message: `已批次還原 ${accountKeys.length} 位學生的密碼` };
+}
+
+export async function adminDeleteStudentAccount(accountKey, alsoDeleteUserPoints = false) {
+  await initWallet();
+  requireTeacherAdmin();
+  const prev = await fetchStudentAccountByKey(accountKey);
+  if (!prev) return { ok: false, message: "找不到該學生帳號" };
+
+  if (mode === "firebase") {
+    await fb.remove(fb.ref(fb.db, `studentAccounts/${accountKey}`));
+    if (alsoDeleteUserPoints) {
+      await fb.remove(fb.ref(fb.db, `users/${prev.uid || accountKey}`));
+    }
+  } else {
+    const map = loadLocalStudentAccountsMap();
+    delete map[accountKey];
+    saveLocalStudentAccountsMap(map);
+    if (alsoDeleteUserPoints) {
+      try { localStorage.removeItem(`${LOCAL_STUDENT_WALLET_PREFIX}${prev.uid || accountKey}`); } catch {}
+    }
+  }
+  return { ok: true, message: `已刪除學生帳號「${prev.name}（${prev.studentId}）」${alsoDeleteUserPoints ? "（含點數紀錄）" : ""}` };
 }

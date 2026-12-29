@@ -2,20 +2,47 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "studentAccounts": {
+      ".read": "auth !== null",
+      ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
+      "$accountKey": {
+        "passwordHash": {
+          ".write": "auth !== null && data.parent().exists()",
+          ".validate": "newData.isString() && newData.val().length >= 32 && newData.val().length <= 128"
+        },
+        "mustChangePassword": {
+          ".write": "auth !== null && data.parent().exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "updatedAt": {
+          ".write": "auth !== null && data.parent().exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "lastLoginAt": {
+          ".write": "auth !== null && data.parent().exists()",
+          ".validate": "newData.isNumber() || newData.val() === null"
+        }
+      }
+    },
     "users": {
       ".read": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
       ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
       "$uid": {
-        ".read": "auth !== null && (auth.uid === $uid || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
-        ".write": "auth !== null && (auth.uid === $uid || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
+        ".read": "auth !== null && (auth.uid === $uid || $uid.beginsWith('stu_') || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
+        ".write": "auth !== null && (auth.uid === $uid || $uid.beginsWith('stu_') || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
         "name": {
-          ".validate": "newData.isString() && newData.val().length <= 60"
+          ".validate": "newData.isString() && newData.val().length <= 80"
         },
         "email": {
-          ".validate": "newData.isString() && newData.val().length <= 120"
+          ".validate": "newData.isString() && newData.val().length <= 160"
         },
         "points": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "profile": {
+          "$field": {
+            ".validate": "newData.isString() || newData.isNumber() || newData.isBoolean()"
+          }
         },
         "avatar": {
           "base": {

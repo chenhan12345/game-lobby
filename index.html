@@ -169,13 +169,140 @@
       margin: 2px 0 0;
     }
 
-    /* Login Gate Banner */
+    /* Login Gate Split Layout */
     .login-banner {
-      text-align: center;
-      padding: 38px 20px;
+      padding: 28px 22px;
+      max-width: 720px;
+      margin: 0 auto;
     }
-    .login-banner h1 { margin: 0 0 8px; font-size: 1.65rem; font-weight: 900; }
-    .login-banner p { margin: 0 0 20px; color: var(--muted); }
+    .login-banner h1 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 900; text-align: center; }
+    .login-banner > p.login-sub { margin: 0 0 18px; color: var(--muted); text-align: center; font-size: 0.92rem; }
+    .stu-login-card {
+      background: linear-gradient(180deg, #fff9fc 0%, #ffffff 100%);
+      border: 2px solid #c4b5fd;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(109, 71, 217, 0.12);
+      text-align: left;
+    }
+    .stu-login-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stu-login-title h2 { margin: 0; font-size: 1.18rem; font-weight: 900; color: var(--primary-dark); }
+    .stu-callout {
+      background: #fffbeb;
+      border: 1.5px solid #fbbf24;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      color: #78350f;
+      line-height: 1.65;
+    }
+    .stu-callout strong.co-head { display: block; font-size: 0.94rem; margin-bottom: 4px; color: #92400e; }
+    .stu-callout ol { margin: 0; padding-left: 18px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 12px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field-group label { font-size: 0.82rem; font-weight: 800; color: var(--text); }
+    .field-group .input, .field-group select.input, .field-group textarea.input {
+      margin-bottom: 0;
+      padding: 9px 11px;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap .input { padding-right: 64px; }
+    .pwd-toggle {
+      position: absolute;
+      right: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .login-err {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 6px 0 10px;
+    }
+    .google-alt-card {
+      margin-top: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .google-alt-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Admin Tabs & Tables */
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #8b6ce6, #6d47d9);
+      color: #fff;
+      border-color: transparent;
+    }
+    .admin-pane { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; min-height: 180px; max-height: 58vh; padding-right: 2px; }
+    .adm-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .adm-table th, .adm-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    .adm-table th { background: var(--surface-2); color: var(--primary-dark); font-weight: 800; position: sticky; top: 0; }
+    .adm-table tr.row-err td { background: #fee2e2; color: #991b1b; }
+    .adm-table tr.row-dup td { background: #fef9c3; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .radio-row { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; background: var(--surface-2); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .radio-row label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; font-weight: 600; }
+    .stu-identity-box {
+      background: var(--primary-soft);
+      border: 1px solid #d6c8ff;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
 
     /* Hero Character Studio */
     .hero-grid {
@@ -526,21 +653,84 @@
         <button id="btnSfxToggle" class="btn btn-sm" type="button" title="開關互動音效">🔊 音效</button>
         <a href="./guide.html" target="_blank" rel="noopener" class="btn btn-sm">📖 使用說明</a>
         <button id="btnAdminPanel" class="btn btn-sm btn-danger hidden" type="button">👩‍🏫 老師管理後台</button>
-        <button id="btnLogin" class="btn btn-primary btn-sm hidden" type="button">🔐 Google 登入</button>
+        <button id="btnChangePwdTop" class="btn btn-sm btn-soft hidden" type="button">🔐 修改密碼</button>
+        <button id="btnLogin" class="btn btn-primary btn-sm hidden" type="button">🔐 登入</button>
         <button id="btnLogout" class="btn btn-sm hidden" type="button">登出</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- 未登入畫面（Firebase 模式未登入時顯示） -->
+    <!-- 未登入畫面（明確分流：學生學號登入為主、Google 登入為輔） -->
     <section id="loginGate" class="card login-banner hidden">
-      <div style="font-size:3rem;margin-bottom:8px;">🏫</div>
+      <div style="font-size:2.6rem;margin-bottom:4px;text-align:center;">🏫</div>
       <h1>歡迎來到跨遊戲點數銀行與道具大廳</h1>
-      <p>使用學校或個人 Google 帳號登入，累積理化遊戲點數、幫學生角色換裝養寵物，並把道具帶進遊戲使用！</p>
-      <button id="btnGateLogin" class="btn btn-primary" type="button" style="font-size:1rem;padding:12px 24px;">🔐 使用 Google 帳號登入開始</button>
-      <p style="margin:16px auto 0;max-width:520px;font-size:0.8rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;line-height:1.6;">
-        📌 <strong>帳號保留說明：</strong>為維護系統容量與資料整潔，凡<strong>超過 180 天未登入或未活動</strong>之帳號，本平台保有逕行清理與刪除之權利，恕不另行通知，亦不得提出異議（刪除後點數、裝扮、寵物與紀錄將無法復原）。登入即表示您已瞭解並同意本規範。
+      <p class="login-sub">累積理化與各科遊戲點數、幫學生角色換裝養寵物，並把道具帶進遊戲使用！</p>
+
+      <!-- 選項二（主要／學生專用）：學生學號登入 -->
+      <div class="stu-login-card">
+        <div class="stu-login-title">
+          <h2>🎓 學生學號登入（主要入口）</h2>
+          <span class="badge badge-fb">全體學生專用</span>
+        </div>
+
+        <div class="stu-callout">
+          <strong class="co-head">📢 同學請直接使用「學號登入」</strong>
+          <ol>
+            <li>學校 <code>st</code> 帳號無法使用 Google 登入，<strong>所有學生請一律使用此處的「學號登入」</strong>。</li>
+            <li><strong>第一次登入請先向老師詢問「預設密碼」</strong>。</li>
+            <li>初次登入成功後，系統會<strong>強制要求立即修改為個人新密碼</strong>，修改完成即可開始累積點數與兌換道具！</li>
+            <li>若不慎忘記密碼，請找老師協助「還原預設密碼」。</li>
+          </ol>
+        </div>
+
+        <form id="stuLoginForm" autocomplete="off">
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="stuSchoolSelect">學校</label>
+              <select id="stuSchoolSelect" class="input">
+                <option value="">載入學校清單中...</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="stuYearSelect">入學年</label>
+              <select id="stuYearSelect" class="input">
+                <option value="">自動比對（免選）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="stuIdInput">學號</label>
+              <input id="stuIdInput" class="input" type="text" placeholder="請輸入學號（例如 1140165）" required />
+            </div>
+            <div class="field-group">
+              <label for="stuPwdInput">密碼</label>
+              <div class="pwd-wrap">
+                <input id="stuPwdInput" class="input" type="password" placeholder="請輸入密碼或老師給的預設密碼" required />
+                <button id="btnToggleStuPwd" class="pwd-toggle" type="button">顯示</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="stuLoginErr" class="login-err hidden"></div>
+
+          <button id="btnStuLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;font-size:1.02rem;padding:12px 20px;margin-top:4px;">
+            🎓 學號登入開始
+          </button>
+        </form>
+      </div>
+
+      <!-- 選項一（次要／老師或個人用）：Google 帳號登入 -->
+      <div class="google-alt-card">
+        <div style="font-size:0.86rem;font-weight:800;color:var(--muted);margin-bottom:8px;">選項一（次要／老師或個人用）</div>
+        <button id="btnGateLogin" class="btn btn-soft" type="button" style="font-size:0.94rem;padding:10px 20px;">🔐 使用個人 Google 帳號登入</button>
+        <div class="google-alt-note">（老師管理後台／個人 Gmail 專用；學校 <code>st</code> 帳號無法使用此方式）</div>
+      </div>
+
+      <p style="margin:14px auto 0;font-size:0.78rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;line-height:1.6;text-align:center;">
+        📌 <strong>帳號保留說明：</strong>為維護系統容量與資料整潔，凡<strong>超過 180 天未登入或未活動</strong>之帳號，本平台保有逕行清理與刪除之權利，恕不另行通知，亦不得提出異議。登入即表示您已瞭解並同意本規範。
       </p>
     </section>
 
@@ -553,6 +743,10 @@
           <div class="hero-info">
             <h1 id="heroName">體驗同學</h1>
             <div id="heroEmail" class="hero-email">demo@school.edu.tw</div>
+            <div id="heroStuActions" class="hidden" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+              <span id="heroStuSchoolBadge" class="badge badge-blue"></span>
+              <button id="btnChangePwdHero" class="btn btn-sm btn-soft" type="button">🔐 修改個人密碼</button>
+            </div>
             <div id="equippedSummary" class="equipped-chips"></div>
             <div class="base-switch">
               <span style="font-size:0.84rem;font-weight:800;color:var(--muted);">免費切換學生角色：</span>
@@ -630,31 +824,276 @@
     </div>
   </div>
 
+  <!-- 強制修改密碼彈窗（初次登入／老師還原密碼後，不可關閉略過） -->
+  <div id="forcePwdModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:440px;">
+      <h3 style="color:var(--primary-dark);">🔐 請設定您的新密碼</h3>
+      <p style="margin-bottom:10px;">為了保護您的點數與道具安全，初次登入或老師還原密碼後，必須先設定個人新密碼才能進入大廳。</p>
+      <div id="forcePwdIdentity" class="stu-identity-box"></div>
+      <form id="forcePwdForm" autocomplete="off">
+        <div class="field-group">
+          <label for="forceNewPwd">新密碼（至少 4 碼，且不可與預設密碼相同）</label>
+          <input id="forceNewPwd" class="input" type="password" minlength="4" placeholder="請輸入新密碼（至少 4 碼）" required />
+        </div>
+        <div class="field-group">
+          <label for="forceConfirmPwd">再次確認新密碼</label>
+          <input id="forceConfirmPwd" class="input" type="password" minlength="4" placeholder="請再輸入一次新密碼" required />
+        </div>
+        <div id="forcePwdErr" class="login-err hidden"></div>
+        <div class="modal-actions" style="margin-top:12px;justify-content:space-between;">
+          <button id="btnForcePwdLogout" class="btn" type="button">取消並登出</button>
+          <button id="btnForcePwdSubmit" class="btn btn-primary" type="submit">✅ 確認修改並進入大廳</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 大廳內個人修改密碼彈窗 -->
+  <div id="changePwdModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <h3>🔐 修改個人密碼</h3>
+      <p>請輸入目前密碼與想要更換的新密碼（至少 4 碼）。</p>
+      <form id="changePwdForm" autocomplete="off">
+        <div class="field-group">
+          <label for="curPwdInput">目前密碼</label>
+          <input id="curPwdInput" class="input" type="password" placeholder="請輸入目前密碼" required />
+        </div>
+        <div class="field-group">
+          <label for="newPwdInput">新密碼（至少 4 碼）</label>
+          <input id="newPwdInput" class="input" type="password" minlength="4" placeholder="請輸入新密碼" required />
+        </div>
+        <div class="field-group">
+          <label for="confirmNewPwdInput">再次確認新密碼</label>
+          <input id="confirmNewPwdInput" class="input" type="password" minlength="4" placeholder="請再輸入一次新密碼" required />
+        </div>
+        <div id="changePwdErr" class="login-err hidden"></div>
+        <div class="modal-actions" style="margin-top:12px;">
+          <button id="btnChangePwdCancel" class="btn" type="button">取消</button>
+          <button id="btnChangePwdSubmit" class="btn btn-primary" type="submit">確認修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 老師限定管理後台彈窗（綁定 chartan12345@gmail.com） -->
   <div id="adminModal" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:680px;max-height:88vh;display:flex;flex-direction:column;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+    <div class="modal" style="max-width:880px;max-height:90vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
         <h3 style="margin:0;">👩‍🏫 老師限定管理後台</h3>
         <span id="adminTotalBadge" class="badge badge-purple">共 0 位</span>
       </div>
-      <p style="margin:0 0 12px;font-size:0.84rem;">
-        綁定帳號：<code>chartan12345@gmail.com</code>（僅此帳號在 Firebase 正式模式可存取全部學生紀錄與清理逾期帳號；本機體驗模式含 2 筆範例逾期資料供預覽）。
+      <p style="margin:0 0 10px;font-size:0.82rem;">
+        綁定帳號：<code>chartan12345@gmail.com</code>（可管理全校多屆學生學號名冊、整批匯入、還原密碼與清理逾期帳號）。
       </p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
-        <select id="adminInactiveFilter" class="btn btn-sm" style="font-weight:700;">
-          <option value="0">篩選：全部學生</option>
-          <option value="30">超過 30 天未活動</option>
-          <option value="90">超過 90 天未活動</option>
-          <option value="180" selected>超過 180 天未活動</option>
-          <option value="365">超過 365 天未活動</option>
-        </select>
-        <button id="btnAdminRefresh" class="btn btn-sm" type="button">🔄 重新整理</button>
-        <button id="btnAdminExport" class="btn btn-sm btn-soft" type="button">📥 匯出全班 JSON 備份</button>
-        <button id="btnAdminClean" class="btn btn-sm btn-danger" type="button">🗑️ 一鍵清理篩選帳號</button>
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-adm-tab="cleanup" type="button">📊 逾期清理與備份</button>
+        <button class="admin-tab-btn" data-adm-tab="import" type="button">📥 整批快貼匯入</button>
+        <button class="admin-tab-btn" data-adm-tab="create" type="button">➕ 單筆建立</button>
+        <button class="admin-tab-btn" data-adm-tab="manage" type="button">🔑 學號管理與還原密碼</button>
       </div>
-      <div id="adminUserList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;padding-right:4px;min-height:120px;max-height:46vh;"></div>
-      <div class="modal-actions" style="margin-top:14px;">
+
+      <datalist id="adminSchoolDatalist"></datalist>
+
+      <!-- Tab 1：逾期清理與備份 -->
+      <div id="admTabCleanup" class="admin-pane">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="adminInactiveFilter" class="btn btn-sm" style="font-weight:700;">
+            <option value="0">篩選：全部學生</option>
+            <option value="30">超過 30 天未活動</option>
+            <option value="90">超過 90 天未活動</option>
+            <option value="180" selected>超過 180 天未活動</option>
+            <option value="365">超過 365 天未活動</option>
+          </select>
+          <button id="btnAdminRefresh" class="btn btn-sm" type="button">🔄 重新整理</button>
+          <button id="btnAdminExport" class="btn btn-sm btn-soft" type="button">📥 匯出全班 JSON 備份</button>
+          <button id="btnAdminClean" class="btn btn-sm btn-danger" type="button">🗑️ 一鍵清理篩選帳號</button>
+        </div>
+        <div id="adminUserList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Tab 2：整批快貼匯入學生 -->
+      <div id="admTabImport" class="admin-pane hidden">
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+          <div class="field-group">
+            <label for="impSchool">學校（必填）</label>
+            <input id="impSchool" class="input" type="text" list="adminSchoolDatalist" placeholder="例：臺中市立大墩國民中學" />
+          </div>
+          <div class="field-group">
+            <label for="impYear">入學年（必填）</label>
+            <input id="impYear" class="input" type="text" placeholder="例：114" />
+          </div>
+          <div class="field-group">
+            <label for="impDefaultPwd">本批預設密碼（必填，至少 4 碼）</label>
+            <input id="impDefaultPwd" class="input" type="text" placeholder="例：ddjh1234" />
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:-4px;">💡 學生第一次登入需使用此預設密碼，登入後系統將強制要求改密。</div>
+
+        <div class="radio-row">
+          <div style="font-weight:800;color:var(--text);">重複學號處理方式：</div>
+          <label><input type="radio" name="impDupMode" value="info_only" checked /> 僅更新基本資料（年級／班級／座號／姓名），保留學生已修改的密碼與點數（預設）</label>
+          <label><input type="radio" name="impDupMode" value="reset_all" /> 覆蓋基本資料並重設為本次預設密碼（點數仍保留）</label>
+        </div>
+
+        <div class="field-group">
+          <label for="impTextarea">Excel / Google Sheets 6 欄貼上區（固定順序：<code>年級 | 班級 | 座號 | 姓名 | 性別 | 學號</code>，支援 Tab 或逗號分隔）</label>
+          <textarea id="impTextarea" class="input" rows="5" style="font-family:Consolas,monospace;font-size:0.84rem;resize:vertical;" placeholder="年級&#9;班級&#9;座號&#9;姓名&#9;性別&#9;學號&#10;8&#9;6&#9;1&#9;王小明&#9;男&#9;1140165&#10;8&#9;6&#9;2&#9;林小華&#9;女&#9;1140166"></textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="impPreviewStats" class="badge badge-purple">尚未貼上資料</span>
+          <button id="btnImpConfirm" class="btn btn-primary btn-sm" type="button" disabled>📥 確認整批匯入</button>
+        </div>
+        <div id="impPreviewWrap" class="adm-table-wrap hidden">
+          <table class="adm-table">
+            <thead>
+              <tr><th>列</th><th>年級</th><th>班級</th><th>座號</th><th>姓名</th><th>性別</th><th>學號</th><th>狀態</th></tr>
+            </thead>
+            <tbody id="impPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3：單筆建立學生帳號 -->
+      <div id="admTabCreate" class="admin-pane hidden">
+        <form id="stuCreateForm" autocomplete="off">
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="crtSchool">學校（必填）</label>
+              <input id="crtSchool" class="input" type="text" list="adminSchoolDatalist" placeholder="例：臺中市立大墩國民中學" required />
+            </div>
+            <div class="field-group">
+              <label for="crtYear">入學年（必填）</label>
+              <input id="crtYear" class="input" type="text" placeholder="例：114" required />
+            </div>
+            <div class="field-group">
+              <label for="crtGrade">年級（必填）</label>
+              <input id="crtGrade" class="input" type="text" placeholder="例：8" required />
+            </div>
+            <div class="field-group">
+              <label for="crtClass">班級（必填）</label>
+              <input id="crtClass" class="input" type="text" placeholder="例：6" required />
+            </div>
+            <div class="field-group">
+              <label for="crtSeat">座號（必填）</label>
+              <input id="crtSeat" class="input" type="text" placeholder="例：1" required />
+            </div>
+            <div class="field-group">
+              <label for="crtName">姓名（必填）</label>
+              <input id="crtName" class="input" type="text" placeholder="例：王小明" required />
+            </div>
+            <div class="field-group">
+              <label for="crtGender">性別</label>
+              <select id="crtGender" class="input">
+                <option value="男">男</option>
+                <option value="女">女</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="crtStudentId">學號（必填）</label>
+              <input id="crtStudentId" class="input" type="text" placeholder="例：1140165" required />
+            </div>
+            <div class="field-group">
+              <label for="crtDefaultPwd">預設密碼（必填，至少 4 碼）</label>
+              <input id="crtDefaultPwd" class="input" type="text" minlength="4" placeholder="例：ddjh1234" required />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button id="btnCrtSubmit" class="btn btn-ok" type="submit">➕ 建立學生帳號</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 4：學號管理與還原密碼 -->
+      <div id="admTabManage" class="admin-pane hidden">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="mngSchoolFilter" class="btn btn-sm"><option value="">全部學校</option></select>
+          <select id="mngYearFilter" class="btn btn-sm"><option value="">全部入學年</option></select>
+          <select id="mngClassFilter" class="btn btn-sm"><option value="">全部班級</option></select>
+          <input id="mngSearchInput" class="input" type="text" placeholder="搜尋姓名或學號..." style="margin:0;padding:6px 10px;font-size:0.84rem;flex:1;min-width:140px;" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <span id="mngCountBadge" class="badge badge-purple">共 0 筆</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="btnMngRefresh" class="btn btn-sm" type="button">🔄 重新整理</button>
+            <button id="btnMngExportCsv" class="btn btn-sm btn-soft" type="button">📥 匯出篩選 CSV</button>
+            <button id="btnMngBatchReset" class="btn btn-sm btn-gold" type="button">🔑 批次還原篩選密碼</button>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr><th>學校／入學年</th><th>班級座號</th><th>姓名（性別）</th><th>學號</th><th>密碼狀態</th><th>操作</th></tr>
+            </thead>
+            <tbody id="mngTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:12px;">
         <button id="btnAdminClose" class="btn" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 老師還原密碼小彈窗（單筆／批次共用） -->
+  <div id="stuResetPwdModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:410px;">
+      <h3 id="stuResetTitle">🔑 還原預設密碼</h3>
+      <p id="stuResetDesc">確認後該生下次登入必須重新設定個人密碼。</p>
+      <div class="field-group">
+        <label for="stuResetPwdInput">設定還原後的預設密碼（至少 4 碼）</label>
+        <input id="stuResetPwdInput" class="input" type="text" minlength="4" placeholder="請輸入預設密碼" />
+      </div>
+      <div class="modal-actions">
+        <button id="btnStuResetCancel" class="btn" type="button">取消</button>
+        <button id="btnStuResetConfirm" class="btn btn-gold" type="button">確認還原</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 老師編輯學生資料小彈窗 -->
+  <div id="stuEditModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:430px;">
+      <h3>✏️ 編輯學生基本資料</h3>
+      <p id="stuEditSub"></p>
+      <div class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="field-group"><label for="editGrade">年級</label><input id="editGrade" class="input" type="text" /></div>
+        <div class="field-group"><label for="editClass">班級</label><input id="editClass" class="input" type="text" /></div>
+        <div class="field-group"><label for="editSeat">座號</label><input id="editSeat" class="input" type="text" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field-group"><label for="editName">姓名</label><input id="editName" class="input" type="text" /></div>
+        <div class="field-group">
+          <label for="editGender">性別</label>
+          <select id="editGender" class="input">
+            <option value="男">男</option>
+            <option value="女">女</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:8px;">
+        <button id="btnStuEditCancel" class="btn" type="button">取消</button>
+        <button id="btnStuEditConfirm" class="btn btn-primary" type="button">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 老師刪除學生帳號確認小彈窗 -->
+  <div id="stuDeleteModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:410px;">
+      <h3 style="color:var(--danger);">🗑️ 刪除學生帳號</h3>
+      <p id="stuDeleteDesc">確定要刪除此學生帳號嗎？</p>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;margin-bottom:14px;cursor:pointer;">
+        <input id="stuDeleteWithPoints" type="checkbox" style="width:16px;height:16px;" />
+        一併清除該生的點數、裝扮與遊戲紀錄
+      </label>
+      <div class="modal-actions">
+        <button id="btnStuDelCancel" class="btn" type="button">取消</button>
+        <button id="btnStuDelConfirm" class="btn btn-danger" type="button">確認刪除</button>
       </div>
     </div>
   </div>
@@ -685,7 +1124,11 @@
       SHOP_CATALOG,
       ITEM_MAP,
       initWallet,
+      getCurrentUser,
       loginWithGoogle,
+      loginWithStudentId,
+      changeStudentPassword,
+      listStudentSchools,
       logout,
       onWalletChange,
       buyItem,
@@ -699,8 +1142,15 @@
       isTeacherAdmin,
       adminListUsers,
       adminDeleteUser,
-      adminDeleteInactiveUsers
-    } from "./wallet.js?v=20261229a";
+      adminDeleteInactiveUsers,
+      adminListStudentAccounts,
+      adminCreateStudentAccount,
+      adminBatchImportStudents,
+      adminUpdateStudentAccount,
+      adminResetStudentPassword,
+      adminBatchResetStudentPasswords,
+      adminDeleteStudentAccount
+    } from "./wallet.js?v=20261229b";
     import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
     const $ = (id) => document.getElementById(id);
@@ -736,10 +1186,22 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function renderHero(profile) {
+    function renderHero(profile, user) {
       $("heroAvatar").innerHTML = renderAvatarSVG(profile, 162);
-      $("heroName").textContent = profile.name || "同學";
-      $("heroEmail").textContent = profile.email || "";
+      const isStu = user?.loginType === "student_id";
+      if (isStu) {
+        const cls = String(user.className || "").trim();
+        const clsPad = /^\d$/.test(cls) ? `0${cls}` : cls;
+        const label = `${user.grade || ""}${clsPad} ${user.seatNo || ""}號 ${user.name || ""}（${user.studentId || ""}）`.trim();
+        $("heroName").textContent = label || profile.name || "同學";
+        $("heroEmail").textContent = `${user.school || ""}｜${user.enrollmentYear || ""} 入學｜學號：${user.studentId || ""}`;
+        $("heroStuActions").classList.remove("hidden");
+        $("heroStuSchoolBadge").textContent = `🎓 學號登入｜${user.school || ""}`;
+      } else {
+        $("heroName").textContent = profile.name || "同學";
+        $("heroEmail").textContent = profile.email || "";
+        $("heroStuActions").classList.add("hidden");
+      }
       $("topPoints").textContent = profile.points;
       $("shopPoints").textContent = profile.points;
 
@@ -1050,6 +1512,53 @@
       });
     }
 
+    let schoolMeta = { schools: [], yearsBySchool: {} };
+
+    function updateYearDropdownForSchool(school) {
+      const yrSel = $("stuYearSelect");
+      const years = schoolMeta.yearsBySchool[school] || [];
+      const prev = yrSel.value;
+      yrSel.innerHTML = `<option value="">自動比對（免選）</option>` +
+        years.map((y) => `<option value="${esc(y)}">${esc(y)} 入學</option>`).join("");
+      if (prev && years.includes(prev)) yrSel.value = prev;
+    }
+
+    async function refreshSchoolDropdown() {
+      const scSel = $("stuSchoolSelect");
+      try {
+        schoolMeta = await listStudentSchools();
+        const schools = schoolMeta.schools || [];
+        if (!schools.length) {
+          scSel.innerHTML = `<option value="">（尚未匯入任何學校名冊）</option>`;
+          updateYearDropdownForSchool("");
+          return;
+        }
+        const prev = scSel.value;
+        scSel.innerHTML = (schools.length > 1 ? `<option value="">請選擇學校...</option>` : "") +
+          schools.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+        if (schools.length === 1) {
+          scSel.value = schools[0];
+        } else if (prev && schools.includes(prev)) {
+          scSel.value = prev;
+        }
+        updateYearDropdownForSchool(scSel.value);
+      } catch {
+        scSel.innerHTML = `<option value="">（讀取學校清單失敗）</option>`;
+      }
+    }
+
+    function showForcePwdModal(user) {
+      const cls = String(user?.className || "").trim();
+      const clsPad = /^\d$/.test(cls) ? `0${cls}` : cls;
+      $("forcePwdIdentity").textContent =
+        `${user?.school || ""}｜${user?.enrollmentYear || ""}入學｜${user?.grade || ""}${clsPad} ${user?.seatNo || ""}號 ${user?.name || ""}（${user?.studentId || ""}）`;
+      $("forceNewPwd").value = "";
+      $("forceConfirmPwd").value = "";
+      $("forcePwdErr").classList.add("hidden");
+      $("forcePwdModal").classList.remove("hidden");
+      setTimeout(() => $("forceNewPwd").focus(), 60);
+    }
+
     function renderAll(snap) {
       currentSnap = snap;
       const modeBadge = $("modeBadge");
@@ -1062,32 +1571,172 @@
       }
 
       if (!snap.loggedIn || !snap.profile) {
+        $("forcePwdModal").classList.add("hidden");
         $("loginGate").classList.remove("hidden");
         $("lobbyMain").classList.add("hidden");
         $("pointsPill").classList.add("hidden");
         $("btnAdminPanel").classList.add("hidden");
+        $("btnChangePwdTop").classList.add("hidden");
         $("btnLogin").classList.remove("hidden");
         $("btnLogout").classList.add("hidden");
+        refreshSchoolDropdown();
         return;
       }
 
+      // 只要尚未修改預設密碼，強制攔截並不可進入大廳
+      if (snap.mustChangePassword) {
+        $("loginGate").classList.add("hidden");
+        $("lobbyMain").classList.add("hidden");
+        $("pointsPill").classList.add("hidden");
+        $("btnAdminPanel").classList.add("hidden");
+        $("btnChangePwdTop").classList.add("hidden");
+        $("btnLogin").classList.add("hidden");
+        $("btnLogout").classList.remove("hidden");
+        showForcePwdModal(snap.user);
+        return;
+      }
+
+      $("forcePwdModal").classList.add("hidden");
       $("loginGate").classList.add("hidden");
       $("lobbyMain").classList.remove("hidden");
       $("pointsPill").classList.remove("hidden");
       $("btnAdminPanel").classList.toggle("hidden", !isTeacherAdmin(snap.user));
-      $("btnLogin").classList.toggle("hidden", snap.isFirebase ? true : true);
+      $("btnChangePwdTop").classList.toggle("hidden", snap.user?.loginType !== "student_id");
+      $("btnLogin").classList.add("hidden");
       $("btnLogout").classList.remove("hidden");
       $("localNotice").classList.toggle("hidden", snap.isFirebase);
 
-      renderHero(snap.profile);
+      renderHero(snap.profile, snap.user);
       renderGames(snap.profile);
       renderShop(snap.profile);
       renderBackpack(snap.profile);
     }
 
-    // Event bindings
-    $("btnLogin").onclick = async () => {
-      try { await loginWithGoogle(); } catch (e) { showToast(`登入失敗：${e.message}`); }
+    // 登入事件綁定
+    $("stuSchoolSelect").onchange = () => updateYearDropdownForSchool($("stuSchoolSelect").value);
+    $("btnToggleStuPwd").onclick = () => {
+      const inp = $("stuPwdInput");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("btnToggleStuPwd").textContent = show ? "隱藏" : "顯示";
+    };
+
+    $("stuLoginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = $("stuLoginErr");
+      errEl.classList.add("hidden");
+      const btn = $("btnStuLoginSubmit");
+      btn.disabled = true;
+      btn.textContent = "驗證中...";
+      try {
+        const res = await loginWithStudentId({
+          school: $("stuSchoolSelect").value,
+          enrollmentYear: $("stuYearSelect").value,
+          studentId: $("stuIdInput").value,
+          password: $("stuPwdInput").value
+        });
+        if (!res.ok) {
+          errEl.textContent = res.message || "登入失敗";
+          errEl.classList.remove("hidden");
+          if (res.needEnrollmentYear) {
+            $("stuYearSelect").focus();
+          }
+        } else {
+          $("stuPwdInput").value = "";
+          showToast(res.message || "登入成功！");
+        }
+      } catch (err) {
+        errEl.textContent = err?.message || "登入發生錯誤";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎓 學號登入開始";
+      }
+    };
+
+    // 強制改密事件（不可點背景關閉）
+    $("forcePwdForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = $("forcePwdErr");
+      errEl.classList.add("hidden");
+      const p1 = $("forceNewPwd").value;
+      const p2 = $("forceConfirmPwd").value;
+      if (p1.length < 4) {
+        errEl.textContent = "新密碼至少需要 4 碼";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (p1 !== p2) {
+        errEl.textContent = "兩次輸入的新密碼不一致";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const btn = $("btnForcePwdSubmit");
+      btn.disabled = true;
+      try {
+        const res = await changeStudentPassword({ newPassword: p1, skipOldCheck: true });
+        if (!res.ok) {
+          errEl.textContent = res.message || "修改失敗";
+          errEl.classList.remove("hidden");
+        } else {
+          showToast(res.message || "密碼修改成功！請牢記您的新密碼");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    $("btnForcePwdLogout").onclick = async () => {
+      await logout();
+      showToast("已取消並登出");
+    };
+
+    // 大廳內修改個人密碼
+    function openChangePwdModal() {
+      $("curPwdInput").value = "";
+      $("newPwdInput").value = "";
+      $("confirmNewPwdInput").value = "";
+      $("changePwdErr").classList.add("hidden");
+      $("changePwdModal").classList.remove("hidden");
+      setTimeout(() => $("curPwdInput").focus(), 50);
+    }
+    $("btnChangePwdTop").onclick = openChangePwdModal;
+    $("btnChangePwdHero").onclick = openChangePwdModal;
+    $("btnChangePwdCancel").onclick = () => $("changePwdModal").classList.add("hidden");
+    $("changePwdForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = $("changePwdErr");
+      errEl.classList.add("hidden");
+      const cur = $("curPwdInput").value;
+      const p1 = $("newPwdInput").value;
+      const p2 = $("confirmNewPwdInput").value;
+      if (p1.length < 4) {
+        errEl.textContent = "新密碼至少需要 4 碼";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (p1 !== p2) {
+        errEl.textContent = "兩次輸入的新密碼不一致";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const btn = $("btnChangePwdSubmit");
+      btn.disabled = true;
+      try {
+        const res = await changeStudentPassword({ oldPassword: cur, newPassword: p1, skipOldCheck: false });
+        if (!res.ok) {
+          errEl.textContent = res.message || "修改失敗";
+          errEl.classList.remove("hidden");
+        } else {
+          $("changePwdModal").classList.add("hidden");
+          showToast(res.message || "密碼修改成功！");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $("btnLogin").onclick = () => {
+      $("loginGate").scrollIntoView({ behavior: "smooth" });
     };
     $("btnGateLogin").onclick = async () => {
       try { await loginWithGoogle(); } catch (e) { showToast(`登入失敗：${e.message}`); }
@@ -1131,16 +1780,96 @@
       if (e.key === "Escape") $("btnRedeemCancel").click();
     });
 
-    // 老師限定管理後台事件
+    // ================= 老師限定管理後台（4 分頁） =================
+    const ADM_LAST_SCHOOL_KEY = "ddjh_adm_last_school";
+    const ADM_LAST_YEAR_KEY = "ddjh_adm_last_year";
+    const ADM_LAST_PWD_KEY = "ddjh_adm_last_pwd";
+
     let cachedAdminUsers = [];
+    let cachedStudentAccounts = [];
+    let parsedImportRows = [];
+    let activeAdminTab = "cleanup";
+    let pendingResetKeys = [];
+    let pendingEditKey = null;
+    let pendingDeleteAcc = null;
+
+    function loadAdminDefaults() {
+      const lastSc = localStorage.getItem(ADM_LAST_SCHOOL_KEY) || "臺中市立大墩國民中學";
+      const lastYr = localStorage.getItem(ADM_LAST_YEAR_KEY) || "114";
+      const lastPw = localStorage.getItem(ADM_LAST_PWD_KEY) || "";
+      if (!$("impSchool").value) $("impSchool").value = lastSc;
+      if (!$("impYear").value) $("impYear").value = lastYr;
+      if (!$("impDefaultPwd").value && lastPw) $("impDefaultPwd").value = lastPw;
+      if (!$("crtSchool").value) $("crtSchool").value = lastSc;
+      if (!$("crtYear").value) $("crtYear").value = lastYr;
+      if (!$("crtDefaultPwd").value && lastPw) $("crtDefaultPwd").value = lastPw;
+    }
+
+    function saveAdminDefaults(school, year, pwd) {
+      if (school) localStorage.setItem(ADM_LAST_SCHOOL_KEY, school);
+      if (year) localStorage.setItem(ADM_LAST_YEAR_KEY, year);
+      if (pwd) localStorage.setItem(ADM_LAST_PWD_KEY, pwd);
+    }
+
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      document.querySelectorAll("[data-adm-tab]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.admTab === tab);
+      });
+      $("admTabCleanup").classList.toggle("hidden", tab !== "cleanup");
+      $("admTabImport").classList.toggle("hidden", tab !== "import");
+      $("admTabCreate").classList.toggle("hidden", tab !== "create");
+      $("admTabManage").classList.toggle("hidden", tab !== "manage");
+      if (tab === "import") renderImportPreview();
+      if (tab === "manage") renderManageTable();
+    }
+
+    document.querySelectorAll("[data-adm-tab]").forEach((b) => {
+      b.onclick = () => switchAdminTab(b.dataset.admTab);
+    });
+
+    function refreshAdminDatalistAndFilters() {
+      const schools = [...new Set(cachedStudentAccounts.map((a) => a.school).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      $("adminSchoolDatalist").innerHTML = schools.map((s) => `<option value="${esc(s)}"></option>`).join("");
+
+      const scSel = $("mngSchoolFilter");
+      const prevSc = scSel.value;
+      scSel.innerHTML = `<option value="">全部學校</option>` + schools.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      if (prevSc && schools.includes(prevSc)) scSel.value = prevSc;
+
+      const bySc = scSel.value ? cachedStudentAccounts.filter((a) => a.school === scSel.value) : cachedStudentAccounts;
+      const years = [...new Set(bySc.map((a) => a.enrollmentYear).filter(Boolean))].sort((a, b) => b.localeCompare(a, "zh-Hant"));
+      const yrSel = $("mngYearFilter");
+      const prevYr = yrSel.value;
+      yrSel.innerHTML = `<option value="">全部入學年</option>` + years.map((y) => `<option value="${esc(y)}">${esc(y)} 入學</option>`).join("");
+      if (prevYr && years.includes(prevYr)) yrSel.value = prevYr;
+
+      const byYr = yrSel.value ? bySc.filter((a) => a.enrollmentYear === yrSel.value) : bySc;
+      const classes = [...new Set(byYr.map((a) => `${a.grade || ""}年${a.className || ""}班`).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "zh-Hant", { numeric: true }));
+      const clSel = $("mngClassFilter");
+      const prevCl = clSel.value;
+      clSel.innerHTML = `<option value="">全部班級</option>` + classes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (prevCl && classes.includes(prevCl)) clSel.value = prevCl;
+    }
+
     async function loadAdminPanel() {
       const listEl = $("adminUserList");
       listEl.innerHTML = `<div class="bag-empty">讀取中...</div>`;
+      loadAdminDefaults();
       try {
-        cachedAdminUsers = await adminListUsers();
+        const [users, stuAccs] = await Promise.all([
+          adminListUsers(),
+          adminListStudentAccounts()
+        ]);
+        cachedAdminUsers = users;
+        cachedStudentAccounts = stuAccs;
+        refreshAdminDatalistAndFilters();
         renderAdminList();
+        renderManageTable();
+        if (activeAdminTab === "import") renderImportPreview();
       } catch (e) {
-        listEl.innerHTML = `<div class="bag-empty" style="color:var(--danger);">無法讀取學生名單：${esc(e.message)}</div>`;
+        listEl.innerHTML = `<div class="bag-empty" style="color:var(--danger);">無法讀取資料：${esc(e.message)}</div>`;
       }
     }
 
@@ -1152,7 +1881,7 @@
         ? cachedAdminUsers.filter((u) => (u.last_updated || 0) < cutoff)
         : cachedAdminUsers;
 
-      $("adminTotalBadge").textContent = `共 ${cachedAdminUsers.length} 位（篩選 ${filtered.length} 位）`;
+      $("adminTotalBadge").textContent = `錢包 ${cachedAdminUsers.length} 位 · 學號 ${cachedStudentAccounts.length} 筆`;
       const listEl = $("adminUserList");
       if (!filtered.length) {
         listEl.innerHTML = `<div class="bag-empty">沒有符合篩選條件的帳號 🎉</div>`;
@@ -1183,6 +1912,354 @@
         };
       });
     }
+
+    // Tab 2：Excel 6 欄貼上即時解析
+    function parseImportTextarea() {
+      const raw = $("impTextarea").value || "";
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const school = $("impSchool").value.trim();
+      const year = $("impYear").value.trim();
+
+      const existingKeys = new Set(cachedStudentAccounts.map((a) => a.accountKey || a.uid));
+      const rows = [];
+      let firstRow = true;
+
+      for (const line of lines) {
+        const cols = (line.includes("\t") ? line.split("\t") : line.split(",")).map((c) => c.trim());
+        if (firstRow) {
+          firstRow = false;
+          const joined = cols.join(" ");
+          if (joined.includes("年級") || joined.includes("學號") || joined.includes("姓名")) {
+            continue;
+          }
+        }
+        const [grade = "", className = "", seatNo = "", name = "", gender = "男", studentId = ""] = cols;
+        const missing = !grade || !className || !seatNo || !name || !studentId;
+        let isDup = false;
+        if (!missing && school && year) {
+          const slug = school.includes("大墩") ? "ddjh" : "";
+          const match = cachedStudentAccounts.find(
+            (a) => a.school === school && String(a.enrollmentYear) === year && String(a.studentId) === studentId
+          );
+          if (match || (slug && existingKeys.has(`stu_${slug}_${year}_${studentId}`))) {
+            isDup = true;
+          }
+        }
+        rows.push({ grade, className, seatNo, name, gender: gender || "男", studentId, missing, isDup });
+      }
+      return rows;
+    }
+
+    function renderImportPreview() {
+      const rows = parseImportTextarea();
+      parsedImportRows = rows;
+      const wrap = $("impPreviewWrap");
+      const stats = $("impPreviewStats");
+      const btn = $("btnImpConfirm");
+
+      if (!rows.length) {
+        wrap.classList.add("hidden");
+        stats.textContent = "尚未貼上資料";
+        btn.disabled = true;
+        return;
+      }
+
+      const valid = rows.filter((r) => !r.missing);
+      const errCount = rows.length - valid.length;
+      const dupCount = valid.filter((r) => r.isDup).length;
+      const newCount = valid.length - dupCount;
+
+      stats.textContent = `共解析 ${rows.length} 筆（新增 ${newCount}、已存在 ${dupCount}${errCount ? `、異常缺欄 ${errCount}` : ""}）`;
+      wrap.classList.remove("hidden");
+      btn.disabled = valid.length === 0;
+
+      $("impPreviewBody").innerHTML = rows.map((r, idx) => {
+        const cls = r.missing ? "row-err" : (r.isDup ? "row-dup" : "");
+        const st = r.missing ? "❌ 欄位缺漏" : (r.isDup ? "⚠️ 已存在" : "🆕 新增");
+        return `
+          <tr class="${cls}">
+            <td>${idx + 1}</td>
+            <td>${esc(r.grade)}</td>
+            <td>${esc(r.className)}</td>
+            <td>${esc(r.seatNo)}</td>
+            <td>${esc(r.name)}</td>
+            <td>${esc(r.gender)}</td>
+            <td>${esc(r.studentId)}</td>
+            <td>${st}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    $("impTextarea").addEventListener("input", renderImportPreview);
+    $("impSchool").addEventListener("input", renderImportPreview);
+    $("impYear").addEventListener("input", renderImportPreview);
+
+    $("btnImpConfirm").onclick = async () => {
+      const school = $("impSchool").value.trim();
+      const year = $("impYear").value.trim();
+      const pwd = $("impDefaultPwd").value;
+      const dupMode = document.querySelector('input[name="impDupMode"]:checked')?.value || "info_only";
+      const validRows = parsedImportRows.filter((r) => !r.missing);
+      if (!school || !year || !pwd) {
+        return showToast("請填寫學校、入學年與本批預設密碼");
+      }
+      if (pwd.length < 4) {
+        return showToast("本批預設密碼至少需要 4 碼");
+      }
+      if (!validRows.length) return showToast("沒有有效可匯入的資料列");
+
+      const btn = $("btnImpConfirm");
+      btn.disabled = true;
+      btn.textContent = "匯入中...";
+      try {
+        saveAdminDefaults(school, year, pwd);
+        const res = await adminBatchImportStudents({
+          school,
+          enrollmentYear: year,
+          defaultPassword: pwd,
+          duplicateMode: dupMode,
+          rows: validRows
+        });
+        showToast(res.message || "匯入完成");
+        if (res.ok) {
+          $("impTextarea").value = "";
+          await loadAdminPanel();
+          await refreshSchoolDropdown();
+          switchAdminTab("manage");
+        }
+      } catch (e) {
+        showToast(e.message || "匯入失敗");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📥 確認整批匯入";
+      }
+    };
+
+    // Tab 3：單筆建立
+    $("stuCreateForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        school: $("crtSchool").value.trim(),
+        enrollmentYear: $("crtYear").value.trim(),
+        grade: $("crtGrade").value.trim(),
+        className: $("crtClass").value.trim(),
+        seatNo: $("crtSeat").value.trim(),
+        name: $("crtName").value.trim(),
+        gender: $("crtGender").value,
+        studentId: $("crtStudentId").value.trim(),
+        defaultPassword: $("crtDefaultPwd").value
+      };
+      const btn = $("btnCrtSubmit");
+      btn.disabled = true;
+      try {
+        let res = await adminCreateStudentAccount(payload);
+        if (!res.ok && res.exists) {
+          if (confirm(`${res.message}\n\n確定要覆蓋資料並重設預設密碼嗎？`)) {
+            res = await adminCreateStudentAccount({ ...payload, overwrite: true });
+          } else {
+            return;
+          }
+        }
+        showToast(res.message || (res.ok ? "建立成功" : "建立失敗"));
+        if (res.ok) {
+          saveAdminDefaults(payload.school, payload.enrollmentYear, payload.defaultPassword);
+          $("crtSeat").value = "";
+          $("crtName").value = "";
+          $("crtStudentId").value = "";
+          await loadAdminPanel();
+          await refreshSchoolDropdown();
+        }
+      } catch (err) {
+        showToast(err.message || "建立失敗");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Tab 4：學號管理與還原密碼
+    function getFilteredStudentAccounts() {
+      const sc = $("mngSchoolFilter").value;
+      const yr = $("mngYearFilter").value;
+      const cl = $("mngClassFilter").value;
+      const kw = ($("mngSearchInput").value || "").trim().toLowerCase();
+      return cachedStudentAccounts.filter((a) => {
+        if (sc && a.school !== sc) return false;
+        if (yr && String(a.enrollmentYear) !== yr) return false;
+        if (cl && `${a.grade || ""}年${a.className || ""}班` !== cl) return false;
+        if (kw) {
+          const hit = String(a.name || "").toLowerCase().includes(kw) ||
+            String(a.studentId || "").toLowerCase().includes(kw);
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderManageTable() {
+      const list = getFilteredStudentAccounts();
+      $("mngCountBadge").textContent = `顯示 ${list.length} / ${cachedStudentAccounts.length} 筆`;
+      const tbody = $("mngTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">目前沒有符合條件的學生帳號</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((a) => {
+        const key = a.accountKey || a.uid;
+        const badge = a.mustChangePassword
+          ? `<span class="badge badge-warn">🟡 尚未改密（預設）</span>`
+          : `<span class="badge badge-fb">🟢 已自訂密碼</span>`;
+        return `
+          <tr>
+            <td><div style="font-weight:700;">${esc(a.school)}</div><div style="font-size:0.74rem;color:var(--muted);">${esc(a.enrollmentYear)} 入學</div></td>
+            <td>${esc(a.grade)}年${esc(a.className)}班 ${esc(a.seatNo)}號</td>
+            <td><strong>${esc(a.name)}</strong>（${esc(a.gender || "男")}）</td>
+            <td><code>${esc(a.studentId)}</code></td>
+            <td>${badge}</td>
+            <td>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-sm btn-gold" data-stu-reset="${esc(key)}" type="button" title="還原預設密碼">🔑 還原</button>
+                <button class="btn btn-sm btn-soft" data-stu-edit="${esc(key)}" type="button" title="編輯資料">✏️</button>
+                <button class="btn btn-sm btn-danger" data-stu-del="${esc(key)}" type="button" title="刪除帳號">🗑️</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("[data-stu-reset]").forEach((btn) => {
+        btn.onclick = () => {
+          const acc = cachedStudentAccounts.find((x) => (x.accountKey || x.uid) === btn.dataset.stuReset);
+          if (!acc) return;
+          pendingResetKeys = [acc.accountKey || acc.uid];
+          $("stuResetTitle").textContent = `🔑 還原密碼：${acc.name}（${acc.studentId}）`;
+          $("stuResetDesc").textContent = `${acc.school}｜${acc.enrollmentYear}入學｜${acc.grade}年${acc.className}班 ${acc.seatNo}號。確認後下次登入將強制要求重新設定個人密碼。`;
+          $("stuResetPwdInput").value = localStorage.getItem(ADM_LAST_PWD_KEY) || "ddjh1234";
+          $("stuResetPwdModal").classList.remove("hidden");
+          setTimeout(() => $("stuResetPwdInput").focus(), 50);
+        };
+      });
+
+      tbody.querySelectorAll("[data-stu-edit]").forEach((btn) => {
+        btn.onclick = () => {
+          const acc = cachedStudentAccounts.find((x) => (x.accountKey || x.uid) === btn.dataset.stuEdit);
+          if (!acc) return;
+          pendingEditKey = acc.accountKey || acc.uid;
+          $("stuEditSub").textContent = `${acc.school}｜${acc.enrollmentYear}入學｜學號：${acc.studentId}`;
+          $("editGrade").value = acc.grade || "";
+          $("editClass").value = acc.className || "";
+          $("editSeat").value = acc.seatNo || "";
+          $("editName").value = acc.name || "";
+          $("editGender").value = acc.gender || "男";
+          $("stuEditModal").classList.remove("hidden");
+        };
+      });
+
+      tbody.querySelectorAll("[data-stu-del]").forEach((btn) => {
+        btn.onclick = () => {
+          const acc = cachedStudentAccounts.find((x) => (x.accountKey || x.uid) === btn.dataset.stuDel);
+          if (!acc) return;
+          pendingDeleteAcc = acc;
+          $("stuDeleteDesc").textContent = `確定要刪除「${acc.school} ${acc.grade}年${acc.className}班 ${acc.seatNo}號 ${acc.name}（${acc.studentId}）」嗎？`;
+          $("stuDeleteWithPoints").checked = false;
+          $("stuDeleteModal").classList.remove("hidden");
+        };
+      });
+    }
+
+    $("mngSchoolFilter").onchange = () => { refreshAdminDatalistAndFilters(); renderManageTable(); };
+    $("mngYearFilter").onchange = () => { refreshAdminDatalistAndFilters(); renderManageTable(); };
+    $("mngClassFilter").onchange = renderManageTable;
+    $("mngSearchInput").oninput = renderManageTable;
+    $("btnMngRefresh").onclick = loadAdminPanel;
+
+    $("btnMngExportCsv").onclick = () => {
+      const list = getFilteredStudentAccounts();
+      if (!list.length) return showToast("目前篩選沒有可匯出的資料");
+      const header = ["學校", "入學年", "年級", "班級", "座號", "姓名", "性別", "學號", "密碼狀態"];
+      const lines = [
+        header.join(","),
+        ...list.map((a) => [
+          a.school, a.enrollmentYear, a.grade, a.className, a.seatNo, a.name, a.gender, a.studentId,
+          a.mustChangePassword ? "尚未改密" : "已自訂密碼"
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `students_export_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast(`已匯出 ${list.length} 筆 CSV 名單`);
+    };
+
+    $("btnMngBatchReset").onclick = () => {
+      const list = getFilteredStudentAccounts();
+      if (!list.length) return showToast("目前篩選沒有學生");
+      pendingResetKeys = list.map((a) => a.accountKey || a.uid);
+      $("stuResetTitle").textContent = `🔑 批次還原 ${list.length} 位學生密碼`;
+      $("stuResetDesc").textContent = `將把目前篩選出的 ${list.length} 位學生密碼全部還原為下方預設密碼，下次登入皆須重新改密。`;
+      $("stuResetPwdInput").value = localStorage.getItem(ADM_LAST_PWD_KEY) || "ddjh1234";
+      $("stuResetPwdModal").classList.remove("hidden");
+      setTimeout(() => $("stuResetPwdInput").focus(), 50);
+    };
+
+    $("btnStuResetCancel").onclick = () => $("stuResetPwdModal").classList.add("hidden");
+    $("btnStuResetConfirm").onclick = async () => {
+      const pwd = $("stuResetPwdInput").value;
+      if (!pwd || pwd.length < 4) return showToast("還原密碼至少需要 4 碼");
+      localStorage.setItem(ADM_LAST_PWD_KEY, pwd);
+      try {
+        const res = pendingResetKeys.length === 1
+          ? await adminResetStudentPassword(pendingResetKeys[0], pwd)
+          : await adminBatchResetStudentPasswords(pendingResetKeys, pwd);
+        showToast(res.message || "已還原密碼");
+        if (res.ok) {
+          $("stuResetPwdModal").classList.add("hidden");
+          await loadAdminPanel();
+        }
+      } catch (e) {
+        showToast(e.message || "還原失敗");
+      }
+    };
+
+    $("btnStuEditCancel").onclick = () => $("stuEditModal").classList.add("hidden");
+    $("btnStuEditConfirm").onclick = async () => {
+      if (!pendingEditKey) return;
+      try {
+        const res = await adminUpdateStudentAccount(pendingEditKey, {
+          grade: $("editGrade").value,
+          className: $("editClass").value,
+          seatNo: $("editSeat").value,
+          name: $("editName").value,
+          gender: $("editGender").value
+        });
+        showToast(res.message || "已更新");
+        if (res.ok) {
+          $("stuEditModal").classList.add("hidden");
+          await loadAdminPanel();
+        }
+      } catch (e) {
+        showToast(e.message || "更新失敗");
+      }
+    };
+
+    $("btnStuDelCancel").onclick = () => $("stuDeleteModal").classList.add("hidden");
+    $("btnStuDelConfirm").onclick = async () => {
+      if (!pendingDeleteAcc) return;
+      const key = pendingDeleteAcc.accountKey || pendingDeleteAcc.uid;
+      const withPts = $("stuDeleteWithPoints").checked;
+      if (withPts && !confirm("再次確認：確定要連同該生的點數與背包一併刪除嗎？（無法復原）")) return;
+      try {
+        const res = await adminDeleteStudentAccount(key, withPts);
+        showToast(res.message || "已刪除");
+        if (res.ok) {
+          $("stuDeleteModal").classList.add("hidden");
+          await loadAdminPanel();
+          await refreshSchoolDropdown();
+        }
+      } catch (e) {
+        showToast(e.message || "刪除失敗");
+      }
+    };
 
     $("btnAdminPanel").onclick = async () => {
       $("adminModal").classList.remove("hidden");
@@ -1225,7 +2302,10 @@
     $("btnSfxToggle").onclick = () => toggleSfx();
 
     onWalletChange(renderAll);
-    initWallet();
+    initWallet().then(() => {
+      refreshSchoolDropdown();
+      getCurrentUser();
+    });
   </script>
 </body>
 </html>
