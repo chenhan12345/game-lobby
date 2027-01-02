@@ -374,6 +374,170 @@
       gap: 8px;
     }
 
+    .game-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+      align-items: stretch;
+    }
+    .game-actions .btn {
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+    .btn-gold-soft {
+      background: linear-gradient(135deg, #fff6d6, #ffe799);
+      color: #7c4d00;
+      border: 1.5px solid #f4c85e;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.14);
+    }
+    .btn-gold-soft:hover:not(:disabled) {
+      filter: brightness(0.98);
+      transform: translateY(-1px);
+    }
+
+    /* Leaderboard Modal */
+    .lb-game-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      margin-bottom: 10px;
+    }
+    .lb-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.14s;
+    }
+    .lb-tab.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border-color: #d97706;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+    }
+    .lb-body {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 180px;
+      max-height: 55vh;
+      padding-right: 2px;
+    }
+    .lb-podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+    .lb-pod {
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .lb-pod.r1 {
+      background: linear-gradient(180deg, #fff7cc, #ffea94);
+      border-color: #f59e0b;
+      padding-top: 16px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+    }
+    .lb-pod.r2 {
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+      border-color: #94a3b8;
+    }
+    .lb-pod.r3 {
+      background: linear-gradient(180deg, #ffedd5, #fed7aa);
+      border-color: #ea580c;
+    }
+    .lb-pod.me {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .lb-pod-medal { font-size: 1.45rem; line-height: 1.1; }
+    .lb-pod-name { font-size: 0.96rem; font-weight: 900; color: var(--text); word-break: break-all; }
+    .lb-pod-score { font-size: 1.05rem; font-weight: 900; color: #78350f; }
+    .lb-pod-combo { font-size: 0.72rem; font-weight: 800; color: #b45309; }
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .lb-row.me {
+      background: #f3eeff;
+      border-color: var(--primary);
+      font-weight: 900;
+    }
+    .lb-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-rank-num {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .lb-row-name { font-weight: 800; color: var(--text); }
+    .lb-row-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .lb-row-score { font-weight: 900; color: var(--primary-dark); }
+    .lb-me-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fff8e6;
+      border: 1.5px solid #f4c85e;
+      color: #7c4d00;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lb-empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      background: var(--surface-2);
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+    }
+    @media (max-width: 520px) {
+      .game-actions { flex-wrap: wrap; }
+      .game-actions .btn { flex: 1 1 auto; }
+      .lb-podium { gap: 6px; }
+      .lb-pod-name { font-size: 0.88rem; }
+      .lb-pod-score { font-size: 0.94rem; }
+    }
+
     /* Games Grid */
     .games-grid {
       display: grid;
@@ -649,6 +813,7 @@
       </div>
       <div class="topbar-actions">
         <span id="pointsPill" class="points-pill hidden">🪙 <span id="topPoints">0</span> 點</span>
+        <button id="btnTopLeaderboard" class="btn btn-sm btn-gold-soft" type="button" title="免登入查看各遊戲排行榜">🏆 排行榜</button>
         <button id="btnBgmToggle" class="btn btn-sm" type="button" title="開關大廳背景音樂">🎵 音樂</button>
         <button id="btnSfxToggle" class="btn btn-sm" type="button" title="開關互動音效">🔊 音效</button>
         <a href="./guide.html" target="_blank" rel="noopener" class="btn btn-sm">📖 使用說明</a>
@@ -732,6 +897,19 @@
       <p style="margin:14px auto 0;font-size:0.78rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;line-height:1.6;text-align:center;">
         📌 <strong>帳號保留說明：</strong>為維護系統容量與資料整潔，凡<strong>超過 180 天未登入或未活動</strong>之帳號，本平台保有逕行清理與刪除之權利，恕不另行通知，亦不得提出異議。登入即表示您已瞭解並同意本規範。
       </p>
+    </section>
+
+    <!-- 免登入公開遊戲與單次最高分排行榜區（未登入時直接可見） -->
+    <section id="publicGamesCard" class="card hidden" style="margin-top:20px;">
+      <div class="section-head">
+        <div>
+          <h2>🎮 遊戲與單次最高分排行榜</h2>
+          <p class="section-sub">不用登入就能直接點開各遊戲的排行榜！登入後遊玩破紀錄會自動以「王O明」匿名上榜並累積點數。</p>
+        </div>
+        <span class="badge badge-purple" id="publicGameCountBadge">7 款遊戲</span>
+      </div>
+      <div id="publicGameGroupTabs" class="sub-tabs" style="margin-bottom:14px;"></div>
+      <div id="publicGamesGrid" class="games-grid"></div>
     </section>
 
     <!-- 登入後主畫面 -->
@@ -898,6 +1076,7 @@
         <button class="admin-tab-btn" data-adm-tab="import" type="button">📥 整批快貼匯入</button>
         <button class="admin-tab-btn" data-adm-tab="create" type="button">➕ 單筆建立</button>
         <button class="admin-tab-btn" data-adm-tab="manage" type="button">🔑 學號管理與還原密碼</button>
+        <button class="admin-tab-btn" data-adm-tab="leaderboard" type="button">🏆 排行榜管理</button>
       </div>
 
       <datalist id="adminSchoolDatalist"></datalist>
@@ -1039,9 +1218,48 @@
         </div>
       </div>
 
+      <!-- Tab 5：排行榜管理 -->
+      <div id="admTabLeaderboard" class="admin-pane hidden">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <select id="admLbGameSelect" class="btn btn-sm" style="font-weight:800;"></select>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="btnAdmLbSyncAll" class="btn btn-sm btn-primary" type="button">🔄 同步現有學生高分上榜</button>
+            <button id="btnAdmLbRefresh" class="btn btn-sm" type="button">🔄 重整榜單</button>
+            <button id="btnAdmLbClear" class="btn btn-sm btn-danger" type="button">🧹 清空此遊戲排行榜</button>
+          </div>
+        </div>
+        <p style="margin:0;font-size:0.78rem;color:var(--muted);">排行榜僅公開儲存遮罩姓名（例如：<strong>王O明</strong>）與單次最高分，不存放學校、班級、座號、學號或 Email。清空排行榜不會影響學生原本的點數與道具。</p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr><th>名次</th><th>遮罩姓名</th><th>單次最高分</th><th>最高連擊</th><th>操作</th></tr>
+            </thead>
+            <tbody id="admLbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="modal-actions" style="margin-top:12px;">
         <button id="btnAdminClose" class="btn" type="button">關閉</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 公開單次最高分排行榜彈窗（免登入即可觀看） -->
+  <div id="leaderboardModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:640px;width:96%;max-height:90vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <h3 id="lbModalTitle" style="margin:0;font-size:1.18rem;color:#92400e;">🏆 單次最高分排行榜</h3>
+        <div style="display:flex;gap:6px;">
+          <button id="btnLbRefresh" class="btn btn-sm" type="button">🔄 重整</button>
+          <button id="btnLbClose" class="btn btn-sm" type="button">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="lbGameTabs" class="lb-game-tabs"></div>
+      <div id="lbBody" class="lb-body">
+        <div class="lb-empty">載入排行榜中...</div>
+      </div>
+      <div id="lbMyStatus" class="lb-me-bar"></div>
     </div>
   </div>
 
@@ -1156,8 +1374,13 @@
       adminUpdateStudentAccount,
       adminResetStudentPassword,
       adminBatchResetStudentPasswords,
-      adminDeleteStudentAccount
-    } from "./wallet.js?v=20270103a";
+      adminDeleteStudentAccount,
+      maskPersonName,
+      fetchGameLeaderboard,
+      adminSyncUsersToLeaderboards,
+      adminDeleteLeaderboardEntry,
+      adminClearGameLeaderboard
+    } from "./wallet.js?v=20270103b";
     import { initAudio, toggleBgm, toggleSfx, sfx } from "./audio.js?v=20261227d";
 
     const $ = (id) => document.getElementById(id);
@@ -1272,7 +1495,10 @@
               <span>🏆 最高分：${hs}</span>
               ${(g.id === "periodic_table" || g.id === "bopomofo_shooter") ? `<span>🔥 最高連擊：${mc}</span>` : ""}
             </div>
-            <a href="${esc(g.url)}" class="btn btn-primary" style="margin-top:2px;">▶ 進入遊戲賺點數</a>
+            <div class="game-actions">
+              <a href="${esc(g.url)}" class="btn btn-primary" style="flex:1;">▶ 進入遊戲賺點數</a>
+              <button class="btn btn-gold-soft" data-lb-game="${esc(g.id)}" type="button">🏆 排行榜</button>
+            </div>
           </div>`;
       }).join("");
 
@@ -1291,6 +1517,142 @@
         </div>`;
 
       $("gamesGrid").innerHTML = cards + expandCard;
+      $("gamesGrid").querySelectorAll("[data-lb-game]").forEach((btn) => {
+        btn.onclick = () => openLeaderboardModal(btn.dataset.lbGame);
+      });
+    }
+
+    function renderPublicGames() {
+      const list = activeGameGroup === "all"
+        ? GAMES_CATALOG
+        : GAMES_CATALOG.filter((g) => g.group === activeGameGroup);
+
+      $("publicGameCountBadge").textContent = `${list.length} / ${GAMES_CATALOG.length} 款遊戲`;
+      $("publicGameGroupTabs").innerHTML = GAME_GROUPS.map((grp) => {
+        const cnt = grp.id === "all"
+          ? GAMES_CATALOG.length
+          : GAMES_CATALOG.filter((g) => g.group === grp.id).length;
+        return `<button class="sub-tab ${activeGameGroup === grp.id ? "active" : ""}" data-pgroup="${grp.id}" type="button">${esc(grp.label)}（${cnt}）</button>`;
+      }).join("");
+      $("publicGameGroupTabs").querySelectorAll("[data-pgroup]").forEach((btn) => {
+        btn.onclick = () => {
+          activeGameGroup = btn.dataset.pgroup;
+          renderPublicGames();
+        };
+      });
+
+      $("publicGamesGrid").innerHTML = list.map((g) => `
+        <div class="game-card">
+          <div class="game-head">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div class="game-icon">${g.icon}</div>
+              <div>
+                <h3 class="game-title">${esc(g.name)}</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">
+                  ${g.groupLabel ? `<span class="badge badge-purple">${esc(g.groupLabel)}</span>` : ""}
+                  <span class="badge badge-fb">${esc(g.badge)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="game-desc">${esc(g.desc)}</p>
+          <div class="game-actions">
+            <a href="${esc(g.url)}" class="btn btn-primary" style="flex:1;">▶ 進入遊戲試玩</a>
+            <button class="btn btn-gold-soft" data-lb-game="${esc(g.id)}" type="button">🏆 排行榜</button>
+          </div>
+        </div>`).join("");
+
+      $("publicGamesGrid").querySelectorAll("[data-lb-game]").forEach((btn) => {
+        btn.onclick = () => openLeaderboardModal(btn.dataset.lbGame);
+      });
+    }
+
+    // ================= 公開單次最高分排行榜彈窗（免登入可看） =================
+    let activeLbGameId = GAMES_CATALOG[0]?.id || "periodic_table";
+
+    function renderLbGameTabs() {
+      $("lbGameTabs").innerHTML = GAMES_CATALOG.map((g) => `
+        <button class="lb-tab ${activeLbGameId === g.id ? "active" : ""}" data-lbtab="${esc(g.id)}" type="button">${g.icon} ${esc(g.name)}</button>
+      `).join("");
+      $("lbGameTabs").querySelectorAll("[data-lbtab]").forEach((btn) => {
+        btn.onclick = () => loadLeaderboard(btn.dataset.lbtab);
+      });
+    }
+
+    async function loadLeaderboard(gameId) {
+      if (gameId) activeLbGameId = gameId;
+      const g = GAMES_CATALOG.find((x) => x.id === activeLbGameId) || GAMES_CATALOG[0];
+      activeLbGameId = g.id;
+      $("lbModalTitle").textContent = `🏆 ${g.name}｜單次最高分排行榜`;
+      renderLbGameTabs();
+      $("lbBody").innerHTML = `<div class="lb-empty">⏳ 載入排行榜中...</div>`;
+
+      const res = await fetchGameLeaderboard(activeLbGameId, 30);
+      if (!res.ok) {
+        if (res.permissionDenied) {
+          $("lbBody").innerHTML = `<div class="lb-empty">🔒 尚未開放 <code>leaderboards</code> 讀取權限，請老師至 Firebase Console 發布最新 <code>database.rules.json</code> 規則後即可啟用！</div>`;
+        } else {
+          $("lbBody").innerHTML = `<div class="lb-empty">⚠️ 讀取排行榜失敗，請稍後再按「重整」試試看。</div>`;
+        }
+      } else if (!res.rows.length) {
+        $("lbBody").innerHTML = `<div class="lb-empty">🏁 目前還沒有上榜紀錄，快登入遊玩當第一位冠軍吧！</div>`;
+      } else {
+        const top3 = res.rows.slice(0, 3);
+        const rest = res.rows.slice(3);
+        const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
+        const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        const podiumHtml = `<div class="lb-podium">${podiumOrder.map((r) => `
+          <div class="lb-pod r${r.rank} ${r.isMe ? "me" : ""}">
+            <div class="lb-pod-medal">${medals[r.rank] || `#${r.rank}`}</div>
+            <div class="lb-pod-name">${esc(r.maskedName)}${r.isMe ? " (我)" : ""}</div>
+            <div class="lb-pod-score">${r.score.toLocaleString()} 分</div>
+            ${r.maxCombo > 0 ? `<div class="lb-pod-combo">🔥 ${r.maxCombo} 連擊</div>` : ""}
+          </div>`).join("")}</div>`;
+
+        const listHtml = rest.length
+          ? `<div class="lb-list">${rest.map((r) => `
+              <div class="lb-row ${r.isMe ? "me" : ""}">
+                <div class="lb-row-left">
+                  <span class="lb-rank-num">${r.rank}</span>
+                  <span class="lb-row-name">${esc(r.maskedName)}${r.isMe ? " (我)" : ""}</span>
+                </div>
+                <div class="lb-row-right">
+                  ${r.maxCombo > 0 ? `<span class="badge badge-purple" style="font-size:0.72rem;">🔥 ${r.maxCombo} 連擊</span>` : ""}
+                  <span class="lb-row-score">${r.score.toLocaleString()} 分</span>
+                </div>
+              </div>`).join("")}</div>`
+          : "";
+
+        $("lbBody").innerHTML = podiumHtml + listHtml;
+      }
+
+      // 底部個人名次／登入提示
+      if (currentSnap?.loggedIn && currentSnap?.profile) {
+        const myRow = res.rows?.find((r) => r.isMe);
+        const myBest = Math.max(Number(currentSnap.profile.games?.[activeLbGameId]?.high_score) || 0, myRow?.score || 0);
+        const myMask = maskPersonName(currentSnap.user?.name || currentSnap.profile?.profile?.name || currentSnap.profile?.name || "");
+        if (myRow) {
+          $("lbMyStatus").innerHTML = `<span>🎯 <strong>${esc(myMask)}</strong>：目前第 <strong>${myRow.rank}</strong> 名（${myRow.score.toLocaleString()} 分）</span><span>共 ${res.total} 人上榜</span>`;
+        } else if (myBest > 0) {
+          $("lbMyStatus").innerHTML = `<span>🎯 <strong>${esc(myMask)}</strong>：個人最佳 ${myBest.toLocaleString()} 分（尚未進入前 30 名）</span><span>共 ${res.total} 人上榜</span>`;
+        } else {
+          $("lbMyStatus").innerHTML = `<span>🎯 <strong>${esc(myMask)}</strong>：這款遊戲還沒有你的紀錄，快去挑戰吧！</span><a href="${esc(g.url)}" class="btn btn-sm btn-primary">▶ 去挑戰</a>`;
+        }
+      } else {
+        $("lbMyStatus").innerHTML = `<span>🔐 登入後遊玩即可自動以「王O明」上榜搶名次！</span><button id="btnLbGoLogin" class="btn btn-sm btn-primary" type="button">前往登入</button>`;
+        const goBtn = $("btnLbGoLogin");
+        if (goBtn) {
+          goBtn.onclick = () => {
+            $("leaderboardModal").classList.add("hidden");
+            $("loginGate").scrollIntoView({ behavior: "smooth" });
+          };
+        }
+      }
+    }
+
+    function openLeaderboardModal(gameId) {
+      $("leaderboardModal").classList.remove("hidden");
+      loadLeaderboard(gameId || activeLbGameId);
     }
 
     function renderShopTabs() {
@@ -1584,12 +1946,14 @@
         $("forcePwdModal").classList.add("hidden");
         $("pwdRemindNotice").classList.add("hidden");
         $("loginGate").classList.remove("hidden");
+        $("publicGamesCard").classList.remove("hidden");
         $("lobbyMain").classList.add("hidden");
         $("pointsPill").classList.add("hidden");
         $("btnAdminPanel").classList.add("hidden");
         $("btnChangePwdTop").classList.add("hidden");
         $("btnLogin").classList.remove("hidden");
         $("btnLogout").classList.add("hidden");
+        renderPublicGames();
         refreshSchoolDropdown();
         return;
       }
@@ -1597,6 +1961,7 @@
       // 不再強制改密攔截，僅於大廳內溫馨提醒可隨時修改密碼
       $("forcePwdModal").classList.add("hidden");
       $("loginGate").classList.add("hidden");
+      $("publicGamesCard").classList.add("hidden");
       $("lobbyMain").classList.remove("hidden");
       $("pointsPill").classList.remove("hidden");
       $("btnAdminPanel").classList.toggle("hidden", !isTeacherAdmin(snap.user));
@@ -1825,8 +2190,45 @@
       $("admTabImport").classList.toggle("hidden", tab !== "import");
       $("admTabCreate").classList.toggle("hidden", tab !== "create");
       $("admTabManage").classList.toggle("hidden", tab !== "manage");
+      $("admTabLeaderboard").classList.toggle("hidden", tab !== "leaderboard");
       if (tab === "import") renderImportPreview();
       if (tab === "manage") renderManageTable();
+      if (tab === "leaderboard") loadAdminLeaderboard();
+    }
+
+    async function loadAdminLeaderboard() {
+      const sel = $("admLbGameSelect");
+      if (!sel.options.length) {
+        sel.innerHTML = GAMES_CATALOG.map((g) => `<option value="${esc(g.id)}">${g.icon} ${esc(g.name)}</option>`).join("");
+      }
+      const gid = sel.value || GAMES_CATALOG[0]?.id;
+      const tbody = $("admLbTableBody");
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">載入中...</td></tr>`;
+      const res = await fetchGameLeaderboard(gid, 100);
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#9f1239;">讀取失敗（請確認 Firebase Rules 已發布 leaderboards 節點）</td></tr>`;
+        return;
+      }
+      if (!res.rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">目前此遊戲尚無上榜紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = res.rows.map((r) => `
+        <tr>
+          <td>#${r.rank}</td>
+          <td><strong>${esc(r.maskedName)}</strong></td>
+          <td>${r.score.toLocaleString()}</td>
+          <td>${r.maxCombo || 0}</td>
+          <td><button class="btn btn-sm btn-danger" data-adm-lb-del="${esc(r.uid)}" type="button">🗑️ 刪除</button></td>
+        </tr>`).join("");
+      tbody.querySelectorAll("[data-adm-lb-del]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("確定刪除此筆排行榜紀錄嗎？（不影響學生原本的點數與道具）")) return;
+          const dr = await adminDeleteLeaderboardEntry(gid, btn.dataset.admLbDel);
+          showToast(dr.message || "已刪除");
+          await loadAdminLeaderboard();
+        };
+      });
     }
 
     document.querySelectorAll("[data-adm-tab]").forEach((b) => {
@@ -2340,10 +2742,50 @@
     $("btnBgmToggle").onclick = () => toggleBgm();
     $("btnSfxToggle").onclick = () => toggleSfx();
 
+    $("btnTopLeaderboard").onclick = () => openLeaderboardModal(activeLbGameId);
+    $("btnLbClose").onclick = () => $("leaderboardModal").classList.add("hidden");
+    $("btnLbRefresh").onclick = () => loadLeaderboard(activeLbGameId);
+    $("leaderboardModal").addEventListener("click", (e) => {
+      if (e.target === $("leaderboardModal")) $("leaderboardModal").classList.add("hidden");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("leaderboardModal").classList.contains("hidden")) {
+        $("leaderboardModal").classList.add("hidden");
+      }
+    });
+
+    $("admLbGameSelect").onchange = () => loadAdminLeaderboard();
+    $("btnAdmLbRefresh").onclick = () => loadAdminLeaderboard();
+    $("btnAdmLbSyncAll").onclick = async () => {
+      const btn = $("btnAdmLbSyncAll");
+      btn.disabled = true;
+      try {
+        const res = await adminSyncUsersToLeaderboards();
+        showToast(res.message || "同步完成");
+        await loadAdminLeaderboard();
+      } catch (e) {
+        showToast(`同步失敗：${e.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    $("btnAdmLbClear").onclick = async () => {
+      const gid = $("admLbGameSelect").value;
+      const g = GAMES_CATALOG.find((x) => x.id === gid);
+      if (!confirm(`確定清空「${g?.name || gid}」的整個排行榜嗎？（不會影響學生原本的點數與道具）`)) return;
+      const res = await adminClearGameLeaderboard(gid);
+      showToast(res.message || "已清空");
+      await loadAdminLeaderboard();
+    };
+
     onWalletChange(renderAll);
     initWallet().then(() => {
       refreshSchoolDropdown();
       getCurrentUser();
+      const lbParam = new URLSearchParams(window.location.search).get("leaderboard");
+      if (lbParam && GAMES_CATALOG.some((g) => g.id === lbParam)) {
+        openLeaderboardModal(lbParam);
+      }
     });
   </script>
 </body>
