@@ -37,7 +37,7 @@ export const GAMES_CATALOG = [
     name: "元素週期表練功坊",
     icon: "🧪",
     desc: "元素認識、隕石射擊挑戰、AI 手部體感、課堂投影與填空練習，支援 4 種實戰道具與結算自動賺點！",
-    url: "./periodic-table.html?v=20261229a",
+    url: "./periodic-table.html?v=20270103b",
     badge: "已深度串接道具＆點數",
     accent: "#9b72cf"
   },
@@ -48,7 +48,7 @@ export const GAMES_CATALOG = [
     name: "化學式射擊練功坊",
     icon: "⚗️",
     desc: "國中理化八下第 3 章六大類化學式！含迷思誘答引擎、AI 手部體感、背誦閃卡、填空測驗與 4 種實戰道具！",
-    url: "./chemical-formula.html?v=20261229a",
+    url: "./chemical-formula.html?v=20270103b",
     badge: "已深度串接道具＆點數",
     accent: "#38bdf8"
   },
@@ -59,7 +59,7 @@ export const GAMES_CATALOG = [
     name: "莫耳黃金轉運站",
     icon: "🚉",
     desc: "國中理化莫耳數、質量、分子數與原子數四站換算！搭配進除出乘動態星圖、三步組裝操作台與 4 種實戰道具！",
-    url: "./mole-station.html?v=20261227e",
+    url: "./mole-station.html?v=20270103b",
     badge: "已深度串接道具＆點數",
     accent: "#f59ec0"
   },
@@ -70,7 +70,7 @@ export const GAMES_CATALOG = [
     name: "氧化還原大挑戰",
     icon: "🔥",
     desc: "國中理化八下第 2 章（燃燒氧化、搶氧煉鐵、生活氧化還原）完整 30 題！含搶氧對決卡、+/- 推理表、翻牌速查表與 4 種實戰道具！",
-    url: "./redox-challenge.html?v=20261227j",
+    url: "./redox-challenge.html?v=20270103b",
     badge: "已深度串接道具＆點數",
     accent: "#fb923c"
   },
@@ -81,7 +81,7 @@ export const GAMES_CATALOG = [
     name: "平衡衝刺：勒沙特列賽道",
     icon: "🏎️",
     desc: "純粹練習化學平衡向左／向右移動（無陷阱題）！Canvas 俯視馬卡龍賽車、充裕思考後一鍵衝刺、AI 手部體感與 4 種實戰道具！",
-    url: "./le-chatelier-racer.html?v=20270103a",
+    url: "./le-chatelier-racer.html?v=20270103b",
     badge: "NEW・支援體感＆道具",
     accent: "#f59ec0"
   },
@@ -92,7 +92,7 @@ export const GAMES_CATALOG = [
     name: "注音符號體感射擊練功坊",
     icon: "🎈",
     desc: "專為幼教啟蒙設計！預設隕石落下 5 段調速（可切漂浮不扣血）、階段一「符號找一樣」、預錄標準台灣女聲零延遲發音、10 組易混字形對照與 AI 手部體感 0.4 秒懸停射擊！",
-    url: "./bopomofo-shooter.html?v=20261229a",
+    url: "./bopomofo-shooter.html?v=20270103b",
     badge: "🧸 幼教・支援體感",
     accent: "#f59ec0"
   },
@@ -103,7 +103,7 @@ export const GAMES_CATALOG = [
     name: "決戰好球帶：投打對決",
     icon: "⚾",
     desc: "富邦藍主場打擊實戰 BSO（看暗號／選球保送／全壘打）＋九宮格神投手甩速！支援 AI 手部體感與 4 種實戰道具！",
-    url: "./baseball-duel.html?v=20261229a",
+    url: "./baseball-duel.html?v=20270103b",
     badge: "⚾ 體感・投打雙模式",
     accent: "#38bdf8"
   }
@@ -1140,7 +1140,11 @@ async function attachFirebaseProfile(userObj, onReady) {
   fbProfileUnsub = fb.onValue(userRef, (snap) => {
     currentProfile = normalizeProfile(snap.val(), currentUser);
     emit();
-    if (!fired) { fired = true; if (onReady) onReady(); }
+    if (!fired) {
+      fired = true;
+      syncAllExistingHighScores(currentProfile, currentUser).catch(() => {});
+      if (onReady) onReady();
+    }
   }, (err) => {
     console.error("[wallet] read error:", err);
     if (!fired) { fired = true; if (onReady) onReady(); }
@@ -1779,7 +1783,7 @@ export async function saveGameData(gameId, dataPatch) {
 
 export async function updateHighScore(gameId, score, extra = {}) {
   const numScore = Math.max(0, Math.floor(Number(score) || 0));
-  return mutateProfile((p) => {
+  const res = await mutateProfile((p) => {
     p.games = p.games || {};
     const cur = p.games[gameId] || {};
     const isNewBest = numScore > (Number(cur.high_score) || 0);
@@ -1791,6 +1795,289 @@ export async function updateHighScore(gameId, score, extra = {}) {
     p.games[gameId] = next;
     return { isNewBest, highScore: next.high_score || 0 };
   });
+  try {
+    if (currentUser && currentProfile && numScore > 0) {
+      const targetScore = Math.max(numScore, Number(res?.highScore) || 0);
+      const combo = Math.max(
+        Math.floor(Number(extra.max_combo) || 0),
+        Math.floor(Number(currentProfile.games?.[gameId]?.max_combo) || 0)
+      );
+      await syncLeaderboardScore(gameId, targetScore, combo, currentUser, currentProfile);
+    }
+  } catch (err) {
+    console.warn("[wallet] leaderboard sync skipped:", err?.message || err);
+  }
+  return res;
+}
+
+/* =========================================================================
+   6B. 匿名公開單次最高分排行榜（只顯示 王O明，免登入可看）
+   ========================================================================= */
+const LOCAL_LB_KEY = "student_wallet_leaderboards_demo_v1";
+const syncedLbUidsThisSession = new Set();
+
+export function maskPersonName(rawName) {
+  let s = String(rawName || "").trim();
+  // 去掉 Email 網域與常見班級／座號／括號學號前綴後綴
+  if (s.includes("@")) s = s.split("@")[0];
+  s = s.replace(/^\d{2,4}\s+\d{1,3}\s*號\s*/g, "");
+  s = s.replace(/\s*[（(][^）)]*[）)]\s*$/g, "");
+  s = s.trim();
+  const rawChars = Array.from(s);
+  if (rawChars.length === 0) return "匿名O";
+  if (rawChars.length === 1) return `${rawChars[0]}O`;
+  if (rawChars.length === 2) return `${rawChars[0]}O`;
+  if (rawChars.length === 3) return `${rawChars[0]}O${rawChars[2]}`;
+  // 4 字以上（含英文名）先移除內部空白，再留頭尾各 1 字、中間最多 3 個 O
+  const compact = Array.from(s.replace(/\s+/g, ""));
+  if (compact.length <= 2) return `${compact[0]}O`;
+  if (compact.length === 3) return `${compact[0]}O${compact[2]}`;
+  const midCount = Math.min(3, compact.length - 2);
+  return `${compact[0]}${"O".repeat(midCount)}${compact[compact.length - 1]}`;
+}
+
+function getMaskedNameForUser(userObj, profileObj) {
+  const pure =
+    userObj?.name ||
+    profileObj?.profile?.name ||
+    userObj?.displayName ||
+    profileObj?.name ||
+    "";
+  return maskPersonName(pure);
+}
+
+function loadLocalLeaderboards() {
+  try {
+    const raw = localStorage.getItem(LOCAL_LB_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") return parsed;
+    }
+  } catch {}
+  return {};
+}
+
+function saveLocalLeaderboards(data) {
+  try { localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(data || {})); } catch {}
+}
+
+async function syncLeaderboardScore(gameId, score, maxCombo = 0, userObj = currentUser, profileObj = currentProfile) {
+  const gid = String(gameId || "").trim();
+  const uid = String(userObj?.uid || "").trim();
+  const numScore = Math.max(0, Math.min(1000000, Math.floor(Number(score) || 0)));
+  const numCombo = Math.max(0, Math.floor(Number(maxCombo) || 0));
+  if (!gid || !uid || numScore <= 0) return { ok: false };
+
+  const maskedName = getMaskedNameForUser(userObj, profileObj);
+  const now = Date.now();
+
+  if (mode === "firebase" && fb) {
+    try {
+      const entryRef = fb.ref(fb.db, `leaderboards/${gid}/${uid}`);
+      await fb.runTransaction(entryRef, (curr) => {
+        if (curr && Number(curr.score || 0) > numScore) {
+          return undefined;
+        }
+        const prevCombo = curr ? Number(curr.maxCombo || 0) : 0;
+        if (curr && Number(curr.score || 0) === numScore && curr.maskedName === maskedName && prevCombo >= numCombo) {
+          return undefined;
+        }
+        return {
+          maskedName,
+          score: numScore,
+          maxCombo: Math.max(prevCombo, numCombo),
+          updatedAt: now
+        };
+      });
+      return { ok: true };
+    } catch (err) {
+      console.warn("[wallet] firebase leaderboard write skipped:", err?.message || err);
+      return { ok: false, error: err };
+    }
+  }
+
+  const all = loadLocalLeaderboards();
+  all[gid] = all[gid] || {};
+  const curr = all[gid][uid];
+  if (!curr || numScore >= Number(curr.score || 0)) {
+    all[gid][uid] = {
+      maskedName,
+      score: numScore,
+      maxCombo: Math.max(Number(curr?.maxCombo || 0), numCombo),
+      updatedAt: now
+    };
+    saveLocalLeaderboards(all);
+  }
+  return { ok: true };
+}
+
+async function syncAllExistingHighScores(profileObj, userObj) {
+  const uid = userObj?.uid;
+  if (!uid || !profileObj?.games || syncedLbUidsThisSession.has(uid)) return;
+  syncedLbUidsThisSession.add(uid);
+  for (const [gid, gd] of Object.entries(profileObj.games)) {
+    const hs = Number(gd?.high_score || 0);
+    if (hs > 0) {
+      await syncLeaderboardScore(gid, hs, Number(gd?.max_combo || 0), userObj, profileObj);
+    }
+  }
+}
+
+function sortLeaderboardMap(rawMap, limit = 30) {
+  const entries = Object.entries(rawMap || {})
+    .filter(([, v]) => v && typeof v === "object" && Number(v.score || 0) > 0)
+    .map(([uid, v]) => ({
+      uid,
+      maskedName: maskPersonName(v.maskedName || "匿名O"),
+      score: Math.floor(Number(v.score) || 0),
+      maxCombo: Math.floor(Number(v.maxCombo) || 0),
+      updatedAt: Number(v.updatedAt) || 0
+    }))
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.maxCombo !== a.maxCombo) return b.maxCombo - a.maxCombo;
+      return a.updatedAt - b.updatedAt;
+    });
+  const total = entries.length;
+  const rows = entries.slice(0, limit).map((e, i) => ({
+    ...e,
+    rank: i + 1,
+    isMe: Boolean(currentUser?.uid && e.uid === currentUser.uid)
+  }));
+  return { rows, total };
+}
+
+export async function fetchGameLeaderboard(gameId, limit = 30) {
+  const gid = String(gameId || "").trim();
+  if (!gid) return { ok: false, rows: [], total: 0 };
+
+  if (isFirebaseConfigured() && firebaseConfig?.databaseURL) {
+    const baseUrl = String(firebaseConfig.databaseURL).replace(/\/+$/, "");
+    const enc = encodeURIComponent(gid);
+    const indexedUrl = `${baseUrl}/leaderboards/${enc}.json?orderBy=%22score%22&limitToLast=${Math.max(1, limit)}`;
+    try {
+      let res = await fetch(indexedUrl, { cache: "no-store" });
+      if (res.status === 400) {
+        // 若 Firebase 尚未加上 .indexOn: ["score"]，自動退回一般讀取
+        res = await fetch(`${baseUrl}/leaderboards/${enc}.json`, { cache: "no-store" });
+      }
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, permissionDenied: true, rows: [], total: 0 };
+      }
+      if (!res.ok) {
+        return { ok: false, rows: [], total: 0, status: res.status };
+      }
+      const data = await res.json();
+      const { rows, total } = sortLeaderboardMap(data || {}, limit);
+      return { ok: true, rows, total };
+    } catch (err) {
+      return { ok: false, rows: [], total: 0, error: err?.message || String(err) };
+    }
+  }
+
+  // 本機體驗模式
+  const all = loadLocalLeaderboards();
+  if (!all[gid] && currentProfile?.games?.[gid]?.high_score > 0 && currentUser?.uid) {
+    await syncLeaderboardScore(gid, currentProfile.games[gid].high_score, currentProfile.games[gid].max_combo || 0, currentUser, currentProfile);
+  }
+  const latest = loadLocalLeaderboards();
+  const { rows, total } = sortLeaderboardMap(latest[gid] || {}, limit);
+  return { ok: true, rows, total };
+}
+
+export async function adminSyncUsersToLeaderboards() {
+  await initWallet();
+  requireTeacherAdmin();
+  let syncedCount = 0;
+  const now = Date.now();
+
+  if (mode === "firebase") {
+    const [uSnap, lbSnap] = await Promise.all([
+      fb.get(fb.ref(fb.db, "users")),
+      fb.get(fb.ref(fb.db, "leaderboards"))
+    ]);
+    const users = uSnap.exists() ? uSnap.val() : {};
+    const existingLb = lbSnap.exists() ? lbSnap.val() : {};
+    const updates = {};
+
+    for (const [uid, u] of Object.entries(users || {})) {
+      if (!u || !u.games) continue;
+      const maskedName = maskPersonName(u?.profile?.name || u?.name || "");
+      for (const [gid, gd] of Object.entries(u.games || {})) {
+        const hs = Math.floor(Number(gd?.high_score) || 0);
+        if (hs <= 0 || hs > 1000000) continue;
+        const mc = Math.floor(Number(gd?.max_combo) || 0);
+        const cur = existingLb?.[gid]?.[uid];
+        const curScore = Number(cur?.score || 0);
+        if (hs > curScore || (hs === curScore && cur?.maskedName !== maskedName)) {
+          updates[`leaderboards/${gid}/${uid}`] = {
+            maskedName,
+            score: hs,
+            maxCombo: Math.max(mc, Number(cur?.maxCombo || 0)),
+            updatedAt: Number(cur?.updatedAt || u?.last_updated || now)
+          };
+          syncedCount += 1;
+        }
+      }
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await fb.update(fb.ref(fb.db), updates);
+    }
+    return { ok: true, syncedCount, message: syncedCount > 0 ? `已同步 ${syncedCount} 筆高分紀錄上榜！` : "所有高分皆已同步，無新增項目。" };
+  }
+
+  // 本機體驗模式
+  const list = await adminListUsers();
+  const all = loadLocalLeaderboards();
+  for (const u of list) {
+    const maskedName = maskPersonName(u?.name || "");
+    for (const [gid, gd] of Object.entries(u.games || {})) {
+      const hs = Math.floor(Number(gd?.high_score) || 0);
+      if (hs <= 0) continue;
+      all[gid] = all[gid] || {};
+      const cur = all[gid][u.uid];
+      if (!cur || hs > Number(cur.score || 0)) {
+        all[gid][u.uid] = { maskedName, score: hs, maxCombo: Math.floor(Number(gd?.max_combo) || 0), updatedAt: now };
+        syncedCount += 1;
+      }
+    }
+  }
+  saveLocalLeaderboards(all);
+  return { ok: true, syncedCount, message: `本機模式已同步 ${syncedCount} 筆高分紀錄！` };
+}
+
+export async function adminDeleteLeaderboardEntry(gameId, uid) {
+  await initWallet();
+  requireTeacherAdmin();
+  const gid = String(gameId || "").trim();
+  const targetUid = String(uid || "").trim();
+  if (!gid || !targetUid) return { ok: false, message: "參數不完整" };
+
+  if (mode === "firebase") {
+    await fb.remove(fb.ref(fb.db, `leaderboards/${gid}/${targetUid}`));
+  } else {
+    const all = loadLocalLeaderboards();
+    if (all[gid]) delete all[gid][targetUid];
+    saveLocalLeaderboards(all);
+  }
+  return { ok: true, message: "已移除該筆排行榜紀錄" };
+}
+
+export async function adminClearGameLeaderboard(gameId) {
+  await initWallet();
+  requireTeacherAdmin();
+  const gid = String(gameId || "").trim();
+  if (!gid) return { ok: false, message: "請先選擇遊戲" };
+
+  if (mode === "firebase") {
+    await fb.remove(fb.ref(fb.db, `leaderboards/${gid}`));
+  } else {
+    const all = loadLocalLeaderboards();
+    delete all[gid];
+    saveLocalLeaderboards(all);
+  }
+  return { ok: true, message: "已清空該遊戲排行榜（不影響學生原本點數與道具）" };
 }
 
 /* 體驗模式專用：重置本機試玩帳號（方便測試） */
