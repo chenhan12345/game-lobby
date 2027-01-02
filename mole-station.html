@@ -1622,17 +1622,18 @@ function renderEqBar(curSt, spec) {
 }
 
 function buildConstOptions(sub, spec) {
-  const correct = { label: spec.constLabel, subTxt: spec.constDesc, isRight: true };
+  const showSub = G.hintMode === "easy";
+  const correct = { label: spec.constLabel, subTxt: showSub ? spec.constDesc : "", isRight: true };
   const pool = [
     { label: String(sub.M), subTxt: "分子量 M" },
     { label: "6×10²³", subTxt: "亞佛加厥數" },
     { label: String(sub.atoms), subTxt: "每分子原子數" },
-    { label: String(sub.M * 2), subTxt: "誤乘 2 倍" }
+    { label: String(sub.M * 2), subTxt: "常用常數" }
   ];
   const out = [correct];
   for (const c of shuffle(pool)) {
     if (out.length >= 3) break;
-    if (c.label !== correct.label) out.push({ ...c, isRight: false });
+    if (c.label !== correct.label) out.push({ ...c, subTxt: showSub ? c.subTxt : "", isRight: false });
   }
   return shuffle(out);
 }
