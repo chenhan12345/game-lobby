@@ -981,6 +981,15 @@
         </div>
       </div>
 
+      <div class="setting-group">
+        <span class="setting-label">4. 提示模式（影響點數倍率）</span>
+        <div class="chip-row" id="hint-chips">
+          <div class="chip" data-val="easy">🟢 新手提示（×0.3 點）</div>
+          <div class="chip selected" data-val="standard">🟡 標準模式（隱藏提示 · ×1.0）</div>
+          <div class="chip" data-val="exam">🔴 考試無提示（不指方向 · ×1.3）</div>
+        </div>
+      </div>
+
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px;">
         <button class="btn btn-start" id="btn-start" type="button">開始轉運挑戰 ▶</button>
         <span style="font-size:0.84rem;color:var(--mut);font-weight:700;">💡 按下開始後即播放專屬遊戲背景音樂</span>
@@ -1388,6 +1397,14 @@ function selectedChipVal(containerId) {
 wireSingleChips("route-chips");
 wireSingleChips("count-chips");
 wireSingleChips("time-chips");
+wireSingleChips("hint-chips");
+
+const HINT_MULT = { easy: 0.3, standard: 1.0, exam: 1.3 };
+const LINK_OP_LABELS = {
+  "link-mass-mole": "M",
+  "link-mole-molecule": "6×10²³",
+  "link-molecule-atom": "原子數"
+};
 
 /* =========================================================================
    5. 遊戲核心狀態機
@@ -1397,6 +1414,7 @@ const G = {
   paused: false,
   locked: false,
   routeMode: "step1",
+  hintMode: "standard",
   total: 8,
   timeLimit: 20,
   asked: 0,
@@ -1467,6 +1485,7 @@ function startGame(customPool = null) {
   G.paused = false;
   G.locked = false;
   G.routeMode = selectedChipVal("route-chips") || "step1";
+  G.hintMode = selectedChipVal("hint-chips") || "standard";
   G.total = customPool ? customPool.length : Number(selectedChipVal("count-chips") || 8);
   G.timeLimit = Number(selectedChipVal("time-chips") || 20);
   G.customPool = customPool ? [...customPool] : null;
@@ -1562,7 +1581,15 @@ function renderStations() {
     const el = $(id);
     el.classList.remove("active-div", "active-mul");
     const hit = (curSt === a && nxtSt === b) || (curSt === b && nxtSt === a);
-    if (hit && G.hopIdx < G.q.hops.length) {
+    const opEl = el.querySelector(".arrow-op");
+    if (opEl) {
+      const showLabel = G.hintMode === "easy" || (hit && G.hintUsedThisStep);
+      opEl.textContent = showLabel ? LINK_OP_LABELS[id] : "?";
+    }
+    if (hit && G.hopIdx < G.q.hops.length && G.hintMode !== "exam") {
+      el.classList.add(spec.opDir === "div" ? "active-div" : "active-mul");
+      el.querySelector(".arrow-dir").textContent = (curSt === a && nxtSt === b) ? "→" : "←";
+    } else if (hit && G.hopIdx < G.q.hops.length && G.hintUsedThisStep) {
       el.classList.add(spec.opDir === "div" ? "active-div" : "active-mul");
       el.querySelector(".arrow-dir").textContent = (curSt === a && nxtSt === b) ? "→" : "←";
     } else {
@@ -1646,15 +1673,20 @@ function renderStep() {
   let opts = [];
   if (G.step === 1) {
     grid.className = "action-grid grid-2";
+    const showSub = G.hintMode === "easy";
     opts = [
-      { label: "÷", subTxt: "進莫耳／原子轉分子", cls: "op-div", isRight: spec.op === "÷" },
-      { label: "×", subTxt: "出莫耳／分子轉原子", cls: "op-mul", isRight: spec.op === "×" }
+      { label: "÷", subTxt: showSub ? "進莫耳／原子轉分子" : "", cls: "op-div", isRight: spec.op === "÷" },
+      { label: "×", subTxt: showSub ? "出莫耳／分子轉原子" : "", cls: "op-mul", isRight: spec.op === "×" }
     ];
     setFeedback(`站點 <strong>${ST_LABEL[curSt]} ➜ ${ST_LABEL[nxtSt]}</strong>：先選「÷」還是「×」？`);
   } else if (G.step === 2) {
     grid.className = "action-grid grid-3";
     opts = buildConstOptions(G.q.sub, spec);
-    setFeedback(`再選要搭配的換算常數（提示：${G.q.sub.name} M=${G.q.sub.M}、原子數=${G.q.sub.atoms}）`);
+    if (G.hintMode === "easy") {
+      setFeedback(`再選要搭配的換算常數（提示：${G.q.sub.name} M=${G.q.sub.M}、原子數=${G.q.sub.atoms}）`);
+    } else {
+      setFeedback(`再選 <strong>${G.q.sub.name}</strong> 要搭配的換算常數！`);
+    }
   } else {
     grid.className = "action-grid grid-4";
     opts = buildResultOptions(nxtSt, spec);
@@ -1823,19 +1855,22 @@ async function endGame() {
     $("res-reward").textContent = "💡 請先回道具大廳登入，才能儲存點數與最高分！";
     return;
   }
-  const reward = calcGameReward({
+  const baseReward = calcGameReward({
     correct: G.firstTryRight,
     total: doneCount,
     maxCombo: G.maxCombo,
     doubleActive: G.doubleActive
   });
-  if (reward.points > 0) await addPoints(reward.points, "mole_station");
+  const modeMult = HINT_MULT[G.hintMode] ?? 1.0;
+  const finalPoints = baseReward.points > 0 ? Math.max(1, Math.round(baseReward.points * modeMult)) : 0;
+  const modeLabel = G.hintMode === "easy" ? "新手模式 ×0.3" : (G.hintMode === "exam" ? "考試無提示 ×1.3" : "標準模式 ×1.0");
+  if (finalPoints > 0) await addPoints(finalPoints, "mole_station");
   const hs = await updateHighScore("mole_station", G.score, { max_combo: G.maxCombo });
   refreshWalletBar();
-  if (reward.points <= 0) {
-    $("res-reward").textContent = `💡 ${reward.reason}（再挑戰一次吧！）`;
+  if (finalPoints <= 0) {
+    $("res-reward").textContent = `💡 ${baseReward.reason}（再挑戰一次吧！）`;
   } else {
-    $("res-reward").textContent = `🪙 本局獲得 +${reward.points} 點（已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
+    $("res-reward").textContent = `🪙 本局獲得 +${finalPoints} 點（${modeLabel} · 已存入銀行）${G.doubleActive ? " · 雙倍卡 ×2！" : ""}${hs.isNewBest ? " · 🏆 刷新銀行最高分！" : ""}`;
   }
 }
 
@@ -1867,6 +1902,8 @@ $("btn-item-hint").onclick = async () => {
   sfx.itemHint();
   const [curSt, nxtSt] = G.q.hops[G.hopIdx];
   const spec = getHopSpec(G.q.sub, curSt, nxtSt, G.values[curSt]);
+  G.hintUsedThisStep = true;
+  renderStations();
   const rIdx = G.curOptions.findIndex((o) => o.isRight);
   if (rIdx >= 0) {
     const btn = $("action-grid").querySelector(`[data-idx="${rIdx}"]`);
