@@ -2,6 +2,20 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "scienceSongs": {
+      ".read": true,
+      ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'"
+    },
+    "leaderboards": {
+      ".read": true,
+      "$gameId": {
+        ".indexOn": ["score"],
+        "$uid": {
+          ".write": "auth !== null && (auth.uid === $uid || $uid.beginsWith('stu_') || (auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'))",
+          ".validate": "newData.hasChildren(['maskedName', 'score', 'updatedAt']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 1000000 && newData.child('maskedName').isString() && newData.child('maskedName').val().length >= 1 && newData.child('maskedName').val().length <= 24 && newData.child('updatedAt').isNumber()"
+        }
+      }
+    },
     "studentAccounts": {
       ".read": "auth !== null",
       ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
