@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="peach">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏎️ 平衡衝刺：勒沙特列賽道｜圖文使用說明書</title>
+  <style>
+    :root,
+    html[data-theme="peach"] {
+      --bg: #fff7f2; --surface: #ffffff; --surface-2: #fdf0f5; --border: #f2dbe5;
+      --text: #5b4760; --muted: #8a7290; --primary: #f59ec0; --primary-hover: #e2779f; --primary-soft: #fff0f5;
+      --shadow: 0 6px 24px rgba(226, 119, 159, 0.12);
+    }
+    html[data-theme="purple"] {
+      --bg: #f6f2ff; --surface: #ffffff; --surface-2: #f4eeff; --border: #ddd6fe;
+      --text: #2e1065; --muted: #6d5b97; --primary: #8b5cf6; --primary-hover: #7c3aed; --primary-soft: #f3e8ff;
+      --shadow: 0 6px 24px rgba(109, 40, 217, 0.08);
+    }
+    html[data-theme="blue"] {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="mint"] {
+      --bg: #effcf7; --surface: #ffffff; --surface-2: #e6f9f1; --border: #a7f3d0;
+      --text: #064e3b; --muted: #3b7a68; --primary: #10b981; --primary-hover: #059669; --primary-soft: #d1fae5;
+      --shadow: 0 6px 24px rgba(5, 150, 105, 0.08);
+    }
+    html[data-theme="warm"] {
+      --bg: #fdf8ee; --surface: #fffdf9; --surface-2: #f8efe0; --border: #eadbc1;
+      --text: #452c12; --muted: #7c6244; --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(180, 83, 9, 0.08);
+    }
+    * { box-sizing: border-box; }
+    sub, sup { font-size: 0.72em; line-height: 0; }
+    body {
+      margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar a, .topbar select, .topbar button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      border-radius: 10px; padding: 7px 13px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .topbar .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 960px; margin: 22px auto 50px; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.65rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.24rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .box strong { display: block; margin-bottom: 4px; color: var(--primary-hover); }
+    .callout { background: var(--primary-soft); border-left: 4px solid var(--primary); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 0.9rem; }
+    footer { text-align: center; padding: 18px 16px 32px; color: var(--muted); font-size: 0.85rem; line-height: 1.8; }
+    footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; }
+    @media print { .topbar { position: static; } .topbar-links { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong style="font-size:1.05rem;">🏎️ 平衡衝刺：勒沙特列賽道｜圖文說明書</strong>
+    <div class="topbar-links">
+      <select id="themeSelect" aria-label="切換配色主題">
+        <option value="peach">🌸 馬卡龍粉</option>
+        <option value="purple">💜 馬卡龍紫</option>
+        <option value="blue">💙 晴空藍</option>
+        <option value="mint">💚 薄荷綠</option>
+        <option value="warm">🧡 奶油暖黃</option>
+      </select>
+      <button type="button" onclick="window.print()">🖨 列印／PDF</button>
+      <a href="./index.html">← 返回道具大廳</a>
+      <a class="btn-primary" href="./le-chatelier-racer.html?v=20270102a">開始遊戲 ▶</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🏎️ 平衡衝刺：勒沙特列賽道</h1>
+      <p>純粹專注「<strong>向左移動 ⬅️</strong>」與「<strong>向右移動 ➡️</strong>」的雙車道化學平衡賽車遊戲！移除催化劑、固體量與不移動等陷阱題，採「充裕思考 → 一鍵衝刺」節奏，支援 AI 手部體感與課堂點數銀行道具連動。</p>
+    </section>
+
+    <section class="card">
+      <h2>🎮 一、雙車道「思考 → 衝刺」操作方式</h2>
+      <div class="grid-3">
+        <div class="box"><strong>1. 充裕思考（慢速巡航）</strong>可選「不限時 / 15 秒（預設）/ 12 秒 / 8 秒」，從容讀完反應式與改變條件。</div>
+        <div class="box"><strong>2. 切換左／右車道</strong>可點下方蜜桃橘／晴空藍大按鈕、直接點賽道左右側、鍵盤 <code>←</code>/<code>→</code>，或開啟 <strong>AI 手部體感</strong>。</div>
+        <div class="box"><strong>3. 衝刺過門判定</strong>選好車道後按 <strong>🚀 想好了！立即衝刺過門</strong>（或空白鍵／Enter）高速撞門！</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🧪 二、三大核心範圍與速記口訣（14 題全收錄）</h2>
+      <div class="grid-3">
+        <div class="box">
+          <strong>① 濃度與酸鹼</strong>
+          <code>2 CrO<sub>4</sub><sup>2−</sup>(黃) + 2 H<sup>+</sup> ⇌ Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup>(橘紅) + H<sub>2</sub>O</code><br />
+          加酸（HCl）→ <strong>向右（橘紅）</strong>；加鹼（NaOH）→ <strong>向左（黃）</strong>。
+        </div>
+        <div class="box">
+          <strong>② 壓力與體積</strong>
+          <code>2 NO<sub>2(g)</sub>(紅棕) ⇌ N<sub>2</sub>O<sub>4(g)</sub>(無色) + 熱</code><br />
+          加壓／推活塞 → <strong>向右（係數小，變淡）</strong>；減壓／拉活塞 → <strong>向左（係數大，變深）</strong>。
+        </div>
+        <div class="box">
+          <strong>③ 溫度與綜合判斷</strong>
+          升溫往「吸熱（無熱）」移動；降溫往「放熱（有熱）」移動。壓力判斷<strong>只數 (g) 氣體係數</strong>！
+        </div>
+      </div>
+      <div class="callout">💡 分頁二「<strong>📖 勒沙特列重點速查表</strong>」支援「<strong>🃏 遮住重點（點卡翻牌）</strong>」與「<strong>👁️ 全部展開</strong>」，賽前快速背熟再上場衝刺！</div>
+    </section>
+
+    <section class="card">
+      <h2>🛒 三、課堂點數銀行 4 種實戰道具</h2>
+      <div class="grid-2">
+        <div class="box"><strong>🔍 通用提示卡</strong>立即顯示該題的解題口訣（不直接報答案）。</div>
+        <div class="box"><strong>❄️ 賽道加時凍結卡</strong>凍結本題倒數計時，想清楚再衝刺。</div>
+        <div class="box"><strong>⚡ 雙倍點數卡</strong>本局結算獲得的銀行點數 ×2！</div>
+        <div class="box"><strong>❤️ 賽道回復愛心卡</strong>立即回復 +2 顆愛心（上限 3 顆）。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>（非營利教學免費；補教／商業使用請先<a href="mailto:chartan12345@ddjh.tc.edu.tw">來信告知授權</a>）</div>
+    <a href="./index.html">返回課堂點數銀行與道具大廳</a> · <a href="./le-chatelier-racer.html?v=20270102a">開啟遊戲</a>
+  </footer>
+
+  <script>
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("game_guide_theme") || "peach";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => {
+      document.documentElement.setAttribute("data-theme", sel.value);
+      localStorage.setItem("game_guide_theme", sel.value);
+    });
+  </script>
+</body>
+</html>
