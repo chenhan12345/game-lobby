@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🏎️ 平衡衝刺：勒沙特列賽道｜課堂點數銀行連動版</title>
+  <style>
+    :root {
+      --bg: #fff7f2;
+      --panel: #ffffff;
+      --panel2: #fdf0f5;
+      --line: #f2dbe5;
+      --txt: #5b4760;
+      --mut: #a28aa8;
+      --acc: #f59ec0;
+      --acc-txt: #e2779f;
+      --acc2: #ffd97a;
+      --ok: #4fb98e;
+      --ok-bg: #dff6ea;
+      --bad: #ee7f93;
+      --bad-bg: #ffe1e7;
+      --cat2: #ffb27f;
+      --cat2-bg: #fff0e3;
+      --cat1: #8db7f2;
+      --cat1-bg: #e6f0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    sub, sup { font-size: 0.72em; line-height: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 0%, #ffe3ee 0, transparent 36%),
+        radial-gradient(circle at 92% 8%, #e3f1ff 0, transparent 36%),
+        radial-gradient(circle at 50% 100%, #e6f9ef 0, transparent 42%);
+      background-attachment: fixed;
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ================= 頂部共用點數列 ================= */
+    .wallet-topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1.5px solid #e8d5e5;
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-nav {
+      border-radius: 999px;
+      background: #eee8ff;
+      color: #5f3fbf;
+      border: 1px solid #d6c8ff;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .pill-nav:hover { background: #e3d9ff; transform: translateY(-1px); }
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--txt);
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--acc-txt); }
+
+    .wallet-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-user {
+      border-radius: 999px;
+      background: #fdf2f8;
+      color: var(--txt);
+      border: 1px solid var(--line);
+      padding: 3px 10px 3px 4px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .pill-user .av-wrap { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #fff; }
+    .pill-user .av-wrap svg, .pill-user .av-wrap img { width: 22px; height: 22px; object-fit: cover; }
+    .pill-pts {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill-hi {
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill-sfx {
+      border-radius: 999px;
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 雙分頁列 */
+    .nav-tabs {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 14px 9px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border-radius: 999px;
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      padding: 6px 15px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--acc); }
+    .tab-btn.active {
+      background: var(--acc);
+      color: #fff;
+      border-color: var(--acc);
+      box-shadow: 0 3px 10px rgba(245, 158, 192, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      body.in-game .nav-tabs { display: none; }
+      .brand-title { font-size: 0.94rem; }
+      .topbar-inner { padding: 8px 10px; }
+    }
+
+    /* ================= 主容器與面板 ================= */
+    main { max-width: 980px; margin: 14px auto 34px; padding: 0 12px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(162, 138, 168, 0.1);
+    }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--acc-txt);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .setting-group { margin-bottom: 13px; }
+    .setting-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--mut);
+      margin-bottom: 6px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--panel2);
+      border: 1.5px solid var(--line);
+      color: var(--txt);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.14s;
+    }
+    .chip:hover { border-color: var(--acc); }
+    .chip.selected {
+      background: var(--acc);
+      color: #fff;
+      border-color: var(--acc);
+      box-shadow: 0 3px 10px rgba(245, 158, 192, 0.3);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-start { background: var(--acc2); color: #6b4f00; box-shadow: 0 3px 0 #e5b743; }
+    .btn-start:active { box-shadow: 0 1px 0 #e5b743; }
+    .btn-sprint {
+      background: linear-gradient(135deg, #67c9a0, #4fb98e);
+      color: #fff;
+      box-shadow: 0 3px 0 #368e6b;
+      padding: 11px 18px;
+      width: 100%;
+      font-size: 1rem;
+    }
+    .btn-sprint:active { box-shadow: 0 1px 0 #368e6b; }
+    .btn-sub { background: var(--panel2); color: var(--txt); border: 1px solid var(--line); }
+
+    .rules-note {
+      margin-top: 14px;
+      background: #fff9ee;
+      border: 1px solid #f4dfae;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #6b4f00;
+      line-height: 1.6;
+    }
+
+    /* AI 鏡頭控制卡 */
+    .cam-card {
+      background: #fff0f5;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .cam-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cam-badge {
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: var(--mut);
+      border: 1px solid var(--line);
+    }
+    .cam-badge.ready { background: var(--ok-bg); color: #166534; border-color: var(--ok); }
+    .cam-badge.loading { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .cam-badge.error { background: var(--bad-bg); color: #9f1239; border-color: var(--bad); }
+    .cam-preview {
+      display: none;
+      position: relative;
+      width: 210px;
+      height: 126px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--acc);
+      margin-top: 8px;
+      background: #2b2130;
+    }
+    .cam-preview.show { display: block; }
+    .cam-preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .cam-preview-line { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed rgba(255,255,255,0.75); }
+    .cam-preview-dot {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--acc);
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    /* ================= 遊戲舞台 ================= */
+    #game-wrap { display: none; }
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hud-box {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hud-hearts { letter-spacing: 2px; font-size: 0.98rem; }
+    .hud-combo { color: #d97706; }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--txt);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 題目顯示卡 */
+    .q-card {
+      background: linear-gradient(135deg, #fffdf9, #fff5fa);
+      border: 1.5px solid #ecc9d8;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .q-unit {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #eee8ff;
+      color: #5f3fbf;
+      margin-bottom: 4px;
+    }
+    .q-eq {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #3e2e47;
+      margin-bottom: 5px;
+      line-height: 1.5;
+    }
+    .q-cond {
+      display: inline-block;
+      background: #fff3d1;
+      border: 1.5px solid #f4c85e;
+      color: #6b4400;
+      font-size: 1.02rem;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 10px;
+    }
+    .q-hint {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0f766e;
+      min-height: 19px;
+      margin-top: 5px;
+    }
+
+    /* 倒數條 */
+    .timer-wrap {
+      height: 8px;
+      background: #f1e6ec;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #4fb98e, #ffd97a, #f59ec0);
+      transition: width 0.08s linear;
+    }
+    .timer-fill.frozen { background: linear-gradient(90deg, #38bdf8, #93c5fd); }
+
+    /* 雙車道 Canvas 賽道 */
+    .track-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #ead4df;
+      background: #f9eef4;
+      box-shadow: inset 0 2px 10px rgba(138, 114, 150, 0.14);
+      user-select: none;
+      touch-action: manipulation;
+    }
+    #race-canvas { display: block; width: 100%; height: 290px; cursor: pointer; }
+    .track-status-pill {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--txt);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 4;
+    }
+    .track-shake { animation: shake 0.28s; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 車道選擇與衝刺控制 */
+    .lane-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 9px;
+    }
+    .lane-btn {
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      border: 2.5px solid transparent;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .lane-btn.left {
+      background: var(--cat2-bg);
+      color: #8c4314;
+      border-color: var(--cat2);
+    }
+    .lane-btn.right {
+      background: var(--cat1-bg);
+      color: #1e4b8a;
+      border-color: var(--cat1);
+    }
+    .lane-btn.selected {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(91, 71, 96, 0.18);
+    }
+    .lane-btn.left.selected { background: #ffd8bd; border-color: #ea7c38; }
+    .lane-btn.right.selected { background: #cde2ff; border-color: #4f86d9; }
+
+    .sprint-row { margin-top: 9px; }
+
+    /* 四色道具膠囊列 */
+    .item-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gi-btn {
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(55, 30, 95, 0.12);
+      transition: transform 0.12s;
+    }
+    .gi-btn:active:not(:disabled) { transform: scale(0.96); }
+    .gi-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+    .gi-hint   { background: linear-gradient(135deg, #f3e8ff, #d8b4fe); color: #581c87; border: 1.5px solid #a855f7; }
+    .gi-slow   { background: linear-gradient(135deg, #e0f2fe, #7dd3fc); color: #0c4a6e; border: 1.5px solid #38bdf8; }
+    .gi-double { background: linear-gradient(135deg, #fef08a, #fbbf24); color: #78350f; border: 1.5px solid #f59e0b; }
+    .gi-heal   { background: linear-gradient(135deg, #ffe4e6, #fda4af); color: #881337; border: 1.5px solid #f43f5e; }
+
+    .feedback-toast {
+      margin-top: 8px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-align: center;
+      display: none;
+    }
+    .feedback-toast.ok { display: block; background: var(--ok-bg); color: #166534; border: 1px solid var(--ok); }
+    .feedback-toast.bad { display: block; background: var(--bad-bg); color: #9f1239; border: 1px solid var(--bad); }
+
+    /* 暫停遮罩 */
+    .pause-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 247, 242, 0.92);
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .pause-overlay.show { display: flex; }
+
+    /* ================= 結算畫面 ================= */
+    #result-panel { display: none; }
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .res-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .res-box:nth-child(4n+1) { background: #fff0f5; }
+    .res-box:nth-child(4n+2) { background: #eef6ff; }
+    .res-box:nth-child(4n+3) { background: #eefaf3; }
+    .res-box:nth-child(4n+4) { background: #fff8e6; }
+    .res-box .v { font-size: 1.5rem; font-weight: 900; color: var(--acc-txt); }
+    .res-box .l { font-size: 0.78rem; color: var(--mut); font-weight: 700; }
+    .wrong-list { display: grid; gap: 8px; margin-top: 10px; }
+    .wrong-card {
+      background: var(--bad-bg);
+      border: 1px solid #f5b4c2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .wrong-card strong { color: #9f1239; }
+
+    /* ================= 分頁二：重點速查表 ================= */
+    .ref-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .ref-card {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ref-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(162, 138, 168, 0.16); }
+    .ref-card.u1 { background: #fff4ec; border-color: #ffd0b0; }
+    .ref-card.u2 { background: #eef5ff; border-color: #c2d9fc; }
+    .ref-card.u3 { background: #f4eeff; border-color: #dac5fb; }
+    .ref-tag { font-size: 0.74rem; font-weight: 800; color: var(--mut); }
+    .ref-eq { font-size: 0.9rem; font-weight: 800; color: #3b2d44; }
+    .ref-cond { font-size: 0.94rem; font-weight: 900; color: var(--txt); }
+    .ref-ans {
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--line);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .ref-ans.hidden {
+      border: 1.5px dashed var(--acc);
+      color: var(--acc-txt);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 14px 28px;
+      color: var(--mut);
+      font-size: 0.8rem;
+      line-height: 1.75;
+    }
+    footer a { color: #5f3fbf; font-weight: 700; text-decoration: none; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 頂部共用點數列 -->
+  <header class="wallet-topbar">
+    <div class="topbar-inner">
+      <div class="brand-left">
+        <a class="pill-nav" href="./index.html">← 返回道具大廳</a>
+        <a class="pill-nav" href="./le-chatelier-guide.html">📖 使用說明</a>
+        <div class="brand-title">🏎️ <span>平衡衝刺</span>：勒沙特列賽道</div>
+      </div>
+      <div class="wallet-pills">
+        <span class="pill-user" id="user-pill" style="display:none;"><span class="av-wrap" id="user-av"></span><span id="user-name">同學</span></span>
+        <span class="pill-pts">🪙 <span id="top-pts">0</span> 點</span>
+        <span class="pill-hi">🏆 最高 <span id="top-hi">0</span></span>
+        <button id="btn-sfx" class="pill-sfx" type="button">🔊 音效開</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="遊戲分頁">
+      <button class="tab-btn active" data-tab="race" type="button">🏎️ 雙車道衝刺</button>
+      <button class="tab-btn" data-tab="ref" type="button">📖 勒沙特列重點速查表</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 分頁一：雙車道衝刺 -->
+    <section id="view-race" class="view active">
+      <!-- 設定面板 -->
+      <div id="setup-panel" class="panel">
+        <h2 class="section-title">🏁 賽道出發設定（純向左／向右，無陷阱題）</h2>
+
+        <div class="setting-group">
+          <span class="setting-label">1. 練習範圍（可複選）</span>
+          <div class="chip-row" id="unit-chips">
+            <div class="chip selected" data-val="u1">① 濃度與酸鹼（黃 ⇄ 橘紅）</div>
+            <div class="chip selected" data-val="u2">② 壓力與體積（NO<sub>2</sub> ⇄ N<sub>2</sub>O<sub>4</sub>）</div>
+            <div class="chip selected" data-val="u3">③ 溫度改變與綜合判斷</div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">2. 賽道關卡數</span>
+          <div class="chip-row" id="count-chips">
+            <div class="chip selected" data-val="10">10 關</div>
+            <div class="chip" data-val="15">15 關</div>
+            <div class="chip" data-val="9999">♾️ 無限生存</div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">3. 每關思考時間（隨時可按「立即衝刺」提早過門）</span>
+          <div class="chip-row" id="think-chips">
+            <div class="chip" data-val="0">♾️ 不限時（按按鈕才衝刺）</div>
+            <div class="chip selected" data-val="15">15 秒超充裕思考</div>
+            <div class="chip" data-val="12">12 秒充裕思考</div>
+            <div class="chip" data-val="8">8 秒標準</div>
+          </div>
+        </div>
+
+        <!-- AI 手部體感選配 -->
+        <div class="cam-card">
+          <div class="cam-head">
+            <strong style="font-size:0.94rem;color:var(--acc-txt);">✋ AI 手部體感控制（選配，影像零上傳）</strong>
+            <span id="cam-badge" class="cam-badge">未開啟（使用按鈕／點擊／鍵盤）</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--txt);margin:6px 0 8px;">開啟後將手掌移至畫面左半邊切左車道、右半邊切右車道；本機 WebGL 運算，不需鏡頭也能流暢遊玩。</p>
+          <button id="btn-cam-toggle" class="btn btn-sub" type="button" style="padding:7px 14px;font-size:0.85rem;">📷 開啟體感鏡頭</button>
+          <div id="cam-preview" class="cam-preview">
+            <video id="cam-video" playsinline muted></video>
+            <div class="cam-preview-line"></div>
+            <div id="cam-dot" class="cam-preview-dot"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;">
+          <button id="btn-start" class="btn btn-start" type="button">🚀 開始平衡衝刺 ▶</button>
+        </div>
+
+        <div class="rules-note">
+          🎮 <strong>操作方式：</strong>每題先進入「充裕思考」慢速巡航 → 點下方 <strong>⬅️ 左／➡️ 右車道</strong> 按鈕、直接點擊賽道左右側、鍵盤 <strong>← / →</strong>（或手部體感）選車道 → 按 <strong>🚀 想好了！立即衝刺過門</strong>（或空白鍵／Enter）高速衝刺撞門！<br />
+          ✨ <strong>純粹無陷阱：</strong>本遊戲移除「不移動／催化劑／固體量」等陷阱，專心練熟 <strong>向左移動 ⬅️</strong> 與 <strong>向右移動 ➡️</strong>。
+        </div>
+      </div>
+
+      <!-- 遊戲進行畫面 -->
+      <div id="game-wrap">
+        <div class="hud-row">
+          <div class="hud-box">
+            <span class="hud-hearts" id="hud-hearts">❤❤❤</span>
+            <span id="hud-progress">第 1/10 關</span>
+            <span>得分 <strong id="hud-score">0</strong></span>
+            <span class="hud-combo" id="hud-combo">連擊 0</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-pause" class="icon-btn" type="button" title="暫停">⏸</button>
+            <button id="btn-quit" class="icon-btn" type="button" title="結束回設定">✕</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-unit" id="q-unit">① 濃度與酸鹼</div>
+          <div class="q-eq" id="q-eq">2 CrO<sub>4</sub><sup>2−</sup> (黃) + 2 H<sup>+</sup> ⇌ Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> (橘紅) + H<sub>2</sub>O</div>
+          <div class="q-cond" id="q-cond">改變條件：加酸（H<sup>+</sup> ↑、pH ↓）</div>
+          <div class="q-hint" id="q-hint"></div>
+        </div>
+
+        <div class="timer-wrap">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+
+        <div id="track-wrap" class="track-wrap">
+          <div id="track-status" class="track-status-pill">⏳ 思考中 · 剩餘 15.0s</div>
+          <canvas id="race-canvas" width="900" height="290"></canvas>
+        </div>
+
+        <div class="lane-btns">
+          <button id="btn-lane-left" class="lane-btn left selected" type="button">⬅️ 左車道：向左移動</button>
+          <button id="btn-lane-right" class="lane-btn right" type="button">➡️ 右車道：向右移動</button>
+        </div>
+        <div class="sprint-row">
+          <button id="btn-sprint" class="btn btn-sprint" type="button">🚀 想好了！立即衝刺過門（空白鍵）</button>
+        </div>
+
+        <div id="feedback-toast" class="feedback-toast"></div>
+
+        <!-- 四色道具膠囊 -->
+        <div class="item-bar">
+          <button id="btn-item-hint" class="gi-btn gi-hint" type="button">🔍 提示卡 (<span id="cnt-hint">0</span>)</button>
+          <button id="btn-item-freeze" class="gi-btn gi-slow" type="button">❄️ 加時凍結 (<span id="cnt-freeze">0</span>)</button>
+          <button id="btn-item-double" class="gi-btn gi-double" type="button">⚡ 雙倍點數 (<span id="cnt-double">0</span>)</button>
+          <button id="btn-item-life" class="gi-btn gi-heal" type="button">❤️ 回血+2 (<span id="cnt-life">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- 結算面板 -->
+      <div id="result-panel" class="panel">
+        <h2 class="section-title" id="res-title">🏁 賽道挑戰完成！</h2>
+        <div class="res-grid">
+          <div class="res-box"><div class="v" id="res-score">0</div><div class="l">總得分</div></div>
+          <div class="res-box"><div class="v" id="res-acc">0%</div><div class="l">答對率</div></div>
+          <div class="res-box"><div class="v" id="res-combo">0</div><div class="l">最高連擊</div></div>
+          <div class="res-box"><div class="v" id="res-pts">+0</div><div class="l">獲得點數</div></div>
+        </div>
+        <p id="res-reward" style="font-size:0.88rem;font-weight:800;color:#166534;background:var(--ok-bg);padding:8px 12px;border-radius:10px;margin-bottom:12px;text-align:center;"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button id="btn-replay" class="btn btn-start" type="button">🔄 再衝一局</button>
+          <button id="btn-retry-wrong" class="btn btn-sub hidden" type="button">🎯 針對錯題再練</button>
+          <button id="btn-back-setup" class="btn btn-sub" type="button">⚙️ 回設定頁</button>
+        </div>
+        <div id="wrong-wrap" class="hidden">
+          <h3 style="font-size:0.98rem;font-weight:900;color:#9f1239;">📋 錯題檢討卡</h3>
+          <div id="wrong-list" class="wrong-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁二：重點速查表 -->
+    <section id="view-ref" class="view">
+      <div class="panel">
+        <h2 class="section-title">📖 勒沙特列原理｜重點速查表（點卡片可翻牌背誦）</h2>
+        <div class="ref-toolbar">
+          <div class="chip-row" id="ref-filter-chips">
+            <div class="chip selected" data-f="all">全部（14）</div>
+            <div class="chip" data-f="u1">① 濃度/酸鹼</div>
+            <div class="chip" data-f="u2">② 壓力/體積</div>
+            <div class="chip" data-f="u3">③ 溫度/綜合</div>
+          </div>
+          <div class="chip-row">
+            <button id="btn-ref-mask" class="chip" type="button">🃏 遮住重點（點卡翻牌）</button>
+            <button id="btn-ref-show" class="chip selected" type="button">👁️ 全部展開</button>
+          </div>
+        </div>
+        <div id="ref-grid" class="ref-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pause-overlay" class="pause-overlay">
+    <h2 style="font-size:1.3rem;font-weight:900;color:var(--txt);">⏸ 遊戲暫停中</h2>
+    <button id="btn-resume" class="btn btn-start" type="button">▶ 繼續賽道</button>
+    <button id="btn-pause-quit" class="btn btn-sub" type="button">結束回設定</button>
+  </div>
+
+  <footer>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>（非營利教學免費；補教／商業使用請先<a href="mailto:chartan12345@ddjh.tc.edu.tw">來信告知授權</a>）</div>
+    <div><a href="./index.html">返回課堂點數銀行與道具大廳</a> · <a href="./le-chatelier-guide.html">圖文使用說明書</a></div>
+  </footer>
+
+  <script type="module">
+    const STORAGE_KEY = "le_chatelier_racer_v2";
+    const GAME_ID = "le_chatelier_racer";
+
+    /* ================= 1. 完整 14 題題庫（純左／右，無陷阱題） ================= */
+    const EQ_CR = `2 CrO<sub>4</sub><sup>2−</sup> (黃) + 2 H<sup>+</sup> ⇌ Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> (橘紅) + H<sub>2</sub>O`;
+    const EQ_NO2 = `2 NO<sub>2(g)</sub> (紅棕) ⇌ N<sub>2</sub>O<sub>4(g)</sub> (無色) + 熱`;
+    const EQ_MIX = `X<sub>(g)</sub> + Y<sub>(s)</sub> + H<sup>+</sup><sub>(aq)</sub> ⇌ 2 Z<sub>(g)</sub> + 2 W<sub>(g)</sub> + M<sup>+</sup><sub>(aq)</sub> + 熱`;
+
+    const QUESTIONS = [
+      // ① 濃度與酸鹼
+      { id: 1, unit: "u1", unitLabel: "① 濃度與酸鹼", eq: EQ_CR, cond: `加酸（H<sup>+</sup> ↑、pH ↓）`, ans: "right", hint: "左邊 H⁺ 變多，往右消耗多餘的 H⁺！", explain: "加酸使反應物 H⁺ 濃度上升，平衡向右移動，溶液偏橘紅（Cr₂O₇²⁻ 增加）。" },
+      { id: 2, unit: "u1", unitLabel: "① 濃度與酸鹼", eq: EQ_CR, cond: `加鹼（OH<sup>−</sup> ↑、pH ↑）`, ans: "left", hint: "OH⁻ 會中和 H⁺，左邊變少要補回來！", explain: "加鹼中和 H⁺ 使左邊濃度下降，平衡向左移動補足 H⁺，溶液偏黃（CrO₄²⁻ 增加）。" },
+      { id: 3, unit: "u1", unitLabel: "① 濃度與酸鹼", eq: EQ_CR, cond: `加入稀鹽酸 HCl`, ans: "right", hint: "HCl 是強酸，會提供大量 H⁺！", explain: "稀鹽酸解離出 H⁺ 使反應物濃度上升，平衡向右移動，顏色偏橘紅。" },
+      { id: 4, unit: "u1", unitLabel: "① 濃度與酸鹼", eq: EQ_CR, cond: `加入氫氧化鈉 NaOH`, ans: "left", hint: "NaOH 是強鹼，會消耗左邊的 H⁺！", explain: "NaOH 提供 OH⁻ 中和 H⁺，平衡向左移動補充 H⁺，顏色偏黃。" },
+      // ② 壓力與體積
+      { id: 5, unit: "u2", unitLabel: "② 壓力與體積", eq: EQ_NO2, cond: `加壓（針筒體積縮小）`, ans: "right", hint: "數氣體係數：左邊 2 ＞ 右邊 1，加壓往係數小處跑！", explain: "加壓使體積縮小，平衡往氣體莫耳數較少的一方（右邊，2 → 1）移動，顏色變淡。" },
+      { id: 6, unit: "u2", unitLabel: "② 壓力與體積", eq: EQ_NO2, cond: `減壓（針筒體積放大）`, ans: "left", hint: "空間變大，往氣體係數較多的一邊移動！", explain: "減壓使體積放大，平衡往氣體莫耳數較多的一方（左邊，1 → 2）移動，紅棕色變深。" },
+      { id: 7, unit: "u2", unitLabel: "② 壓力與體積", eq: EQ_NO2, cond: `推動針筒活塞（壓縮氣體）`, ans: "right", hint: "壓縮氣體＝體積變小＝加壓，往係數小處走！", explain: "推動活塞壓縮氣體會增大壓力，平衡向右（係數 2 → 1）移動，紅棕色變淡。" },
+      { id: 8, unit: "u2", unitLabel: "② 壓力與體積", eq: EQ_NO2, cond: `拉開針筒活塞（擴大體積）`, ans: "left", hint: "擴大體積＝減壓，往氣體係數大處走！", explain: "拉開活塞擴大體積會降低壓力，平衡向左（係數 1 → 2）移動，產生更多紅棕 NO₂。" },
+      // ③ 溫度改變與綜合判斷
+      { id: 9, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_NO2, cond: `（NO<sub>2</sub> 平衡）放入熱水浴（升溫）`, ans: "left", hint: "熱寫在右邊，升溫會往吸熱（沒寫熱）那邊移！", explain: "正反應放熱（熱在右邊），升溫不利放熱而利吸熱，平衡向左移動，變深紅棕。" },
+      { id: 10, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_NO2, cond: `（NO<sub>2</sub> 平衡）放入冰水浴（降溫）`, ans: "right", hint: "降溫要產熱補回來，往寫著「熱」的那邊移！", explain: "降溫會促使平衡往放熱方向（右邊，有寫熱）移動以補充熱量，顏色變淡／趨近無色。" },
+      { id: 11, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_MIX, cond: `（綜合例題）加熱（提供熱量）`, ans: "left", hint: "熱寫在右邊，加熱往沒有熱的左邊移動！", explain: "右邊有「+熱」，加熱使平衡向左（吸熱方向）移動，結果偏向黑色。" },
+      { id: 12, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_MIX, cond: `（綜合例題）降溫（移除熱量）`, ans: "right", hint: "移除熱量，往能放出熱量的右邊移動！", explain: "降溫時平衡向右（放熱方向）移動補充熱量，結果偏向白色。" },
+      { id: 13, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_MIX, cond: `（綜合例題）加入 H<sup>+</sup>（加酸）`, ans: "right", hint: "H⁺ 在左邊，加酸讓左邊變擠，往右移動！", explain: "加入 H⁺ 使反應物濃度上升，平衡向右移動消耗多餘 H⁺，結果偏向白色。" },
+      { id: 14, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_MIX, cond: `（綜合例題）加壓（體積縮小）`, ans: "left", hint: "只數 (g) 氣體係數！左邊 1、右邊 2+2=4！", explain: "氣體 (g) 係數左邊 X 為 1、右邊 Z+W 共 4（固體與水溶液不計）。加壓往氣體係數小處（左邊）移動，偏向黑色。" }
+    ];
+
+    /* ================= 2. Web Audio API 合成音效 ================= */
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(f1, f2, dur, type = "sine", vol = 0.14) {
+        const c = this.ensure(); if (!c) return;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f1, c.currentTime);
+        if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), c.currentTime + dur);
+        g.gain.setValueAtTime(vol, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(); o.stop(c.currentTime + dur);
+      },
+      steer() { this.tone(420, 560, 0.06, "triangle", 0.08); },
+      sprint() { this.tone(240, 760, 0.24, "sawtooth", 0.09); },
+      ok() { this.tone(523, 784, 0.16, "triangle", 0.15); setTimeout(() => this.tone(659, 1046, 0.2, "sine", 0.14), 70); },
+      bad() { this.tone(240, 120, 0.26, "sawtooth", 0.12); },
+      item() { this.tone(660, 990, 0.18, "sine", 0.12); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.01, 0.18, "triangle", 0.13), i * 80)); }
+    };
+
+    /* ================= 3. 點數銀行連動（wallet.js / window.Wallet / localStorage 降級） ================= */
+    let bankApi = null;
+    function readLocal() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (d && typeof d === "object") return d;
+      } catch {}
+      return { points: 0, highScore: 0, items: { hint_card: 2, racer_freeze: 2, double_points: 2, racer_life: 2 } };
+    }
+    function writeLocal(d) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+    }
+
+    async function initBank() {
+      if (window.Wallet && typeof window.Wallet.getState === "function") {
+        bankApi = {
+          mode: "global",
+          getState: () => window.Wallet.getState(),
+          getItemCount: (id) => Number(window.Wallet.getItemCount?.(id) || 0),
+          useItem: (id) => window.Wallet.useItem?.(id) || { ok: false },
+          addPoints: (pts) => window.Wallet.addPoints?.(pts, GAME_ID),
+          updateHighScore: (sc, extra) => window.Wallet.updateHighScore?.(GAME_ID, sc, extra) || { isNewBest: false },
+          calcGameReward: (p) => window.Wallet.calcGameReward?.(p) || { points: Math.round(p.correct * 3 * (p.doubleActive ? 2 : 1)), reason: "" },
+          renderAvatarSVG: (av) => window.Wallet.renderAvatarSVG?.(av) || ""
+        };
+        refreshTopbar();
+        return;
+      }
+      try {
+        const mod = await import("./wallet.js?v=20270102a");
+        await mod.initWallet?.();
+        bankApi = {
+          mode: "sdk",
+          getState: () => mod.getCurrentState(),
+          getItemCount: (id) => mod.getItemCount(id),
+          useItem: (id) => mod.useItem(id),
+          addPoints: (pts) => mod.addPoints(pts, GAME_ID),
+          updateHighScore: (sc, extra) => mod.updateHighScore(GAME_ID, sc, extra),
+          calcGameReward: (p) => mod.calcGameReward(p),
+          renderAvatarSVG: (av) => mod.renderAvatarSVG(av)
+        };
+      } catch {
+        bankApi = null;
+      }
+      refreshTopbar();
+    }
+
+    function getItemCnt(id) {
+      if (bankApi && bankApi.getState()?.loggedIn) return bankApi.getItemCount(id);
+      return Number(readLocal().items?.[id] || 0);
+    }
+    async function consumeItem(id) {
+      if (bankApi && bankApi.getState()?.loggedIn) return await bankApi.useItem(id);
+      const d = readLocal();
+      if ((d.items?.[id] || 0) <= 0) return { ok: false };
+      d.items[id] -= 1;
+      writeLocal(d);
+      return { ok: true };
+    }
+
+    const $ = (id) => document.getElementById(id);
+    function refreshTopbar() {
+      const snap = bankApi?.getState?.();
+      if (snap?.loggedIn) {
+        $("top-pts").textContent = snap.points ?? 0;
+        $("top-hi").textContent = snap.games?.[GAME_ID]?.high_score ?? 0;
+        const up = $("user-pill");
+        up.style.display = "inline-flex";
+        $("user-name").textContent = snap.name || "同學";
+        if (bankApi.renderAvatarSVG && snap.avatar) {
+          $("user-av").innerHTML = bankApi.renderAvatarSVG(snap.avatar);
+        }
+      } else {
+        const d = readLocal();
+        $("top-pts").textContent = d.points || 0;
+        $("top-hi").textContent = d.highScore || 0;
+        $("user-pill").style.display = "none";
+      }
+      const cHint = getItemCnt("hint_card");
+      const cFreeze = getItemCnt("racer_freeze");
+      const cDouble = getItemCnt("double_points");
+      const cLife = getItemCnt("racer_life");
+      $("cnt-hint").textContent = cHint;
+      $("cnt-freeze").textContent = cFreeze;
+      $("cnt-double").textContent = cDouble;
+      $("cnt-life").textContent = cLife;
+      const canUse = G.running && !G.paused && G.phase === "THINK";
+      $("btn-item-hint").disabled = cHint <= 0 || !canUse;
+      $("btn-item-freeze").disabled = cFreeze <= 0 || !canUse || G.frozen || G.thinkLimit === 0;
+      $("btn-item-double").disabled = cDouble <= 0 || !G.running || G.paused || G.doubleActive;
+      $("btn-item-life").disabled = cLife <= 0 || !G.running || G.paused || G.lives >= 3;
+    }
+
+    /* ================= 4. 遊戲狀態與主迴圈 ================= */
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+    const G = {
+      running: false, paused: false, phase: "IDLE", // IDLE | THINK | SPRINT | RESULT_ANIM
+      units: ["u1", "u2", "u3"], total: 10, thinkLimit: 15,
+      deck: [], wrongList: [], q: null, idx: 0,
+      lane: "left", carX: 0.25, carTilt: 0,
+      lives: 3, score: 0, combo: 0, maxCombo: 0, rightCount: 0,
+      thinkLeft: 15, frozen: false, doubleActive: false,
+      gateY: 0.14, roadOffset: 0, sprintOutcome: null,
+      particles: [], rafId: null, lastTs: 0, nextTimer: null
+    };
+
+    /* ================= 5. Canvas 自繪雙車道＋俯視朝上馬卡龍賽車 ================= */
+    const canvas = $("race-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (rect.width > 0) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(290 * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawTopDownCar(cx, cy, tilt, isSprinting) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+
+      // 車底柔影
+      ctx.fillStyle = "rgba(91, 71, 96, 0.2)";
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 21, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 車尾雙噴射火焰（朝正下方噴出）
+      const flameLen = isSprinting ? 34 + Math.random() * 14 : 11 + Math.random() * 5;
+      for (const fx of [-8, 8]) {
+        const g = ctx.createLinearGradient(fx, 28, fx, 28 + flameLen);
+        g.addColorStop(0, "#fff7b0");
+        g.addColorStop(0.45, isSprinting ? "#ff9248" : "#ffb27f");
+        g.addColorStop(1, "rgba(245, 158, 192, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(fx - 4.5, 27);
+        ctx.quadraticCurveTo(fx, 28 + flameLen, fx + 4.5, 27);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 四顆輪胎
+      ctx.fillStyle = "#4b3d52";
+      const wheels = [[-19, -15], [13, -15], [-20, 12], [14, 12]];
+      for (const [wx, wy] of wheels) {
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, 6, 13, 3);
+        ctx.fill();
+      }
+
+      // 賽車流線車身（車頭正朝上方）
+      const bodyGrad = ctx.createLinearGradient(0, -32, 0, 28);
+      bodyGrad.addColorStop(0, "#ff8fb8");
+      bodyGrad.addColorStop(0.55, "#f59ec0");
+      bodyGrad.addColorStop(1, "#e2779f");
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#9d3f67";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -32); // 朝上車鼻尖端
+      ctx.quadraticCurveTo(15, -26, 16, -6);
+      ctx.lineTo(17, 22);
+      ctx.quadraticCurveTo(17, 28, 11, 28);
+      ctx.lineTo(-11, 28);
+      ctx.quadraticCurveTo(-17, 28, -17, 22);
+      ctx.lineTo(-16, -6);
+      ctx.quadraticCurveTo(-15, -26, 0, -32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 賽車中央奶油黃條紋
+      ctx.fillStyle = "#ffe596";
+      ctx.fillRect(-3.5, -29, 7, 55);
+
+      // 擋風玻璃（朝上）
+      ctx.fillStyle = "#dff1ff";
+      ctx.strokeStyle = "#5a82b5";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, -8);
+      ctx.quadraticCurveTo(0, -16, 10, -8);
+      ctx.lineTo(8, 3);
+      ctx.quadraticCurveTo(0, 0, -8, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 車尾尾翼
+      ctx.fillStyle = "#ffd97a";
+      ctx.strokeStyle = "#c99622";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-18, 22, 36, 6, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // 朝上車頭大燈
+      ctx.fillStyle = "#fff9c4";
+      ctx.beginPath();
+      ctx.ellipse(-9, -22, 3.2, 2, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(9, -22, 3.2, 2, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function spawnBurst(x, y, color) {
+      for (let i = 0; i < 18; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 70 + Math.random() * 140;
+        G.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55 + Math.random() * 0.25, color });
+      }
+    }
+
+    function renderRaceCanvas(dt) {
+      const W = canvas.getBoundingClientRect().width || 600;
+      const H = 290;
+      ctx.clearRect(0, 0, W, H);
+
+      // 左右雙車道柔彩底色
+      ctx.fillStyle = "#fff0e3";
+      ctx.fillRect(0, 0, W / 2, H);
+      ctx.fillStyle = "#e6f0ff";
+      ctx.fillRect(W / 2, 0, W / 2, H);
+
+      // 中央賽道虛線滾動
+      const speed = G.phase === "SPRINT" ? 560 : 88;
+      G.roadOffset = (G.roadOffset + speed * dt) % 44;
+      ctx.strokeStyle = "rgba(138, 114, 150, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([22, 22]);
+      ctx.lineDashOffset = -G.roadOffset;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 0);
+      ctx.lineTo(W / 2, H);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 選中車道微光導引帶
+      const selX = G.lane === "left" ? 0 : W / 2;
+      ctx.fillStyle = G.lane === "left" ? "rgba(255, 178, 127, 0.22)" : "rgba(141, 183, 242, 0.22)";
+      ctx.fillRect(selX, 0, W / 2, H);
+
+      // 衝刺加速光束
+      if (G.phase === "SPRINT") {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) {
+          const lx = (i + 0.5) * (W / 6);
+          const ly = ((G.roadOffset * 3.2 + i * 73) % H);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx, ly + 42);
+          ctx.stroke();
+        }
+      }
+
+      // 左右雙關卡門
+      const gy = G.gateY * H;
+      const gw = Math.min(W * 0.42, 220);
+      const gh = 54;
+      const drawGate = (cx, label, sub, isLeft) => {
+        const isSel = (isLeft && G.lane === "left") || (!isLeft && G.lane === "right");
+        ctx.save();
+        ctx.fillStyle = isLeft ? (isSel ? "#ffd5b3" : "#fff6ee") : (isSel ? "#c7e0ff" : "#f2f7ff");
+        ctx.strokeStyle = isLeft ? (isSel ? "#ea7c38" : "#ffb27f") : (isSel ? "#3b76d4" : "#8db7f2");
+        ctx.lineWidth = isSel ? 3.2 : 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - gw / 2, gy - gh / 2, gw, gh, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isLeft ? "#8c4314" : "#1e4b8a";
+        ctx.font = "900 17px 'Microsoft JhengHei', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, gy - 8);
+        ctx.font = "700 12px 'Microsoft JhengHei', sans-serif";
+        ctx.fillText(sub, cx, gy + 13);
+        ctx.restore();
+      };
+      drawGate(W * 0.25, "⬅️ 向左移動", "左車道（反應物側）", true);
+      drawGate(W * 0.75, "向右移動 ➡️", "右車道（生成物側）", false);
+
+      // 平滑切換賽車車道與微傾角
+      const targetX = G.lane === "left" ? 0.25 : 0.75;
+      const dx = targetX - G.carX;
+      G.carX += dx * Math.min(1, dt * 11);
+      const targetTilt = Math.max(-0.24, Math.min(0.24, dx * 0.9));
+      G.carTilt += (targetTilt - G.carTilt) * Math.min(1, dt * 12);
+
+      const carPxX = G.carX * W;
+      const carPxY = H - 62;
+      drawTopDownCar(carPxX, carPxY, G.carTilt, G.phase === "SPRINT");
+
+      // 粒子煙火
+      for (let i = G.particles.length - 1; i >= 0; i--) {
+        const p = G.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) { G.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function selectLane(lane) {
+      if (G.lane === lane) return;
+      G.lane = lane;
+      SFX.steer();
+      $("btn-lane-left").classList.toggle("selected", lane === "left");
+      $("btn-lane-right").classList.toggle("selected", lane === "right");
+    }
+
+    function triggerSprint() {
+      if (!G.running || G.paused || G.phase !== "THINK") return;
+      G.phase = "SPRINT";
+      SFX.sprint();
+      $("btn-sprint").disabled = true;
+      $("track-status").textContent = "🚀 全速衝刺過門中…";
+      refreshTopbar();
+    }
+
+    function resolveGateHit() {
+      G.phase = "RESULT_ANIM";
+      const ok = G.lane === G.q.ans;
+      const W = canvas.getBoundingClientRect().width || 600;
+      const bx = (G.lane === "left" ? 0.25 : 0.75) * W;
+      const fb = $("feedback-toast");
+
+      if (ok) {
+        G.rightCount += 1;
+        G.combo += 1;
+        G.maxCombo = Math.max(G.maxCombo, G.combo);
+        const gain = 100 + Math.min(5, G.combo - 1) * 20;
+        G.score += gain;
+        SFX.ok();
+        spawnBurst(bx, 185, "#4fb98e");
+        spawnBurst(bx, 185, "#ffd97a");
+        fb.className = "feedback-toast ok";
+        fb.innerHTML = `✅ 答對！+${gain} 分 — ${G.q.explain}`;
+      } else {
+        G.lives -= 1;
+        G.combo = 0;
+        G.wrongList.push(G.q);
+        SFX.bad();
+        spawnBurst(bx, 185, "#ee7f93");
+        const tw = $("track-wrap");
+        tw.classList.remove("track-shake");
+        void tw.offsetWidth;
+        tw.classList.add("track-shake");
+        fb.className = "feedback-toast bad";
+        fb.innerHTML = `❌ 正解是「${G.q.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}」— ${G.q.explain}`;
+      }
+      updateHud();
+
+      clearTimeout(G.nextTimer);
+      G.nextTimer = setTimeout(() => {
+        if (!G.running) return;
+        if (G.lives <= 0 || G.idx >= G.total) finishGame();
+        else nextQuestion();
+      }, 1650);
+    }
+
+    function gameLoop(ts) {
+      if (!G.running) return;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - G.lastTs) / 1000));
+      G.lastTs = ts;
+      if (!G.paused) {
+        if (G.phase === "THINK" && G.thinkLimit > 0 && !G.frozen) {
+          G.thinkLeft = Math.max(0, G.thinkLeft - dt);
+          const ratio = G.thinkLeft / G.thinkLimit;
+          $("timer-fill").style.width = `${ratio * 100}%`;
+          $("track-status").textContent = `⏳ 思考中 · 剩餘 ${G.thinkLeft.toFixed(1)}s（可隨時按衝刺）`;
+          if (G.thinkLeft <= 0) triggerSprint();
+        } else if (G.phase === "THINK") {
+          $("timer-fill").style.width = "100%";
+          $("track-status").textContent = G.frozen ? "❄️ 倒數已凍結 · 選好再衝刺" : "♾️ 不限時思考 · 選好請按衝刺";
+        } else if (G.phase === "SPRINT") {
+          G.gateY += dt * 1.45;
+          if (G.gateY >= 0.72) resolveGateHit();
+        }
+        renderRaceCanvas(dt);
+      }
+      G.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function updateHud() {
+      $("hud-hearts").textContent = "❤".repeat(Math.max(0, G.lives)) + "♡".repeat(Math.max(0, 3 - Math.min(3, G.lives)));
+      $("hud-progress").textContent = G.total > 900 ? `第 ${G.idx} 關` : `第 ${G.idx}/${G.total} 關`;
+      $("hud-score").textContent = G.score;
+      $("hud-combo").textContent = `連擊 ${G.combo}`;
+      refreshTopbar();
+    }
+
+    function nextQuestion() {
+      G.idx += 1;
+      if (!G.deck.length) {
+        const pool = QUESTIONS.filter(q => G.units.includes(q.unit));
+        G.deck = shuffle(pool.length ? pool : QUESTIONS);
+      }
+      G.q = G.deck.shift();
+      G.phase = "THINK";
+      G.gateY = 0.2;
+      G.thinkLeft = G.thinkLimit;
+      G.frozen = false;
+      $("timer-fill").classList.remove("frozen");
+      $("q-unit").textContent = G.q.unitLabel;
+      $("q-eq").innerHTML = G.q.eq;
+      $("q-cond").innerHTML = `改變條件：${G.q.cond}`;
+      $("q-hint").textContent = "";
+      $("feedback-toast").className = "feedback-toast";
+      $("btn-sprint").disabled = false;
+      updateHud();
+    }
+
+    function startGame(customPool = null) {
+      const selUnits = [...document.querySelectorAll("#unit-chips .chip.selected")].map(c => c.dataset.val);
+      G.units = selUnits.length ? selUnits : ["u1", "u2", "u3"];
+      const cntVal = Number(document.querySelector("#count-chips .chip.selected")?.dataset.val || 10);
+      G.total = customPool ? customPool.length : cntVal;
+      G.thinkLimit = Number(document.querySelector("#think-chips .chip.selected")?.dataset.val ?? 15);
+      const basePool = customPool ? [...customPool] : QUESTIONS.filter(q => G.units.includes(q.unit));
+      G.deck = shuffle(basePool.length ? basePool : QUESTIONS);
+      G.wrongList = [];
+      G.idx = 0; G.score = 0; G.lives = 3; G.combo = 0; G.maxCombo = 0; G.rightCount = 0;
+      G.doubleActive = false; G.frozen = false; G.running = true; G.paused = false; G.lane = "left"; G.carX = 0.25;
+      $("btn-lane-left").classList.add("selected");
+      $("btn-lane-right").classList.remove("selected");
+      document.body.classList.add("in-game");
+      $("setup-panel").style.display = "none";
+      $("result-panel").style.display = "none";
+      $("game-wrap").style.display = "block";
+      resizeCanvas();
+      nextQuestion();
+      G.lastTs = performance.now();
+      cancelAnimationFrame(G.rafId);
+      G.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    async function finishGame() {
+      G.running = false;
+      cancelAnimationFrame(G.rafId);
+      clearTimeout(G.nextTimer);
+      document.body.classList.remove("in-game");
+      $("game-wrap").style.display = "none";
+      $("result-panel").style.display = "block";
+      SFX.win();
+
+      const acc = G.idx ? Math.round((G.rightCount / G.idx) * 100) : 0;
+      $("res-title").textContent = G.lives <= 0 ? "💥 賽道生命耗盡！" : "🏆 勒沙特列賽道衝線完成！";
+      $("res-score").textContent = G.score;
+      $("res-acc").textContent = `${acc}%`;
+      $("res-combo").textContent = G.maxCombo;
+
+      $("btn-retry-wrong").classList.toggle("hidden", G.wrongList.length === 0);
+      $("wrong-wrap").classList.toggle("hidden", G.wrongList.length === 0);
+      $("wrong-list").innerHTML = G.wrongList.map(w => `
+        <div class="wrong-card">
+          <strong>${w.unitLabel}｜${w.cond}</strong><br/>
+          正解：<strong>${w.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}</strong> — ${w.explain}
+        </div>`).join("");
+
+      const snap = bankApi?.getState?.();
+      if (snap?.loggedIn) {
+        const reward = bankApi.calcGameReward({ correct: G.rightCount, total: G.idx, maxCombo: G.maxCombo, doubleActive: G.doubleActive });
+        if (reward.points > 0) await bankApi.addPoints(reward.points);
+        const hs = await bankApi.updateHighScore(G.score, { max_combo: G.maxCombo });
+        $("res-pts").textContent = `+${reward.points}`;
+        $("res-reward").textContent = reward.points > 0
+          ? `🪙 已存入課堂點數銀行 +${reward.points} 點${G.doubleActive ? "（雙倍卡 ×2！）" : ""}${hs.isNewBest ? " · 🏆 刷新最高分！" : ""}`
+          : `💡 ${reward.reason || "再挑戰一次拿更多點數吧！"}`;
+      } else {
+        const pts = Math.max(0, Math.round(G.rightCount * 3 * (G.doubleActive ? 2 : 1)));
+        const d = readLocal();
+        d.points = (d.points || 0) + pts;
+        const isBest = G.score > (d.highScore || 0);
+        if (isBest) d.highScore = G.score;
+        writeLocal(d);
+        $("res-pts").textContent = `+${pts}`;
+        $("res-reward").textContent = `💾 本機紀錄已更新 +${pts} 點${isBest ? " · 新高分！" : ""}（登入道具大廳可雲端同步）`;
+      }
+      refreshTopbar();
+    }
+
+    /* ================= 6. AI 手部體感（MediaPipe Hands，純本機運算） ================= */
+    let camStream = null, handsInst = null, camLoopTimer = null, camActive = false;
+    function stopCam() {
+      camActive = false;
+      clearTimeout(camLoopTimer);
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      $("cam-video").srcObject = null;
+      $("cam-preview").classList.remove("show");
+      $("cam-dot").style.display = "none";
+      $("btn-cam-toggle").textContent = "📷 開啟體感鏡頭";
+      $("cam-badge").className = "cam-badge";
+      $("cam-badge").textContent = "未開啟（使用按鈕／點擊／鍵盤）";
+    }
+
+    async function loadHandsScript() {
+      if (window.Hands) return;
+      await new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js";
+        s.crossOrigin = "anonymous";
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    $("btn-cam-toggle").addEventListener("click", async () => {
+      if (camActive) { stopCam(); return; }
+      try {
+        $("cam-badge").className = "cam-badge loading";
+        $("cam-badge").textContent = "⏳ 載入 AI 手部模型中…";
+        await loadHandsScript();
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: "user" } });
+        const video = $("cam-video");
+        video.srcObject = camStream;
+        await video.play();
+        if (!handsInst) {
+          handsInst = new window.Hands({ locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+          handsInst.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.4 });
+          handsInst.onResults((results) => {
+            const lm = results?.multiHandLandmarks?.[0];
+            const dot = $("cam-dot");
+            if (!lm) { dot.style.display = "none"; return; }
+            const nx = 1 - lm[9].x;
+            const ny = lm[9].y;
+            dot.style.display = "block";
+            dot.style.left = `${nx * 100}%`;
+            dot.style.top = `${ny * 100}%`;
+            if (G.running && !G.paused && G.phase === "THINK") {
+              selectLane(nx < 0.5 ? "left" : "right");
+            }
+          });
+        }
+        camActive = true;
+        $("cam-preview").classList.add("show");
+        $("btn-cam-toggle").textContent = "🛑 關閉體感鏡頭";
+        $("cam-badge").className = "cam-badge ready";
+        $("cam-badge").textContent = "✅ 體感就緒（手左＝左道／手右＝右道）";
+        const tick = async () => {
+          if (!camActive) return;
+          if (video.videoWidth > 0 && !video.paused) {
+            try { await handsInst.send({ image: video }); } catch {}
+          }
+          camLoopTimer = setTimeout(tick, 55);
+        };
+        tick();
+      } catch (err) {
+        stopCam();
+        $("cam-badge").className = "cam-badge error";
+        $("cam-badge").textContent = "無法開啟鏡頭（可直接使用按鈕或鍵盤）";
+      }
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && camActive) stopCam(); });
+
+    /* ================= 7. 事件與速查表 ================= */
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        $("view-race").classList.toggle("active", t === "race");
+        $("view-ref").classList.toggle("active", t === "ref");
+      });
+    });
+
+    document.querySelectorAll("#unit-chips .chip").forEach(c => {
+      c.addEventListener("click", () => {
+        c.classList.toggle("selected");
+        if (!document.querySelector("#unit-chips .chip.selected")) c.classList.add("selected");
+      });
+    });
+    ["#count-chips", "#think-chips"].forEach(sel => {
+      document.querySelectorAll(`${sel} .chip`).forEach(c => {
+        c.addEventListener("click", () => {
+          document.querySelectorAll(`${sel} .chip`).forEach(x => x.classList.toggle("selected", x === c));
+        });
+      });
+    });
+
+    $("btn-sfx").addEventListener("click", () => {
+      SFX.enabled = !SFX.enabled;
+      $("btn-sfx").textContent = SFX.enabled ? "🔊 音效開" : "🔇 音效關";
+    });
+
+    $("btn-start").addEventListener("click", () => startGame());
+    $("btn-replay").addEventListener("click", () => startGame());
+    $("btn-retry-wrong").addEventListener("click", () => startGame(G.wrongList));
+    $("btn-back-setup").addEventListener("click", () => {
+      $("result-panel").style.display = "none";
+      $("setup-panel").style.display = "block";
+    });
+    $("btn-pause").addEventListener("click", () => { G.paused = true; $("pause-overlay").classList.add("show"); });
+    $("btn-resume").addEventListener("click", () => { G.paused = false; G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); });
+    const quitGame = () => {
+      G.running = false; G.paused = false;
+      cancelAnimationFrame(G.rafId); clearTimeout(G.nextTimer);
+      document.body.classList.remove("in-game");
+      $("pause-overlay").classList.remove("show");
+      $("game-wrap").style.display = "none";
+      $("setup-panel").style.display = "block";
+      refreshTopbar();
+    };
+    $("btn-quit").addEventListener("click", quitGame);
+    $("btn-pause-quit").addEventListener("click", quitGame);
+
+    $("btn-lane-left").addEventListener("click", () => selectLane("left"));
+    $("btn-lane-right").addEventListener("click", () => selectLane("right"));
+    $("btn-sprint").addEventListener("click", triggerSprint);
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!G.running || G.paused || G.phase !== "THINK") return;
+      const rect = canvas.getBoundingClientRect();
+      selectLane(e.clientX - rect.left < rect.width / 2 ? "left" : "right");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!G.running || G.paused) return;
+      if (e.key === "ArrowLeft") selectLane("left");
+      else if (e.key === "ArrowRight") selectLane("right");
+      else if (e.key === " " || e.key === "Enter") { e.preventDefault(); triggerSprint(); }
+    });
+
+    // 四色實戰道具
+    $("btn-item-hint").addEventListener("click", async () => {
+      if (!G.running || G.phase !== "THINK") return;
+      const r = await consumeItem("hint_card");
+      if (!r.ok) return;
+      SFX.item();
+      $("q-hint").textContent = `💡 提示：${G.q.hint}`;
+      refreshTopbar();
+    });
+    $("btn-item-freeze").addEventListener("click", async () => {
+      if (!G.running || G.phase !== "THINK" || G.frozen) return;
+      const r = await consumeItem("racer_freeze");
+      if (!r.ok) return;
+      SFX.item();
+      G.frozen = true;
+      $("timer-fill").classList.add("frozen");
+      $("q-hint").textContent = "❄️ 已凍結本題倒數！慢慢思考再按衝刺！";
+      refreshTopbar();
+    });
+    $("btn-item-double").addEventListener("click", async () => {
+      if (!G.running || G.doubleActive) return;
+      const r = await consumeItem("double_points");
+      if (!r.ok) return;
+      SFX.item();
+      G.doubleActive = true;
+      $("q-hint").textContent = "⚡ 雙倍點數卡啟動！本局結算點數 ×2！";
+      refreshTopbar();
+    });
+    $("btn-item-life").addEventListener("click", async () => {
+      if (!G.running || G.lives >= 3) return;
+      const r = await consumeItem("racer_life");
+      if (!r.ok) return;
+      SFX.item();
+      G.lives = Math.min(3, G.lives + 2);
+      updateHud();
+    });
+
+    // 重點速查表
+    let refFilter = "all", refMask = false;
+    function renderRef() {
+      const list = refFilter === "all" ? QUESTIONS : QUESTIONS.filter(q => q.unit === refFilter);
+      $("ref-grid").innerHTML = list.map(q => `
+        <div class="ref-card ${q.unit}">
+          <div class="ref-tag">${q.unitLabel} · #${q.id}</div>
+          <div class="ref-eq">${q.eq}</div>
+          <div class="ref-cond">${q.cond}</div>
+          <div class="ref-ans ${refMask ? "hidden" : ""}" data-real="${encodeURIComponent(`<strong>${q.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}</strong><br/>${q.explain}`)}">
+            ${refMask ? "👆 點擊翻牌看答案與口訣" : `<strong>${q.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}</strong><br/>${q.explain}`}
+          </div>
+        </div>`).join("");
+      $("ref-grid").querySelectorAll(".ref-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const ansEl = card.querySelector(".ref-ans");
+          if (ansEl.classList.contains("hidden")) {
+            ansEl.classList.remove("hidden");
+            ansEl.innerHTML = decodeURIComponent(ansEl.dataset.real);
+          } else if (refMask) {
+            ansEl.classList.add("hidden");
+            ansEl.textContent = "👆 點擊翻牌看答案與口訣";
+          }
+        });
+      });
+    }
+    document.querySelectorAll("#ref-filter-chips .chip").forEach(c => {
+      c.addEventListener("click", () => {
+        refFilter = c.dataset.f;
+        document.querySelectorAll("#ref-filter-chips .chip").forEach(x => x.classList.toggle("selected", x === c));
+        renderRef();
+      });
+    });
+    $("btn-ref-mask").addEventListener("click", () => {
+      refMask = true;
+      $("btn-ref-mask").classList.add("selected");
+      $("btn-ref-show").classList.remove("selected");
+      renderRef();
+    });
+    $("btn-ref-show").addEventListener("click", () => {
+      refMask = false;
+      $("btn-ref-show").classList.add("selected");
+      $("btn-ref-mask").classList.remove("selected");
+      renderRef();
+    });
+
+    renderRef();
+    refreshTopbar();
+    initBank();
+  </script>
+</body>
+</html>
