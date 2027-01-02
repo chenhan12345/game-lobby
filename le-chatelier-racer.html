@@ -625,7 +625,8 @@
         <span class="pill-user" id="user-pill" style="display:none;"><span class="av-wrap" id="user-av"></span><span id="user-name">同學</span></span>
         <span class="pill-pts">🪙 <span id="top-pts">0</span> 點</span>
         <span class="pill-hi">🏆 最高 <span id="top-hi">0</span></span>
-        <button id="btn-sfx" class="pill-sfx" type="button">🔊 音效開</button>
+        <button id="btn-bgm" class="pill-sfx" type="button" title="開關背景音樂">🎵 音樂</button>
+        <button id="btn-sfx" class="pill-sfx" type="button" title="開關音效">🔊 音效</button>
       </div>
     </div>
     <nav class="nav-tabs" aria-label="遊戲分頁">
@@ -827,11 +828,58 @@
       { id: 14, unit: "u3", unitLabel: "③ 溫度與綜合", eq: EQ_MIX, cond: `（綜合例題）加壓（體積縮小）`, ans: "left", hint: "只數 (g) 氣體係數！左邊 1、右邊 2+2=4！", explain: "氣體 (g) 係數左邊 X 為 1、右邊 Z+W 共 4（固體與水溶液不計）。加壓往氣體係數小處（左邊）移動，偏向黑色。" }
     ];
 
-    /* ================= 2. Web Audio API 合成音效 ================= */
+    /* ================= 2. 共用背景音樂 (audio.js) 與高清晰度 PCM WAV 音效 ================= */
+    let audioMod = null;
+    let fallbackBgm = null;
+    let fallbackBgmOn = localStorage.getItem("game_lobby_bgm_on") !== "0";
+    let fallbackBgmWanted = false;
+
+    function syncAudioBtns({ bgmOn, sfxOn }) {
+      const b = $("btn-bgm"), s = $("btn-sfx");
+      if (b) b.textContent = bgmOn ? "🎵 音樂" : "🔇 音樂";
+      if (s) s.textContent = sfxOn ? "🔊 音效" : "🔇 音效";
+      SFX.enabled = Boolean(sfxOn);
+    }
+
+    async function initSharedAudio() {
+      try {
+        const mod = await import("./audio.js?v=20261227d");
+        audioMod = mod;
+        mod.initAudio({
+          bgmSrc: "./bgm-game.mp3",
+          volume: 0.35,
+          autoPlay: false,
+          onChange: syncAudioBtns
+        });
+      } catch {
+        audioMod = null;
+        try {
+          fallbackBgm = new Audio("./bgm-game.mp3");
+          fallbackBgm.loop = true;
+          fallbackBgm.preload = "auto";
+          fallbackBgm.volume = 0.35;
+        } catch {}
+        syncAudioBtns({ bgmOn: fallbackBgmOn, sfxOn: localStorage.getItem("game_lobby_sfx_on") !== "0" });
+      }
+    }
+
+    function startBgm() {
+      if (audioMod?.playBgm) { audioMod.playBgm(); return; }
+      fallbackBgmWanted = true;
+      if (fallbackBgm && fallbackBgmOn) fallbackBgm.play().catch(() => {});
+    }
+    function stopBgm() {
+      if (audioMod?.pauseBgm) { audioMod.pauseBgm(); return; }
+      fallbackBgmWanted = false;
+      if (fallbackBgm) fallbackBgm.pause();
+    }
+
     const SFX = {
-      enabled: true,
+      enabled: localStorage.getItem("game_lobby_sfx_on") !== "0",
       ctx: null,
-      ensure() {
+      sr: 22050,
+      cache: new Map(),
+      ensureCtx() {
         if (!this.enabled) return null;
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -840,22 +888,189 @@
         if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
         return this.ctx;
       },
-      tone(f1, f2, dur, type = "sine", vol = 0.14) {
-        const c = this.ensure(); if (!c) return;
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type; o.frequency.setValueAtTime(f1, c.currentTime);
-        if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), c.currentTime + dur);
-        g.gain.setValueAtTime(vol, c.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-        o.connect(g); g.connect(c.destination);
-        o.start(); o.stop(c.currentTime + dur);
+      sampleWave(type, phase, lpState, cut) {
+        const p = phase - Math.floor(phase);
+        switch (type) {
+          case "square": return p < 0.5 ? 0.9 : -0.9;
+          case "sawtooth": return 2 * p - 1;
+          case "triangle": return p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
+          case "noise": {
+            const raw = Math.random() * 2 - 1;
+            lpState.v += cut * (raw - lpState.v);
+            return lpState.v;
+          }
+          default: return Math.sin(2 * Math.PI * p);
+        }
       },
-      steer() { this.tone(420, 560, 0.06, "triangle", 0.08); },
-      sprint() { this.tone(240, 760, 0.24, "sawtooth", 0.09); },
-      ok() { this.tone(523, 784, 0.16, "triangle", 0.15); setTimeout(() => this.tone(659, 1046, 0.2, "sine", 0.14), 70); },
-      bad() { this.tone(240, 120, 0.26, "sawtooth", 0.12); },
-      item() { this.tone(660, 990, 0.18, "sine", 0.12); },
-      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.01, 0.18, "triangle", 0.13), i * 80)); }
+      buildWavUrl(notes) {
+        const sr = this.sr;
+        let maxEnd = 0.06;
+        for (const n of notes) {
+          const end = (n.t || 0) + (n.d || 0.1) + 0.03;
+          if (end > maxEnd) maxEnd = end;
+        }
+        const num = Math.ceil(maxEnd * sr);
+        const mix = new Float32Array(num);
+        for (const n of notes) {
+          const startIdx = Math.floor((n.t || 0) * sr);
+          const dur = Math.max(0.015, n.d || 0.1);
+          const len = Math.floor(dur * sr);
+          const f0 = Math.max(30, n.f || 440);
+          const f1 = n.fEnd != null ? Math.max(30, n.fEnd) : f0;
+          const type = n.type || "sine";
+          const vol = n.v != null ? n.v : 0.75;
+          const atk = Math.min(n.atk != null ? n.atk : 0.008, dur * 0.25);
+          const rel = Math.min(dur * 0.7, Math.max(0.02, dur * (n.rel != null ? n.rel : 0.5)));
+          const ratio = f1 / f0;
+          const lpState = { v: 0 };
+          let phase = 0;
+          for (let i = 0; i < len; i++) {
+            const idx = startIdx + i;
+            if (idx >= num) break;
+            const t = i / sr;
+            const u = i / len;
+            const freq = f1 === f0 ? f0 : f0 * Math.pow(ratio, u);
+            phase += freq / sr;
+            const cut = Math.min(0.95, Math.max(0.04, (freq * 2) / sr));
+            let env = 1;
+            if (t < atk) env = t / Math.max(0.001, atk);
+            else if (t > dur - rel) {
+              const k = (dur - t) / Math.max(0.001, rel);
+              env = k * k;
+            }
+            let s = this.sampleWave(type, phase, lpState, cut);
+            if (type === "sine") s = s * 0.86 + Math.sin(4 * Math.PI * phase) * 0.14;
+            mix[idx] += s * env * vol;
+          }
+        }
+        let peak = 0;
+        for (let i = 0; i < num; i++) {
+          const a = Math.abs(mix[i]);
+          if (a > peak) peak = a;
+        }
+        const norm = peak > 0.001 ? 0.92 / peak : 1;
+        const buf = new ArrayBuffer(44 + num * 2);
+        const view = new DataView(buf);
+        const ws = (o, str) => { for (let i = 0; i < str.length; i++) view.setUint8(o + i, str.charCodeAt(i)); };
+        ws(0, "RIFF"); view.setUint32(4, 36 + num * 2, true); ws(8, "WAVE");
+        ws(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        ws(36, "data"); view.setUint32(40, num * 2, true);
+        for (let i = 0; i < num; i++) {
+          let x = mix[i] * norm;
+          if (x > 1) x = 1; else if (x < -1) x = -1;
+          view.setInt16(44 + i * 2, Math.round(x * 32767), true);
+        }
+        return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      },
+      fallbackWebAudio(notes) {
+        const ac = this.ensureCtx(); if (!ac) return;
+        const play = () => {
+          try {
+            for (const n of notes) {
+              const t0 = ac.currentTime + (n.t || 0);
+              const dur = Math.max(0.015, n.d || 0.1);
+              if (n.type === "noise") {
+                const len = Math.floor(ac.sampleRate * dur);
+                const nb = ac.createBuffer(1, len, ac.sampleRate);
+                const ch = nb.getChannelData(0);
+                for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                const src = ac.createBufferSource();
+                src.buffer = nb;
+                const g = ac.createGain();
+                const vol = Math.min(0.4, (n.v != null ? n.v : 0.7) * 0.35);
+                g.gain.setValueAtTime(vol, t0);
+                g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                src.connect(g); g.connect(ac.destination);
+                src.start(t0); src.stop(t0 + dur + 0.02);
+              } else {
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = n.type || "sine";
+                o.frequency.setValueAtTime(Math.max(35, n.f || 440), t0);
+                if (n.fEnd != null) o.frequency.exponentialRampToValueAtTime(Math.max(35, n.fEnd), t0 + dur);
+                const vol = Math.min(0.42, (n.v != null ? n.v : 0.7) * 0.35);
+                g.gain.setValueAtTime(0.001, t0);
+                g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                o.connect(g); g.connect(ac.destination);
+                o.start(t0); o.stop(t0 + dur + 0.02);
+              }
+            }
+          } catch {}
+        };
+        if (ac.state === "suspended") ac.resume().then(play).catch(() => {});
+        else play();
+      },
+      play(key, notes, volume = 0.94) {
+        if (!this.enabled) return;
+        try {
+          let url = this.cache.get(key);
+          if (!url) {
+            url = this.buildWavUrl(notes);
+            this.cache.set(key, url);
+          }
+          const a = new Audio(url);
+          a.volume = volume;
+          const p = a.play();
+          if (p && typeof p.catch === "function") p.catch(() => this.fallbackWebAudio(notes));
+        } catch {
+          this.fallbackWebAudio(notes);
+        }
+      },
+      steer() {
+        this.play("steer", [
+          { f: 440, fEnd: 660, d: 0.07, t: 0, type: "triangle", v: 0.85 }
+        ], 0.78);
+      },
+      sprint() {
+        this.play("sprint", [
+          { f: 180, fEnd: 880, d: 0.34, t: 0, type: "sawtooth", v: 0.68, atk: 0.015, rel: 0.35 },
+          { f: 270, fEnd: 1320, d: 0.32, t: 0.02, type: "triangle", v: 0.56, atk: 0.015, rel: 0.35 },
+          { f: 650, fEnd: 2600, d: 0.34, t: 0, type: "noise", v: 0.52, atk: 0.02, rel: 0.45 }
+        ], 0.96);
+      },
+      ok(combo = 1) {
+        const semi = Math.min(7, Math.max(0, combo - 1));
+        const k = Math.pow(2, semi / 12);
+        this.play(`ok_${semi}`, [
+          { f: 520, fEnd: 1240, d: 0.09, t: 0, type: "noise", v: 0.32, atk: 0.005, rel: 0.6 },
+          { f: 523.25 * k, d: 0.12, t: 0, type: "triangle", v: 0.82 },
+          { f: 659.25 * k, d: 0.13, t: 0.06, type: "triangle", v: 0.86 },
+          { f: 783.99 * k, d: 0.15, t: 0.12, type: "triangle", v: 0.9 },
+          { f: 1046.5 * k, d: 0.28, t: 0.17, type: "sine", v: 0.95 },
+          { f: 523.25 * k, d: 0.26, t: 0.17, type: "triangle", v: 0.42 },
+          { f: 783.99 * k, d: 0.26, t: 0.17, type: "triangle", v: 0.42 }
+        ], 0.96);
+      },
+      bad() {
+        this.play("bad", [
+          { f: 170, fEnd: 36, d: 0.26, t: 0, type: "sine", v: 1.0, atk: 0.004, rel: 0.65 },
+          { f: 135, fEnd: 42, d: 0.24, t: 0, type: "triangle", v: 0.88, atk: 0.004, rel: 0.6 },
+          { f: 2400, fEnd: 380, d: 0.32, t: 0, type: "noise", v: 0.9, atk: 0.003, rel: 0.72 },
+          { f: 277.18, fEnd: 110, d: 0.28, t: 0.01, type: "sawtooth", v: 0.65, atk: 0.004, rel: 0.6 },
+          { f: 196, fEnd: 82, d: 0.34, t: 0.05, type: "square", v: 0.56, atk: 0.005, rel: 0.65 }
+        ], 0.98);
+      },
+      item(kind = "itemHint") {
+        if (!this.enabled) return;
+        if (audioMod?.sfx?.[kind]) { audioMod.sfx[kind](); return; }
+        this.play("item", [
+          { f: 660, d: 0.1, t: 0, type: "triangle", v: 0.8 },
+          { f: 990, d: 0.2, t: 0.07, type: "sine", v: 0.88 }
+        ], 0.92);
+      },
+      win(isWin = true) {
+        if (!this.enabled) return;
+        if (audioMod?.sfx) {
+          if (isWin && audioMod.sfx.win) { audioMod.sfx.win(); return; }
+          if (!isWin && audioMod.sfx.lose) { audioMod.sfx.lose(); return; }
+        }
+        const notes = isWin
+          ? [523, 659, 784, 1046].map((f, i) => ({ f, d: 0.2, t: i * 0.09, type: "triangle", v: 0.85 }))
+          : [392, 330, 262, 196].map((f, i) => ({ f, d: 0.22, t: i * 0.12, type: "sawtooth", v: 0.72 }));
+        this.play(isWin ? "win" : "lose", notes, 0.95);
+      }
     };
 
     /* ================= 3. 點數銀行連動（wallet.js / window.Wallet / localStorage 降級） ================= */
@@ -960,7 +1175,9 @@
       lane: "left", carX: 0.25, carTilt: 0,
       lives: 3, score: 0, combo: 0, maxCombo: 0, rightCount: 0,
       thinkLeft: 15, frozen: false, doubleActive: false,
-      gateY: 0.14, roadOffset: 0, sprintOutcome: null,
+      gateY: 0.14, roadOffset: 0, sprintOutcome: null, hitLane: null,
+      carRecoilY: 0, carKnockTilt: 0, crashFlash: 0, passFlash: 0,
+      barrierPop: 0, barrierTilt: 0,
       particles: [], rafId: null, lastTs: 0, nextTimer: null
     };
 
@@ -1071,12 +1288,168 @@
       ctx.restore();
     }
 
-    function spawnBurst(x, y, color) {
-      for (let i = 0; i < 18; i++) {
+    function spawnBurst(x, y, color, count = 20) {
+      for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 70 + Math.random() * 140;
-        G.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55 + Math.random() * 0.25, color });
+        const sp = 75 + Math.random() * 175;
+        G.particles.push({
+          shape: "dot", x, y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          r: 3.5 + Math.random() * 3.5,
+          life: 0.55 + Math.random() * 0.3, maxLife: 0.85,
+          color
+        });
       }
+    }
+
+    function spawnCrashDebris(x, y) {
+      // 紅白路障木條碎片
+      for (let i = 0; i < 14; i++) {
+        const a = -Math.PI + Math.random() * Math.PI * 2;
+        const sp = 95 + Math.random() * 210;
+        G.particles.push({
+          shape: "shard", x, y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+          w: 8 + Math.random() * 10, h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 14,
+          life: 0.65 + Math.random() * 0.35, maxLife: 1.0,
+          color: i % 3 === 0 ? "#ffffff" : (i % 3 === 1 ? "#e11d48" : "#facc15")
+        });
+      }
+      // 撞擊火花
+      for (let i = 0; i < 12; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 120 + Math.random() * 220;
+        G.particles.push({
+          shape: "dot", x, y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          r: 2.5 + Math.random() * 3,
+          life: 0.35 + Math.random() * 0.2, maxLife: 0.55,
+          color: i % 2 === 0 ? "#fef08a" : "#fb923c"
+        });
+      }
+      // 碰撞灰煙
+      for (let i = 0; i < 6; i++) {
+        G.particles.push({
+          shape: "smoke", x: x + (Math.random() - 0.5) * 40, y: y + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 55, vy: -25 - Math.random() * 45,
+          r: 10 + Math.random() * 10,
+          life: 0.55 + Math.random() * 0.25, maxLife: 0.8,
+          color: "#94a3b8"
+        });
+      }
+    }
+
+    function drawRoadblockObstacle(cx, gy, gw, gh, pop, tilt, isImpacted) {
+      const bw = gw + 14;
+      const bh = gh - 2;
+      const scale = 0.72 + 0.28 * pop;
+      ctx.save();
+      ctx.translate(cx, gy);
+      ctx.rotate(tilt);
+      ctx.scale(scale, scale);
+
+      // A 字型鋼製支架
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1.6;
+      for (const lx of [-bw * 0.36, bw * 0.36]) {
+        ctx.beginPath();
+        ctx.roundRect(lx - 5, -bh / 2 - 4, 10, bh + 18, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(lx - 11, bh / 2 + 10, 22, 5, 2.5);
+        ctx.fill();
+      }
+
+      // 紅白斜條紋路障橫板
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
+      ctx.clip();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.fillStyle = "#e11d48";
+      const stripeW = 20;
+      for (let sx = -bw / 2 - bh; sx < bw / 2 + bh; sx += stripeW * 2) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -bh / 2);
+        ctx.lineTo(sx + stripeW, -bh / 2);
+        ctx.lineTo(sx + stripeW - bh, bh / 2);
+        ctx.lineTo(sx - bh, bh / 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
+      ctx.stroke();
+
+      // 兩側紅白三角錐
+      for (const tx of [-bw / 2 + 8, bw / 2 - 8]) {
+        ctx.fillStyle = "#f97316";
+        ctx.strokeStyle = "#9a3412";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tx, -bh / 2 - 12);
+        ctx.lineTo(tx + 10, bh / 2 + 4);
+        ctx.lineTo(tx - 10, bh / 2 + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(tx - 4.5, -3);
+        ctx.lineTo(tx + 4.5, -3);
+        ctx.lineTo(tx + 6.5, 4);
+        ctx.lineTo(tx - 6.5, 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 中央警示牌
+      const pw = Math.min(bw - 34, 152);
+      ctx.fillStyle = "#7f1d1d";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-pw / 2, -16, pw, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 14.5px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isImpacted ? "🚧 撞到路障！" : "🚧 障礙封鎖", 0, 0);
+
+      // 碰撞閃電爆炸星芒
+      if (isImpacted) {
+        const sy = bh / 2 + 1;
+        ctx.save();
+        ctx.translate(0, sy);
+        const drawStar = (outer, inner, pts, fill) => {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          for (let i = 0; i < pts * 2; i++) {
+            const ang = (i * Math.PI) / pts - Math.PI / 2;
+            const r = i % 2 === 0 ? outer : inner;
+            if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+            else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          }
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawStar(28, 12, 10, "#e11d48");
+        drawStar(21, 9, 10, "#facc15");
+        drawStar(12, 5, 8, "#ffffff");
+        ctx.restore();
+      }
+
+      ctx.restore();
     }
 
     function renderRaceCanvas(dt) {
@@ -1122,22 +1495,48 @@
         }
       }
 
-      // 左右雙關卡門
+      // 碰撞後坐力／閃光平滑衰減
+      G.carRecoilY *= Math.exp(-8 * dt);
+      if (Math.abs(G.carRecoilY) < 0.15) G.carRecoilY = 0;
+      G.carKnockTilt *= Math.exp(-7 * dt);
+      if (Math.abs(G.carKnockTilt) < 0.004) G.carKnockTilt = 0;
+      G.crashFlash = Math.max(0, G.crashFlash - dt * 2.4);
+      G.passFlash = Math.max(0, G.passFlash - dt * 2.0);
+
+      // 左右雙關卡門與路障障礙物
       const gy = G.gateY * H;
       const gw = Math.min(W * 0.42, 220);
       const gh = 54;
-      const drawGate = (cx, label, sub, isLeft) => {
+      const drawGate = (cx, label, sub, isLeft, styleMode = "normal") => {
         const isSel = (isLeft && G.lane === "left") || (!isLeft && G.lane === "right");
         ctx.save();
-        ctx.fillStyle = isLeft ? (isSel ? "#ffd5b3" : "#fff6ee") : (isSel ? "#c7e0ff" : "#f2f7ff");
-        ctx.strokeStyle = isLeft ? (isSel ? "#ea7c38" : "#ffb27f") : (isSel ? "#3b76d4" : "#8db7f2");
-        ctx.lineWidth = isSel ? 3.2 : 2;
+        if (styleMode === "pass") {
+          ctx.fillStyle = "#c6f6dc";
+          ctx.strokeStyle = "#16a34a";
+          ctx.lineWidth = 3.8;
+          ctx.shadowColor = "rgba(79, 185, 142, 0.7)";
+          ctx.shadowBlur = 16;
+        } else if (styleMode === "correct") {
+          ctx.fillStyle = "#dff6ea";
+          ctx.strokeStyle = "#22c55e";
+          ctx.lineWidth = 3.2;
+        } else if (styleMode === "muted") {
+          ctx.globalAlpha = 0.52;
+          ctx.fillStyle = isLeft ? "#fff6ee" : "#f2f7ff";
+          ctx.strokeStyle = isLeft ? "#ffb27f" : "#8db7f2";
+          ctx.lineWidth = 1.6;
+        } else {
+          ctx.fillStyle = isLeft ? (isSel ? "#ffd5b3" : "#fff6ee") : (isSel ? "#c7e0ff" : "#f2f7ff");
+          ctx.strokeStyle = isLeft ? (isSel ? "#ea7c38" : "#ffb27f") : (isSel ? "#3b76d4" : "#8db7f2");
+          ctx.lineWidth = isSel ? 3.2 : 2;
+        }
         ctx.beginPath();
         ctx.roundRect(cx - gw / 2, gy - gh / 2, gw, gh, 14);
         ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
-        ctx.fillStyle = isLeft ? "#8c4314" : "#1e4b8a";
+        ctx.fillStyle = (styleMode === "pass" || styleMode === "correct") ? "#14532d" : (isLeft ? "#8c4314" : "#1e4b8a");
         ctx.font = "900 17px 'Microsoft JhengHei', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1146,8 +1545,48 @@
         ctx.fillText(sub, cx, gy + 13);
         ctx.restore();
       };
-      drawGate(W * 0.25, "⬅️ 向左移動", "左車道（反應物側）", true);
-      drawGate(W * 0.75, "向右移動 ➡️", "右車道（生成物側）", false);
+
+      if (G.phase === "RESULT_ANIM" && G.sprintOutcome === "bad") {
+        const hitLeft = G.hitLane === "left";
+        if (hitLeft) {
+          drawGate(W * 0.75, "✅ 正確通道", "平衡應向右移動", false, "correct");
+          drawRoadblockObstacle(W * 0.25, gy, gw, gh, 1, G.barrierTilt, true);
+        } else {
+          drawGate(W * 0.25, "✅ 正確通道", "平衡應向左移動", true, "correct");
+          drawRoadblockObstacle(W * 0.75, gy, gw, gh, 1, G.barrierTilt, true);
+        }
+      } else if (G.phase === "RESULT_ANIM" && G.sprintOutcome === "ok") {
+        const hitLeft = G.hitLane === "left";
+        const ringX = hitLeft ? W * 0.25 : W * 0.75;
+        if (G.passFlash > 0) {
+          const p = 1 - G.passFlash;
+          ctx.save();
+          ctx.strokeStyle = `rgba(79, 185, 142, ${G.passFlash * 0.85})`;
+          ctx.lineWidth = 6 * G.passFlash + 2;
+          ctx.beginPath();
+          ctx.arc(ringX, gy, 30 + p * 95, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (hitLeft) {
+          drawGate(W * 0.25, "✅ 平衡通過！", "向左移動答對", true, "pass");
+          drawGate(W * 0.75, "向右移動 ➡️", "右車道（生成物側）", false, "muted");
+        } else {
+          drawGate(W * 0.25, "⬅️ 向左移動", "左車道（反應物側）", true, "muted");
+          drawGate(W * 0.75, "✅ 平衡通過！", "向右移動答對", false, "pass");
+        }
+      } else if (G.phase === "SPRINT" && G.q && G.gateY >= 0.54 && G.lane !== G.q.ans) {
+        if (G.lane === "left") {
+          drawGate(W * 0.75, "向右移動 ➡️", "右車道（生成物側）", false, "normal");
+          drawRoadblockObstacle(W * 0.25, gy, gw, gh, G.barrierPop, 0, false);
+        } else {
+          drawGate(W * 0.25, "⬅️ 向左移動", "左車道（反應物側）", true, "normal");
+          drawRoadblockObstacle(W * 0.75, gy, gw, gh, G.barrierPop, 0, false);
+        }
+      } else {
+        drawGate(W * 0.25, "⬅️ 向左移動", "左車道（反應物側）", true, "normal");
+        drawGate(W * 0.75, "向右移動 ➡️", "右車道（生成物側）", false, "normal");
+      }
 
       // 平滑切換賽車車道與微傾角
       const targetX = G.lane === "left" ? 0.25 : 0.75;
@@ -1157,23 +1596,55 @@
       G.carTilt += (targetTilt - G.carTilt) * Math.min(1, dt * 12);
 
       const carPxX = G.carX * W;
-      const carPxY = H - 62;
-      drawTopDownCar(carPxX, carPxY, G.carTilt, G.phase === "SPRINT");
+      const carPxY = H - 62 + G.carRecoilY;
+      drawTopDownCar(carPxX, carPxY, G.carTilt + G.carKnockTilt, G.phase === "SPRINT");
 
-      // 粒子煙火
+      // 粒子煙火／路障碎片／煙霧
       for (let i = G.particles.length - 1; i >= 0; i--) {
         const p = G.particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        if (p.shape === "shard") {
+          p.vy += 320 * dt;
+          p.rot += p.vrot * dt;
+        } else if (p.shape === "smoke") {
+          p.r += 24 * dt;
+        }
         p.life -= dt;
         if (p.life <= 0) { G.particles.splice(i, 1); continue; }
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+        const alpha = Math.max(0, p.life / (p.maxLife || 0.7));
+        if (p.shape === "shard") {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        } else if (p.shape === "smoke") {
+          ctx.globalAlpha = alpha * 0.42;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r || 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
+
+      // 碰撞紅閃／通過綠閃
+      if (G.crashFlash > 0) {
+        ctx.fillStyle = `rgba(225, 29, 72, ${G.crashFlash * 0.28})`;
+        ctx.fillRect(0, 0, W, H);
+      } else if (G.passFlash > 0) {
+        ctx.fillStyle = `rgba(79, 185, 142, ${G.passFlash * 0.22})`;
+        ctx.fillRect(0, 0, W, H);
+      }
     }
 
     function selectLane(lane) {
@@ -1196,6 +1667,8 @@
     function resolveGateHit() {
       G.phase = "RESULT_ANIM";
       const ok = G.lane === G.q.ans;
+      G.hitLane = G.lane;
+      G.sprintOutcome = ok ? "ok" : "bad";
       const W = canvas.getBoundingClientRect().width || 600;
       const bx = (G.lane === "left" ? 0.25 : 0.75) * W;
       const fb = $("feedback-toast");
@@ -1206,23 +1679,31 @@
         G.maxCombo = Math.max(G.maxCombo, G.combo);
         const gain = 100 + Math.min(5, G.combo - 1) * 20;
         G.score += gain;
-        SFX.ok();
-        spawnBurst(bx, 185, "#4fb98e");
-        spawnBurst(bx, 185, "#ffd97a");
+        G.carRecoilY = -16;
+        G.passFlash = 1;
+        SFX.ok(G.combo);
+        spawnBurst(bx, 200, "#4fb98e", 16);
+        spawnBurst(bx, 200, "#ffd97a", 12);
+        spawnBurst(bx, 200, "#ffffff", 6);
         fb.className = "feedback-toast ok";
-        fb.innerHTML = `✅ 答對！+${gain} 分 — ${G.q.explain}`;
+        fb.innerHTML = `✅ 答對通過！+${gain} 分 — ${G.q.explain}`;
       } else {
         G.lives -= 1;
         G.combo = 0;
         G.wrongList.push(G.q);
+        G.barrierPop = 1;
+        G.barrierTilt = G.lane === "left" ? -0.13 : 0.13;
+        G.carRecoilY = 36;
+        G.carKnockTilt = G.lane === "left" ? 0.28 : -0.28;
+        G.crashFlash = 1;
         SFX.bad();
-        spawnBurst(bx, 185, "#ee7f93");
+        spawnCrashDebris(bx, Math.round(0.72 * 290));
         const tw = $("track-wrap");
         tw.classList.remove("track-shake");
         void tw.offsetWidth;
         tw.classList.add("track-shake");
         fb.className = "feedback-toast bad";
-        fb.innerHTML = `❌ 正解是「${G.q.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}」— ${G.q.explain}`;
+        fb.innerHTML = `🚧 撞到路障！正解是「${G.q.ans === "left" ? "⬅️ 向左移動" : "➡️ 向右移動"}」— ${G.q.explain}`;
       }
       updateHud();
 
@@ -1231,7 +1712,7 @@
         if (!G.running) return;
         if (G.lives <= 0 || G.idx >= G.total) finishGame();
         else nextQuestion();
-      }, 1650);
+      }, 1750);
     }
 
     function gameLoop(ts) {
@@ -1250,6 +1731,9 @@
           $("track-status").textContent = G.frozen ? "❄️ 倒數已凍結 · 選好再衝刺" : "♾️ 不限時思考 · 選好請按衝刺";
         } else if (G.phase === "SPRINT") {
           G.gateY += dt * 1.45;
+          if (G.gateY >= 0.54 && G.q && G.lane !== G.q.ans) {
+            G.barrierPop = Math.min(1, G.barrierPop + dt * 9);
+          }
           if (G.gateY >= 0.72) resolveGateHit();
         }
         renderRaceCanvas(dt);
@@ -1274,6 +1758,14 @@
       G.q = G.deck.shift();
       G.phase = "THINK";
       G.gateY = 0.2;
+      G.sprintOutcome = null;
+      G.hitLane = null;
+      G.carRecoilY = 0;
+      G.carKnockTilt = 0;
+      G.crashFlash = 0;
+      G.passFlash = 0;
+      G.barrierPop = 0;
+      G.barrierTilt = 0;
       G.thinkLeft = G.thinkLimit;
       G.frozen = false;
       $("timer-fill").classList.remove("frozen");
@@ -1297,6 +1789,8 @@
       G.wrongList = [];
       G.idx = 0; G.score = 0; G.lives = 3; G.combo = 0; G.maxCombo = 0; G.rightCount = 0;
       G.doubleActive = false; G.frozen = false; G.running = true; G.paused = false; G.lane = "left"; G.carX = 0.25;
+      G.sprintOutcome = null; G.hitLane = null; G.carRecoilY = 0; G.carKnockTilt = 0;
+      G.crashFlash = 0; G.passFlash = 0; G.barrierPop = 0; G.barrierTilt = 0;
       $("btn-lane-left").classList.add("selected");
       $("btn-lane-right").classList.remove("selected");
       document.body.classList.add("in-game");
@@ -1304,6 +1798,7 @@
       $("result-panel").style.display = "none";
       $("game-wrap").style.display = "block";
       resizeCanvas();
+      startBgm();
       nextQuestion();
       G.lastTs = performance.now();
       cancelAnimationFrame(G.rafId);
@@ -1312,12 +1807,13 @@
 
     async function finishGame() {
       G.running = false;
+      stopBgm();
       cancelAnimationFrame(G.rafId);
       clearTimeout(G.nextTimer);
       document.body.classList.remove("in-game");
       $("game-wrap").style.display = "none";
       $("result-panel").style.display = "block";
-      SFX.win();
+      SFX.win(G.lives > 0);
 
       const acc = G.idx ? Math.round((G.rightCount / G.idx) * 100) : 0;
       $("res-title").textContent = G.lives <= 0 ? "💥 賽道生命耗盡！" : "🏆 勒沙特列賽道衝線完成！";
@@ -1452,9 +1948,20 @@
       });
     });
 
+    $("btn-bgm").addEventListener("click", () => {
+      if (audioMod?.toggleBgm) { audioMod.toggleBgm(); return; }
+      fallbackBgmOn = !fallbackBgmOn;
+      try { localStorage.setItem("game_lobby_bgm_on", fallbackBgmOn ? "1" : "0"); } catch {}
+      if (!fallbackBgmOn) { if (fallbackBgm) fallbackBgm.pause(); }
+      else if (fallbackBgmWanted && fallbackBgm) fallbackBgm.play().catch(() => {});
+      syncAudioBtns({ bgmOn: fallbackBgmOn, sfxOn: SFX.enabled });
+    });
+
     $("btn-sfx").addEventListener("click", () => {
+      if (audioMod?.toggleSfx) { audioMod.toggleSfx(); return; }
       SFX.enabled = !SFX.enabled;
-      $("btn-sfx").textContent = SFX.enabled ? "🔊 音效開" : "🔇 音效關";
+      try { localStorage.setItem("game_lobby_sfx_on", SFX.enabled ? "1" : "0"); } catch {}
+      syncAudioBtns({ bgmOn: fallbackBgmOn, sfxOn: SFX.enabled });
     });
 
     $("btn-start").addEventListener("click", () => startGame());
@@ -1464,10 +1971,11 @@
       $("result-panel").style.display = "none";
       $("setup-panel").style.display = "block";
     });
-    $("btn-pause").addEventListener("click", () => { G.paused = true; $("pause-overlay").classList.add("show"); });
-    $("btn-resume").addEventListener("click", () => { G.paused = false; G.lastTs = performance.now(); $("pause-overlay").classList.remove("show"); });
+    $("btn-pause").addEventListener("click", () => { G.paused = true; stopBgm(); $("pause-overlay").classList.add("show"); });
+    $("btn-resume").addEventListener("click", () => { G.paused = false; G.lastTs = performance.now(); startBgm(); $("pause-overlay").classList.remove("show"); });
     const quitGame = () => {
       G.running = false; G.paused = false;
+      stopBgm();
       cancelAnimationFrame(G.rafId); clearTimeout(G.nextTimer);
       document.body.classList.remove("in-game");
       $("pause-overlay").classList.remove("show");
@@ -1498,7 +2006,7 @@
       if (!G.running || G.phase !== "THINK") return;
       const r = await consumeItem("hint_card");
       if (!r.ok) return;
-      SFX.item();
+      SFX.item("itemHint");
       $("q-hint").textContent = `💡 提示：${G.q.hint}`;
       refreshTopbar();
     });
@@ -1506,7 +2014,7 @@
       if (!G.running || G.phase !== "THINK" || G.frozen) return;
       const r = await consumeItem("racer_freeze");
       if (!r.ok) return;
-      SFX.item();
+      SFX.item("itemSlow");
       G.frozen = true;
       $("timer-fill").classList.add("frozen");
       $("q-hint").textContent = "❄️ 已凍結本題倒數！慢慢思考再按衝刺！";
@@ -1516,7 +2024,7 @@
       if (!G.running || G.doubleActive) return;
       const r = await consumeItem("double_points");
       if (!r.ok) return;
-      SFX.item();
+      SFX.item("itemDouble");
       G.doubleActive = true;
       $("q-hint").textContent = "⚡ 雙倍點數卡啟動！本局結算點數 ×2！";
       refreshTopbar();
@@ -1525,7 +2033,7 @@
       if (!G.running || G.lives >= 3) return;
       const r = await consumeItem("racer_life");
       if (!r.ok) return;
-      SFX.item();
+      SFX.item("itemLife");
       G.lives = Math.min(3, G.lives + 2);
       updateHud();
     });
@@ -1578,6 +2086,7 @@
 
     renderRef();
     refreshTopbar();
+    initSharedAudio();
     initBank();
   </script>
 </body>
