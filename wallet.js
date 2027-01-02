@@ -75,6 +75,17 @@ export const GAMES_CATALOG = [
     accent: "#fb923c"
   },
   {
+    id: "le_chatelier_racer",
+    group: "junior_science",
+    groupLabel: "🔬 國中理化",
+    name: "平衡衝刺：勒沙特列賽道",
+    icon: "🏎️",
+    desc: "純粹練習化學平衡向左／向右移動（無陷阱題）！Canvas 俯視馬卡龍賽車、充裕思考後一鍵衝刺、AI 手部體感與 4 種實戰道具！",
+    url: "./le-chatelier-racer.html?v=20270102a",
+    badge: "NEW・支援體感＆道具",
+    accent: "#f59ec0"
+  },
+  {
     id: "bopomofo_shooter",
     group: "preschool",
     groupLabel: "🧸 幼教",
@@ -240,6 +251,30 @@ export const SHOP_CATALOG = [
     gameId: "redox_challenge",
     type: "consumable",
     desc: "挑戰血量吃緊時發動：立即回復 +2 顆愛心（最多補至 5 顆），保住連擊衝高分！"
+  },
+
+  // ---- 🎮 遊戲專屬道具：平衡衝刺：勒沙特列賽道 ----
+  {
+    id: "racer_freeze",
+    name: "賽道加時凍結卡",
+    icon: "❄️",
+    img: "./img-item-slow.webp",
+    price: 25,
+    category: "game_specific",
+    gameId: "le_chatelier_racer",
+    type: "consumable",
+    desc: "賽道思考階段發動：凍結本題倒數計時，想清楚向左或向右再一鍵衝刺過門！"
+  },
+  {
+    id: "racer_life",
+    name: "賽道回復愛心卡",
+    icon: "❤️",
+    img: "./img-item-life.webp",
+    price: 35,
+    category: "game_specific",
+    gameId: "le_chatelier_racer",
+    type: "consumable",
+    desc: "賽道血量吃緊時發動：立即回復 +2 顆愛心（最多補至 3 顆），穩穩衝線拿高分！"
   },
 
   // ---- 🎮 遊戲專屬道具：注音符號體感射擊練功坊（幼教） ----
