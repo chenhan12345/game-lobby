@@ -81,7 +81,7 @@ export const GAMES_CATALOG = [
     name: "平衡衝刺：勒沙特列賽道",
     icon: "🏎️",
     desc: "純粹練習化學平衡向左／向右移動（無陷阱題）！Canvas 俯視馬卡龍賽車、充裕思考後一鍵衝刺、AI 手部體感與 4 種實戰道具！",
-    url: "./le-chatelier-racer.html?v=20270102a",
+    url: "./le-chatelier-racer.html?v=20270103a",
     badge: "NEW・支援體感＆道具",
     accent: "#f59ec0"
   },
