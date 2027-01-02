@@ -8,6 +8,7 @@
     },
     "leaderboards": {
       ".read": true,
+      ".write": "auth !== null && auth.token.email_verified === true && auth.token.email === 'chartan12345@gmail.com'",
       "$gameId": {
         ".indexOn": ["score"],
         "$uid": {
